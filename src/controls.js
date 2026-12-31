@@ -94,6 +94,8 @@ export function controls(project,update){
   }
   if(o.kind==='table'){
     const settings=tableOptions(project);
+    choice('sortBy','Start order',[[-1,'As entered'],...settings.fields.map(i=>[i,table.columns[i].name])]);
+    if(o.sortBy>=0) toggle('descending','Descending');
     const fields=[[0,'None'],...settings.numeric.map(i=>[i,table.columns[i].name])];
     for(const [key,label] of [['heat','Shade cells in'],['sparkFrom','Trend from'],['sparkTo','Trend to']]){
       choice(key,label,fields);

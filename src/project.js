@@ -33,11 +33,12 @@ export function readProject(raw){
   const options=['lines','area','small','bars','stacked','columns','clusters','vertical','grouped','dots','arrows','scatter','table','map'];
   const row=i=>Number.isSafeInteger(i)&&i>=0&&i<p.table.rows.length;
   const column=i=>Number.isSafeInteger(i)&&i>=0&&i<p.table.columns.length;
-  const flags=['manual','percent','shade','join','trend','transparent'];
+  const flags=['descending','manual','percent','shade','join','trend','transparent'];
   if(o.theme&&(typeof o.theme.serif!=='boolean'||!/^#[a-f0-9]{6}$/i.test(o.theme.accent))) throw Error('Invalid theme.');
   if([o.language,p.table.language].some(code=>code!==undefined&&!languages.some(([key])=>code===key))||
      o.measureType!==undefined&&!['number','percent'].includes(o.measureType)||
      o.notes&&(!Array.isArray(o.notes)||o.notes.some(n=>!n||!string(n.note)||!row(n.anchor)||!column(n.noteSeries)))||
+     o.sortBy!==undefined&&o.sortBy!==-1&&!column(o.sortBy)||
      flags.some(key=>o[key]!==undefined&&typeof o[key]!=='boolean')||
      ['anchor','from','to'].some(key=>o[key]!==undefined&&!row(o[key]))||
      ['focus','metric','noteSeries','lower','upper','heat','sparkFrom','sparkTo'].some(key=>o[key]!==undefined&&!column(o[key]))||

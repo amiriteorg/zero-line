@@ -27,7 +27,7 @@ function removeColumn(table,o,index){
   const position=i=>i>index?i-1:i;
   if(o.notes) o.notes=o.notes.filter(n=>n.noteSeries!==index).map(n=>({...n,noteSeries:position(n.noteSeries)}));
   if((o.noteSeries??1)===index) delete o.note;
-  for(const key of ['focus','metric','noteSeries','lower','upper','heat','sparkFrom','sparkTo']){
+  for(const key of ['focus','metric','noteSeries','lower','upper','sortBy','heat','sparkFrom','sparkTo']){
     if(o[key]===index) delete o[key];
     else if(o[key]!==undefined) o[key]=position(o[key]);
   }

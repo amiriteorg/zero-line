@@ -49,3 +49,8 @@ test('selected table columns can have shading and a trend',()=>{
   assert.equal(tags(html,'svg').length,3);
   assert.equal((html.match(/background:rgb/g)||[]).length,3);
 });
+test('author sort applies to fallback HTML without rearranging input',()=>{
+  const p=sample({sortBy:1,descending:true});
+  assert.match(readerTable(p),/<tbody><tr><th scope="row">2022</);
+  assert.equal(p.table.rows[0][0],2020);
+});

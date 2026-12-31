@@ -1,5 +1,6 @@
+import {pathToFileURL} from 'node:url';
 import {proof,csv,width,file,near,size,points,tags} from './tools.mjs';
-await proof(6,'Reader table',async({p,check,shot,gallery})=>{
+await proof(6,'Reader table',async({p,b,out,check,shot,gallery})=>{
   const data=csv('all-countries');
   await p.choose('#example','All countries');
   const read=()=>p.eval(`[...document.querySelectorAll('.reader tbody tr')].map(r=>[r.cells[0].textContent,r.cells[1].textContent,r.cells[2].textContent,r.cells[3].innerHTML,r.querySelector('.meter')?.style.width,r.cells[2].style.background])`);
@@ -58,5 +59,15 @@ await proof(6,'Reader table',async({p,check,shot,gallery})=>{
   check(shade.length===3&&new Set(shade.map(t=>t.style)).size===3&&spark.length===5&&tags(html,'circle').length===2&&
     spark[0].every(([x,y],i)=>near(x,2+i*58)&&near(y,[15,28,2][i]))&&tags(html,'line').some(t=>+t.x1===60),
     'chosen numeric column shaded and chosen trend spans the exported table, with a gap at the missing value');
+  await p.choose('#sortBy','Spring');
+  await p.click('#descending');
+  const sorted=await file(p,'html');
+  const source=JSON.parse(await file(p,'save-project'));
   await gallery('custom-table');
+  const article=await b.newPage(pathToFileURL(out('ordered.html',sorted)).href);
+  await article.waitFor("document.querySelector('[data-ready]')");
+  const names=await article.eval("[...document.querySelectorAll('.reader tbody th')].map(e=>e.textContent)");
+  check(names.join()==='South,East,North,West'&&await article.eval("document.querySelector('.reader [role=status]').textContent.includes('Spring descending')")&&
+    source.table.rows[0][0]==='North','published start order is descending with the missing value last and source order unchanged');
+  await article.close();
 });

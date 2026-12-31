@@ -36,9 +36,18 @@ export function readerTable(project,dark){
   const domain=history&&trend[0]>=4?[0,100]:extent(rows,trend);
   const [minimum,maximum]=extent(rows,[heat]);
   const color=seriesColors(columns,dark,project.options.theme)[0];
-  const heading=fields.map(i=>`<th scope="col" aria-sort="none"><button data-sort="${i}">${esc(columns[i].name)}</button></th>`).join('');
+  const sorted=fields.includes(project.options.sortBy);
+  const {sortBy,descending}=project.options;
+  const order=descending?'descending':'ascending';
+  const display=sorted?rows.slice().sort((a,b)=>{
+    const x=a[sortBy],y=b[sortBy];
+    if(x==null||y==null) return Number(x==null)-Number(y==null);
+    const diff=typeof x==='number'?x-y:String(x).localeCompare(y);
+    return descending?-diff:diff;
+  }):rows;
+  const heading=fields.map(i=>`<th scope="col" aria-sort="${sorted&&sortBy===i?order:'none'}"><button data-sort="${i}">${esc(columns[i].name)}</button></th>`).join('');
   const trendHeading=trend.length>1?'<th scope="col">'+esc(columns[trend[0]].name)+'–'+esc(columns[trend.at(-1)].name)+'</th>':'';
-  const body=rows.map(row=>{
+  const body=display.map(row=>{
     const cells=fields.map(i=>{
       const v=row[i];
       if(!i) return `<th scope="row">${esc(v)}</th>`;
@@ -76,7 +85,9 @@ export function listenTable(root){
   const rows=[...body.rows];
   const search=find('input[type=search]');
   const all=find('.all');
-  let sort,ascending=true,page=0;
+  let sort=find('th:is([aria-sort="ascending"],[aria-sort="descending"]) button');
+  let ascending=sort?.parentNode.getAttribute('aria-sort')!=='descending';
+  let page=0;
   function show(){
     const term=search.value.toLowerCase().trim();
     const matches=rows.filter(r=>r.cells[0].textContent.toLowerCase().startsWith(term));
