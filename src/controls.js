@@ -1,3 +1,4 @@
+import {numericField} from './suggest.js';
 import {escapeHTML as esc} from './data.js';
 
 import {horizontal} from './time.js';
@@ -54,7 +55,8 @@ export function controls(project,update){
     toggle('join','Join gaps');
   }
   if(['bars','vertical'].includes(o.kind)){
-    choice('metric','Values',table.columns.map((c,i)=>[i,c.name]).slice(1).reverse());
+    const metrics=table.columns.map((c,i)=>[i,c.name]).filter(([i])=>i&&numericField(table.columns[i]));
+    if(metrics.length) choice('metric','Values',metrics.reverse());
   }
   if(o.kind==='stacked'){
     const note=document.createElement('p');

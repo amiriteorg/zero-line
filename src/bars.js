@@ -1,3 +1,4 @@
+import {numericField} from './suggest.js';
 import {horizontal} from './time.js';
 import {measure,wrap,round,domain} from './layout.js';
 
@@ -33,7 +34,13 @@ export function bars(ctx){
   const pairs=o.kind==='grouped';
   const grouped=pairs||clusters;
   const single=o.kind==='bars'||o.kind==='vertical';
-  const metric=o.metric||columns.length-1;
+  const metric=o.metric||Math.max(1,columns.findLastIndex(numericField));
+  if(single&&columns.slice(1).filter(numericField).length>1){
+    for(const name of wrap(columns[metric].name,w-pad*2,13)){
+      text(pad,ctx.top,name,muted,'start',13,'class="metric"');
+      ctx.top+=23;
+    }
+  }
   const axis=horizontal(ctx.project.table);
   const data=rows.map((row,index)=>{
     const values=single?[row[metric]]:row.slice(1,pairs?3:undefined);

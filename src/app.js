@@ -1,3 +1,4 @@
+import {across,suggestion} from './suggest.js';
 import { parseTable, transpose, escapeHTML as esc } from "./data.js";
 import {dragNotes} from './notes.js';
 import {readerTable,listenTable} from './table.js';
@@ -56,13 +57,10 @@ function newProject(text, name = "Your data") {
   if (project) remember();
   project = { format: "zero-line", version: 1, original: text, corrections: [], table, title: name, subtitle: "", source: "", options: {kind:"lines",percent:table.columns.some(c=>c.type==="percent")} };
   if(name==='Your data'){
-    const first=table.columns[0];
-    const time=first.type==='date'||first.period==='monthName'||table.rows.every(([x])=>Number.isInteger(x)&&x>=1000&&x<=9999);
-    const two=table.columns.slice(1).filter(c=>['number','percent'].includes(c.type)).length===2;
-    project.options.kind=chosen||(time?'lines':two?'grouped':'bars');
+    const [kind,why]=suggestion(table);
+    project.options.kind=chosen||kind;
     if(chosen) project.options.manual=true;
-    message(chosen?'Kept your choice of chart.':time?'Lines show change across years or dates.':
-      two?'Paired bars compare two numbers for each name.':'Bars compare values by name.');
+    message(chosen?'Kept your choice of chart.':why);
   }
   return project;
 }
@@ -186,6 +184,7 @@ $('#snippet').onfocus=e=>e.target.select();
 function render() {
   $('#example').value=project.example||'';
   grid(project,remember,render);
+  $('#as-lines').hidden=!across(project.table);
   renderChart();
   $("#chart-title").value = project.title;
   $("#chart-subtitle").value = project.subtitle;
@@ -251,9 +250,15 @@ $("#restore-excluded").onclick = () => {
   restoreExcluded(project);
   render();
 };
-$("#transpose").onclick = () => {
+$('#as-lines').onclick=()=>swap(true);
+$('#transpose').onclick=()=>swap(false);
+function swap(asLines){
+  if(asLines){
+    message('Years now run down the table.');
+  }
   remember();
   project.table = transpose(project.table);
+  if(asLines) project.options.kind="lines";
   const dependent=['focus','metric','colors','matches','anchor','note','noteSeries','from','to','band','shade'];
   const hadNote=project.options.note||project.options.band;
   for(const key of dependent) delete project.options[key];
