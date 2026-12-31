@@ -45,7 +45,7 @@ export function changes(ctx){
     }
     for(const v of visible) line(x(v),y-(narrow?7:14),x(v),y+(narrow?7:13));
     const c=colors[0];
-    line(x(a),y,x(b),y,c,'class="change" stroke-width="2"');
+    line(x(a),y,x(b),y,c,`class="change" data-start="${a}" data-end="${b}" stroke-width="2"`);
     add(`<circle cx="${round(x(a))}" cy="${y}" r="3" stroke="${c}" fill="${bg}"/>`);
     const head=round(x(b)-Math.sign(b-a)*Math.min(7,Math.abs(x(b)-x(a))));
     if(o.kind==='dots') add(`<circle cx="${round(x(b))}" cy="${y}" r="4" fill="${c}"/>`);
@@ -79,7 +79,7 @@ export function scatter(ctx){
   text(pad,top,columns[2]?.name,muted);
   const title=columns[1]?.name.replace('%','percent');
   text(right,bottom+52,title,muted,'end');
-  const stride=Math.max(1,Math.ceil((widthX+6)*(dx.ticks.length-1)/(right-left)));
+  const stride=Math.max(1,Math.min(dx.ticks.length-1,Math.ceil((widthX+6)*(dx.ticks.length-1)/(right-left))));
   for(const [i,v] of dx.ticks.entries()) if(i%stride===0) text(x(v),bottom+31,ctx.tick(v,1,''),muted,'middle',12,'class="xtick"');
   for(const v of dy.ticks){
     line(left,y(v),right,y(v));
@@ -89,10 +89,10 @@ export function scatter(ctx){
   if(o.trend&&predict) line(left,y(predict(dx.min)),right,y(predict(dx.max)),ink,'class="trend" stroke-dasharray="6 4"');
   const trendY=px=>y(predict(dx.min+(px-left)*(dx.max-dx.min)/(right-left)));
   const circles=data.map(([name,a,b,z])=>({
-    name,x:x(a),y:y(b),r:z==null?4:radius*Math.sqrt(Math.max(0,z)/(data[0][3]||1))
+    name,a,b,z:Number.isFinite(z)?z:null,x:x(a),y:y(b),r:!Number.isFinite(z)?4:radius*Math.sqrt(Math.max(0,z)/(data[0][3]||1))
   }));
   for(const c of circles){
-    add(`<circle class="bubble" cx="${round(c.x)}" cy="${round(c.y)}" r="${round(c.r)}" fill="${colors[0]}" stroke="${bg}"><title>${esc(c.name)}</title></circle>`);
+    add(`<circle class="bubble" data-x="${c.a}" data-y="${c.b}" data-size="${c.z??''}" cx="${round(c.x)}" cy="${round(c.y)}" r="${round(c.r)}" fill="${colors[0]}" stroke="${bg}"><title>${esc(c.name)}</title></circle>`);
   }
   const taken=[];
   for(const c of circles){

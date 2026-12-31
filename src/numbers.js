@@ -31,7 +31,7 @@ export function formatter(project){
   const group=style==='space'?' ':style==='da'?'.':',';
   function number(n,digits=precision(n)){
     if(!Number.isFinite(n)) return '—';
-    if(digits>20) return n.toExponential().replace('.',mark);
+    if(digits>7||Math.abs(n)>=1e11) return n.toExponential().replace('.',mark);
     const [integer,fraction]=n.toFixed(digits).split('.');
     return integer.replace(/\B(?=(\d{3})+(?!\d))/g,group)+(fraction?mark+fraction:'');
   }

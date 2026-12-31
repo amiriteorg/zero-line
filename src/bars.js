@@ -48,7 +48,7 @@ export function bars(ctx){
   const data=rows.map((row,index)=>{
     const values=single?[row[metric]]:row.slice(1,pairs?3:undefined);
     const sum=values.reduce((s,v)=>Number.isFinite(v)?s+Math.abs(v):s,0);
-    return {name:axis.label(index),values:values.map(v=>!Number.isFinite(v)?null:stack&&sum?v*100/sum:v)};
+    return {row:index,name:axis.label(index),values:values.map(v=>!Number.isFinite(v)?null:stack&&sum?v*100/sum:v)};
   });
   if(o.kind==='bars'&&!axis.time&&!orderedLabels(rows.map(r=>r[0]))) data.sort((a,b)=>(b.values[0]??-Infinity)-(a.values[0]??-Infinity));
   const omitted=o.first20&&o.kind==='bars'?data.splice(20).length:0;
@@ -79,8 +79,10 @@ export function bars(ctx){
   const direct=items.map(([name],i)=>stack&&x(data[0]?.values[i])-x(0)>measure(name)+8);
   const keys=items.filter((_,i)=>!direct[i]);
   const top=(single?ctx.top:key(ctx,keys))+(stack?22:0);
-  const rect=(x,y,width,height,i)=>{
-    add(`<rect class="bar" x="${round(x)}" y="${round(y)}" width="${round(width)}" height="${round(height)}" fill="${colors[single?metric-1:i]}" stroke="${ctx.bg}" stroke-width="0.8"/>`);
+  const rect=(x,y,width,height,i,row,v)=>{
+    const column=single?metric:i+1;
+    const raw=rows[row][column];
+    add(`<rect class="bar" data-row="${row}" data-column="${column}" data-value="${raw}" data-length="${v}" x="${round(x)}" y="${round(y)}" width="${round(width)}" height="${round(height)}" fill="${colors[single?metric-1:i]}" stroke="${ctx.bg}" stroke-width="0.8"/>`);
   };
   if(vertical){
     const left=pad+axisWidth;
@@ -92,7 +94,7 @@ export function bars(ctx){
       text(left-7,y(v)+4,tick(v),muted,'end',12,'class="ytick"');
     }
     let previous=-Infinity;
-    data.forEach(({name,values},j)=>{
+    data.forEach(({name,values,row},j)=>{
       const x=left+step*(j+.5);
       let pos=0,neg=0;
       values.forEach((v,i)=>{
@@ -100,18 +102,19 @@ export function bars(ctx){
         if(clusters){
           // Reserve the same slot for each series, even when a value is missing.
           const span=step*.78/values.length;
-          rect(x-step*.39+span*(i+.04),y(Math.max(0,v)),span*.92,Math.abs(y(v)-y(0)),i);
+          rect(x-step*.39+span*(i+.04),y(Math.max(0,v)),span*.92,Math.abs(y(v)-y(0)),i,row,v);
           return;
         }
         const start=v<0?neg:pos;
         if(v<0) neg+=v;
         else pos+=v;
-        rect(x-step*.39,y(Math.max(start,start+v)),step*.78,Math.abs(y(start)-y(start+v)),i);
+        rect(x-step*.39,y(Math.max(start,start+v)),step*.78,Math.abs(y(start)-y(start+v)),i,row,v);
       });
       const length=measure(name);
       const center=Math.min(x,w-pad-length/2);
       const showYear=axis.years;
-      const interval=yearStep(data.length-1,step);
+      // The last label is nudged inward by up to half its width.
+      const interval=yearStep(data.length-1,step/(1+Math.max(0,31-step)/62));
       if(showYear?j%interval===0:center-length/2>previous+7){
         text(center,bottom+20,name,muted,'middle',12,'class="category"');
         previous=center+length/2;
@@ -121,7 +124,7 @@ export function bars(ctx){
   }
   const groupHeight=grouped?items.length*19-5:18;
   let y=top;
-  data.forEach(({name,values},index)=>{
+  data.forEach(({name,values,row},index)=>{
     if(above){
       for(const s of wrap(name,w-pad*2)){
         text(pad,y,s,ink,'start',12,'class="category"');
@@ -136,7 +139,7 @@ export function bars(ctx){
       if(v<0) neg+=v;
       else pos+=v;
       const at=y+(grouped?19*i:0);
-      rect(Math.min(x(start),x(start+v)),at,Math.abs(x(start+v)-x(start)),grouped?14:18,i);
+      rect(Math.min(x(start),x(start+v)),at,Math.abs(x(start+v)-x(start)),grouped?14:18,i,row,v);
       if(stack){
         const center=(x(start)+x(start+v))/2;
         if(!index&&direct[i]) text(center,top-(above?24:8),items[i][0],ink,'middle',12,'class="key"');
@@ -153,7 +156,8 @@ export function bars(ctx){
   });
   if(!above) line(x(0),top,x(0),y-13,muted,'class="zero"');
   if(stack){
-    text(left,y+4,'0 %',muted);
+    if(min<0) text(left,y+4,'−100 %',muted);
+    text(x(0),y+4,'0 %',muted,min<0?'middle':'start');
     text(end,y+4,'100 %',muted,'end');
   }
   if(omitted){

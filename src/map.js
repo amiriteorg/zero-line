@@ -43,8 +43,8 @@ export function breaks(o,data){
   if(o.method==='equal'&&sorted.length>=5) return [1,2,3,4].map(i=>sorted[Math.floor(sorted.length*i/5)]);
   const min=Math.min(sorted[0]||0,0);
   const span=(sorted.at(-1)||1)-min;
-  const step=Math.max(1,Math.ceil(span/25))*5;
-  return [1,2,3,4].map(i=>min+i*step);
+  const step=span>0&&span<5?span/5:Math.max(1,Math.ceil(span/25))*5;
+  return [1,2,3,4].map(i=>+(min+i*step).toPrecision(12));
 }
 
 export function map(ctx){
@@ -92,7 +92,7 @@ export function map(ctx){
       candidates.push({name:label,rings:pixels});
     }
     const title=esc(label+', '+(valid?ctx.value(value,1):translated(language(ctx.project)).missing.toLowerCase()));
-    add(`<path data-region="${esc(label)}" tabindex="${first?0:-1}" aria-label="${title}" d="${path}" fill="${fill}" fill-rule="evenodd" stroke="${bg}" stroke-width=".65"><title>${title}</title></path>`);
+    add(`<path data-value="${valid?value:''}" data-region="${esc(label)}" tabindex="${first?0:-1}" aria-label="${title}" d="${path}" fill="${fill}" fill-rule="evenodd" stroke="${bg}" stroke-width=".65"><title>${title}</title></path>`);
     first=false;
   }
   add('</g>');

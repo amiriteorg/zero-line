@@ -93,7 +93,7 @@ function lines(ctx){
     }
   }
   const height=small?125:Math.max(w<450?285:345,required);
-  const panelHeight=height+50+heading;
+  const panelHeight=height+50+heading+(small&&axis.dates?18:0);
   let foot=0;
   let tickDepth=0;
   const panels=small?series.map(s=>[s]):[series];
@@ -113,7 +113,7 @@ function lines(ctx){
     if(interval) paintIntervals(ctx,x,y,color(series[0]?.i||1));
     if(small) group[0].heading.forEach((s,i)=>text(x0,y0-heading+2+i*18,s,color(group[0].i),'start',13,'font-weight="bold"'));
     for(const v of ticks){
-      if(small && v!==min && v!==max) continue;
+      if(small&&v!==ticks[0]&&v!==ticks.at(-1)) continue;
       line(left,y(v),right,y(v),v===0?muted:grid,'class="grid"');
       text(left-6,y(v)+4,tick(v),muted,'end',12,`class="ytick" data-tick="${v}"`);
     }
@@ -153,12 +153,13 @@ function lines(ctx){
         }
         if(!segment.length) paths.push(segment);
         segment.push([round(x(j)),round(y(v))]);
+        (segment.valuesExact??=[]).push(v);
       }
       const c=color(i);
       for(const path of paths){
         if(o.kind==='area') add(`<polygon points="${path[0][0]},${y(0)} ${path.join(' ')} ${path.at(-1)[0]},${y(0)}" fill="${c}" opacity=".09"/>`);
         if(path.length===1) add(`<circle cx="${path[0][0]}" cy="${path[0][1]}" r="3" fill="${c}"/>`);
-        add(`<polyline class="series" data-series="${i}" points="${path.join(' ')}" fill="none" stroke="${c}" stroke-width="${o.focus===i?3:o.focus?1.35:2}" stroke-linejoin="round"/>`);
+        add(`<polyline class="series" data-series="${i}" data-values="${path.valuesExact.join(' ')}" points="${path.join(' ')}" fill="none" stroke="${c}" stroke-width="${o.focus===i?3:o.focus?1.35:2}" stroke-linejoin="round"/>`);
       }
       if(!small){
         const [end,at]=paths.at(-1).at(-1);
