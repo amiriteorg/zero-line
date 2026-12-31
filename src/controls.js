@@ -2,7 +2,7 @@ import {escapeHTML as esc} from './data.js';
 
 export function controls(project,update){
   const {options:o,table}=project;
-  const panel=document.querySelector('#chart-options');
+  let panel=document.querySelector('#chart-options');
   panel.replaceChildren();
   function choice(key,label,items){
     const wrapper=document.createElement('label');
@@ -20,6 +20,14 @@ export function controls(project,update){
     el.onchange=()=>update(key,el.checked);
     panel.append(wrapper);
   }
+  function field(key,label,numeric=false){
+    const wrapper=document.createElement('label');
+    wrapper.innerHTML=label+'<input id="'+key+'">';
+    const el=wrapper.lastChild;
+    el.value=o[key]??'';
+    el.onchange=()=>update(key,numeric?(el.value.trim()===''?null:Number(el.value)):el.value);
+    panel.append(wrapper);
+  }
   if(['lines','area','small'].includes(o.kind)){
     choice('focus','Highlight',[[0,'All lines'],...table.columns.slice(1).map((c,j)=>[j+1,c.name])]);
     toggle('join','Join gaps');
@@ -34,4 +42,18 @@ export function controls(project,update){
   }
   if(o.kind==='scatter') toggle('trend','Show trend line');
   toggle('percent','Show percentages');
+  panel=document.querySelector('#annotation-fields');
+  panel.replaceChildren();
+  panel.parentNode.hidden=!['lines','area'].includes(o.kind);
+  if(panel.parentNode.hidden) return;
+  const terms=table.rows.map((r,i)=>[i,r[0]]);
+  choice('noteSeries','Line',table.columns.slice(1).map((c,j)=>[j+1,c.name]));
+  choice('anchor','At',terms);
+  field('note','Note');
+  field('reference','Comparison value',true);
+  toggle('shade','Mark a stretch');
+  if(o.shade){
+    choice('from','From',terms);
+    choice('to','To',terms);
+  }
 }

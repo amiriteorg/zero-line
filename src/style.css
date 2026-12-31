@@ -40,6 +40,9 @@ td{border:1px solid var(--border)}
 td:first-child{padding:3px;color:var(--muted)}
 #data-grid input{border:0;border-radius:0;width:95px;margin:0;padding:6px}
 #data-grid input:focus{outline-offset:-2px}
+[data-move]{cursor:move;touch-action:none}
+#preview .reference{pointer-events:bounding-box}
+#preview .grid{pointer-events:none}
 .numeric{text-align:right;font-variant-numeric:tabular-nums}
 [aria-invalid=true]{box-shadow:inset 0 0 0 2px #df5757}
 @media(max-width:980px){

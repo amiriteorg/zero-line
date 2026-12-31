@@ -1,4 +1,5 @@
 import { parseTable, transpose, validate, escapeHTML as esc } from "./data.js";
+import {dragNotes} from './notes.js';
 import {grid} from './grid.js';
 import {controls} from './controls.js';
 import {draw} from './draw.js';
@@ -57,9 +58,17 @@ function renderPreview(){
 }
 function update(key,value){
   remember();
-  project.options[key]=value;
+  const o=project.options;
+  o[key]=value;
+  if(key==='band') [o.from,o.to]=value;
+  if(o.shade){
+    o.from??=0;
+    o.to??=project.table.rows.length-1;
+    o.band=[Math.min(o.from,o.to),Math.max(o.from,o.to)];
+  }else delete o.band;
   renderChart();
 }
+dragNotes($('#preview'),()=>project,update);
 function renderChart(){
   $('#kind').value=project.options.kind||'lines';
   controls(project,update);

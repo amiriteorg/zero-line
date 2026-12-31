@@ -42,7 +42,10 @@ function lines(ctx){
   const {w,pad,top,rows,columns,o,text,line,add,muted,color,unit,grid}=ctx;
   const small=o.kind==='small';
   const series=columns.slice(1).map((col,j)=>({name:col.name,i:j+1})).filter(s=>rows.some(r=>Number.isFinite(r[s.i])));
-  const {min,max,ticks}=domain(rows.flatMap(r=>r.slice(1)));
+  const {min,max,ticks}=domain(rows.flatMap(r=>r.slice(1)).concat(o.reference));
+  const compact=w<500;
+  const note=!small&&o.note?wrap((compact?'1. ':'')+o.note,w-2*pad,13):[];
+  const extra=note.length*19+(note.length?10:0);
   const cols=small?Math.min(series.length||1,Math.max(1,Math.floor(w/200))):1;
   const cell=(w-pad*2)/cols;
   const widest=Math.max(0,...series.map(s=>measure(s.name)));
@@ -53,12 +56,17 @@ function lines(ctx){
   const panels=small?series.map(s=>[s]):[series];
   panels.forEach((group,n)=>{
     const x0=pad+cell*(n%cols);
-    const y0=top+Math.floor(n/cols)*(height+72)+(small?22:0);
+    const y0=top+(compact?0:extra)+Math.floor(n/cols)*(height+72)+(small?22:0);
     const left=x0+Math.max(...ticks.map(t=>measure(t+unit)))+6;
     const right=x0+cell-room;
     const bottom=y0+height;
     const x=j=>left+(right-left)*j/Math.max(1,rows.length-1);
     const y=v=>bottom-height*(v-min)/(max-min);
+    const handle=id=>`tabindex="0" data-move="${id}" class="${id}"`;
+    if(!small&&o.band){
+      const [a,b]=o.band;
+      add(`<rect ${handle('band')} x="${round(x(a))}" y="${y0}" width="${round(x(b)-x(a))}" height="${height}" fill="${color(1)}" opacity=".14"/>`);
+    }
     if(small) text(x0,y0-20,group[0].name,color(group[0].i),'start',13,'font-weight="bold"');
     for(const v of ticks){
       if(small && v!==min && v!==max) continue;
@@ -70,6 +78,9 @@ function lines(ctx){
     const interval=years?(count>=5?5:10):Math.max(1,Math.ceil((rows.length-1)/count));
     for(let index=0;index<rows.length;index+=interval){
       text(x(index),bottom+21,rows[index][0],muted,'middle',12,'class="xtick"');
+    }
+    if(!small&&Number.isFinite(o.reference)){
+      line(left,y(o.reference),right,y(o.reference),muted,handle('reference')+' stroke-width="2" stroke-dasharray="6 3"');
     }
     const labels=[];
     for(const {i,name} of group){
@@ -95,6 +106,21 @@ function lines(ctx){
         labels.push({i,name,c,end,at,value:fmt(rows.at(-1)[i],unit)});
       }
     }
+    if(note.length){
+      const idx=o.anchor??0;
+      const at=rows[idx]?.[o.noteSeries||1];
+      if(Number.isFinite(at)){
+        const px=x(idx),py=y(at);
+        if(compact){
+          add(`<circle cx="${px}" cy="${py}" r="10" fill="${ctx.ink}"/>`);
+          text(px,py+4,'1',ctx.bg,'middle',12,handle('note'));
+        }else{
+          line(left+24,y0-16,px,py,muted,'class="leader"');
+          add(`<circle cx="${px}" cy="${py}" r="4" fill="${ctx.ink}"/>`);
+        }
+        note.forEach((s,j)=>text(pad,(compact?bottom+49:top)+19*j,s,ctx.ink,'start',13,compact?'':handle('note')));
+      }
+    }
     labels.sort((a,b)=>a.at-b.at);
     let next=y0;
     for(const [index,l] of labels.entries()){
@@ -107,5 +133,5 @@ function lines(ctx){
       if(stacked) text(right+13,yy+16,l.value,l.c,'start',12,`class="value" data-series="${l.i}"`);
     }
   });
-  return top+Math.ceil(panels.length/cols)*(height+72)-(small?22:46);
+  return top+extra+Math.ceil(panels.length/cols)*(height+72)-(small?22:46);
 }
