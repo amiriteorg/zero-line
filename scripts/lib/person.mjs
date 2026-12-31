@@ -25,7 +25,7 @@ export async function startBrowser(given = null) {
   const downloads = given || mkdtempSync(join(tmpdir(), 'zero-line-downloads-'));
   if (!built) execFileSync(process.execPath, ['scripts/build.mjs'], { stdio: 'ignore' });
   built = true;
-  process.env.ZERO_LINE_SANDBOX ??= 'require';
+  process.env.ZERO_LINE_SANDBOX = 'require';
   const b = await launch();
   b.fingers = fingers;
   mkdirSync(downloads, { recursive: true });
@@ -50,6 +50,20 @@ export async function openPage(b, { width = 1400, height = 1000 } = {}) {
   await p.waitFor("document.body.classList.contains('ready')");
   await sleep(300);
 
+  // BiDi and WKWebView have no native file drag command. Dispatch the same
+  // events with a real File, backed by the bytes on disk.
+  if(process.env.ZERO_LINE_BROWSER && process.env.ZERO_LINE_BROWSER!=='chrome'){
+    const send=p.send.bind(p);
+    p.send=async(method,args)=>{
+      if(method!=='Input.dispatchDragEvent') return send(method,args);
+      const data=readFileSync(args.data.files[0]).toString('base64');
+      await p.eval(`(()=>{
+        const dt=new DataTransfer();
+        dt.items.add(new File([Uint8Array.from(atob('${data}'),c=>c.charCodeAt(0))],'sheet.csv'));
+        document.elementFromPoint(${args.x},${args.y}).dispatchEvent(new DragEvent('${args.type.toLowerCase()}',{bubbles:true,cancelable:true,dataTransfer:dt}));
+      })()`);
+    };
+  }
   const mouse = (type, [x, y]) => p.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: type === 'mouseMoved' ? 0 : 1 });
   p.drag = async (from, to) => { await mouse('mouseMoved', from); await mouse('mousePressed', from); await mouse('mouseMoved', to); await mouse('mouseReleased', to); await sleep(150); };
   p.point = (at) => p.drag(at, at);
