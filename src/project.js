@@ -33,7 +33,7 @@ export function readProject(raw){
   const options=['lines','area','small','bars','stacked','columns','clusters','vertical','grouped','dots','arrows','scatter','table','map'];
   const row=i=>Number.isSafeInteger(i)&&i>=0&&i<p.table.rows.length;
   const column=i=>Number.isSafeInteger(i)&&i>=0&&i<p.table.columns.length;
-  const flags=['descending','manual','percent','shade','join','trend','transparent'];
+  const flags=['mapNames','descending','manual','percent','shade','join','trend','transparent'];
   if(o.theme&&(typeof o.theme.serif!=='boolean'||!/^#[a-f0-9]{6}$/i.test(o.theme.accent))) throw Error('Invalid theme.');
   if([o.language,p.table.language].some(code=>code!==undefined&&!languages.some(([key])=>code===key))||
      o.measureType!==undefined&&!['number','percent'].includes(o.measureType)||

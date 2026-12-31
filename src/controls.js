@@ -108,7 +108,10 @@ export function controls(project,update){
     }
   }
   if(o.kind==='scatter') toggle('trend','Show trend line');
-  if(o.kind==='map') mapControls(panel,project,update,choice,field);
+  if(o.kind==='map'){
+    mapControls(panel,project,update,choice,field);
+    toggle('mapNames','Show names where they fit');
+  }
   choice('language','Language',languages);
   choice('numbers','Numbers written as',[['en','1,234.5'],['da','1.234,5'],['space','1 234,5']]);
   if(o.kind!=='table'&&!mixed) toggle('percent','Show percentages');

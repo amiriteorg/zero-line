@@ -1,5 +1,5 @@
 import {resolve} from 'node:path';
-import {proof,csv,width,file,tags,near} from './tools.mjs';
+import {proof,csv,width,file,tags,near,boxes,collisions} from './tools.mjs';
 function area(d){
   return d.split('M').slice(1).reduce((sum,path)=>{
     const pts=path.slice(0,-1).split('L').map(s=>s.split(',').map(Number));
@@ -53,6 +53,17 @@ await proof(7,'Maps',async({p,out,shot,gallery,check})=>{
   check(regions(world).length>160,'world borders');
   await shot('world');
   await gallery('world');
+  await p.choose('#example','Europe on a map');
+  await p.click('#mapNames');
+  for(const w of [320,600,900]){
+    await width(p,w);
+    const labelled=await file(p);
+    const names=tags(labelled,'text','place');
+    const issues=collisions(await boxes(p,labelled),w,+tags(labelled,'svg')[0].height);
+    check(names.length>=3&&names.some(t=>t.text==='France')&&names.every(t=>data.some(([name])=>name===t.text))&&!issues.length,
+      w+' px, direct map names come from the table and clear each other and the key',names.length+' names');
+  }
+  await gallery('map-names');
   const geo=out('example.geojson',JSON.stringify({type:'FeatureCollection',features:[{type:'Feature',properties:{name:'Austria'},geometry:{type:'Polygon',coordinates:[[[1,2],[4,2],[4,4],[1,2]]]}}]}));
   await p.setFiles('#geo',[resolve(geo)]);
   await p.waitFor("document.querySelector('#region').value==='custom'");

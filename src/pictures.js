@@ -62,6 +62,7 @@ export function pdf(markup){
       const advance=canvas.measureText(node.textContent).width;
       const align={end:1,middle:.5,start:0}[attr('text-anchor')]||0;
       const start=position(x-align*advance,y);
+      if(stroke) emit(`q 1 j BT 1 Tr /${bold?'Bold':'Regular'} ${decimal(scale*size)} Tf ${start} Td (${fontBytes(node.textContent)}) Tj ET Q`);
       emit(`BT /${bold?'Bold':'Regular'} ${decimal(scale*size)} Tf ${start} Td (${fontBytes(node.textContent)}) Tj ET`);
     }else if(node.localName==='g'){
       const clip=svg.querySelector('clipPath rect');

@@ -54,3 +54,9 @@ test('author sort applies to fallback HTML without rearranging input',()=>{
   assert.match(readerTable(p),/<tbody><tr><th scope="row">2022</);
   assert.equal(p.table.rows[0][0],2020);
 });
+test('a named polygon has a direct label',()=>{
+  const p=sample({kind:'map',region:'custom',mapNames:true});
+  p.table=parseTable('Region,Count\nIsland,10');
+  const features=[{properties:{name:'Island'},geometry:{type:'Polygon',coordinates:[[[0,0],[1,0],[1,1],[0,1],[0,0]]]}}];
+  assert.equal(tags(draw(p,600,false,{features}),'text','place')[0]?.text,'Island');
+});

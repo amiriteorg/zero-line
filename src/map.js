@@ -1,3 +1,4 @@
+import {placeNames} from './places.js';
 import {language,labels as translated} from './language.js';
 import {escapeHTML as esc} from './data.js';
 import {round} from './layout.js';
@@ -77,6 +78,7 @@ export function map(ctx){
   const scale=(w-2*pad)/Math.max(r-l,(b-t)*.65,.000001);
   const height=Math.ceil((b-t)*scale);
   add(`<clipPath id="${id}crop"><rect x="${pad}" y="${top}" width="${w-2*pad}" height="${height}"/></clipPath><g clip-path="url(#${id}crop)">`);
+  const candidates=[];
   let first=true;
   for(const {f,rings} of data){
     const [label,value]=values.get(f)||[nameOf(f),null];
@@ -85,11 +87,16 @@ export function map(ctx){
     const path=rings.filter(ring=>ring.some(([x,y])=>x>=l&&x<=r&&y>=t&&y<=b)).map(ring=>
       'M'+ring.map(([x,y])=>[round(pad+(x-l)*scale),round(top+(y-t)*scale)]).join('L')+'Z').join('');
     if(!path) continue;
+    if(o.mapNames&&valid){
+      const pixels=rings.map(ring=>ring.map(([x,y])=>[pad+(x-l)*scale,top+(y-t)*scale]));
+      candidates.push({name:label,rings:pixels});
+    }
     const title=esc(label+', '+(valid?ctx.value(value,1):translated(language(ctx.project)).missing.toLowerCase()));
     add(`<path data-region="${esc(label)}" tabindex="${first?0:-1}" aria-label="${title}" d="${path}" fill="${fill}" fill-rule="evenodd" stroke="${bg}" stroke-width=".65"><title>${title}</title></path>`);
     first=false;
   }
   add('</g>');
+  if(o.mapNames) placeNames(ctx,candidates,top,top+height);
   return top+height;
 }
 
