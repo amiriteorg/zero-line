@@ -3,7 +3,7 @@ import {tableOptions} from './table-options.js';
 import {range} from './intervals.js';
 import {additionalNotes} from './annotations.js';
 import {languages,language} from './language.js';
-import {numericField} from './suggest.js';
+import {numericField,scalePolicy,unit} from './suggest.js';
 import {escapeHTML as esc} from './data.js';
 
 import {horizontal} from './time.js';
@@ -56,13 +56,32 @@ export function controls(project,update){
     choice('night','Background',[[true,'Night'],[false,'Paper']]);
     choice('decimals','Decimal places',[[undefined,'From data'],...[0,1,2,3,4,5,6,7].map(n=>[n,String(n)])]);
   }
-  document.querySelector('#kind').value=o.kind;
+  const kindsMenu=document.querySelector('#kind');
+  kindsMenu.value=o.kind;
   const {mixed,lines,available,interval}=measures(project);
+  const policy=scalePolicy(table);
+  const animatedSeries=moving(o)&&seriesTable(table)?.years.length>1;
+  const allowed=new Set(['small','table','scatter']);
+  if(!animatedSeries){
+    allowed.add('bars');
+    allowed.add('vertical');
+    allowed.add('map');
+  }
+  // Lines can also show just one group through the Numbers/Percentages
+  // switch, provided the numeric group itself has a single unit.
+  const numbers=policy.fields.filter(c=>c.type==='number');
+  if(!policy.wide&&mixed&&new Set(numbers.map(unit)).size===1){
+    allowed.add('lines');
+    allowed.add('area');
+  }
+  for(const option of kindsMenu.options){
+    option.disabled=policy.time&&policy.units&&!allowed.has(option.value);
+  }
   const series=lines.map(c=>[c.i,c.name]);
   const lineChart=['lines','area','small'].includes(o.kind);
   const wideTable=o.kind==='table'&&lines.length>9&&horizontal(table).time;
   if(lineChart||wideTable){
-    if(mixed){
+    if(mixed&&lineChart&&o.kind!=='small'){
       const reason=document.createElement('p');
       reason.textContent='Numbers and percentages need separate scales. Choose one group for this chart.';
       panel.append(reason);
@@ -94,7 +113,6 @@ export function controls(project,update){
       }
     }
   }
-  const animatedSeries=moving(o)&&seriesTable(table)?.years.length>1;
   if(['bars','vertical'].includes(o.kind)&&!animatedSeries){
     const metrics=table.columns.map((c,i)=>[i,c.name]).filter(([i])=>i&&numericField(table.columns[i]));
     if(metrics.length) choice('metric','Values',metrics.reverse());

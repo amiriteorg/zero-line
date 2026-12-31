@@ -1,10 +1,12 @@
 import {readdirSync,readFileSync} from 'node:fs';
 import {checker} from '../lib/node-io.mjs';
 import {startBrowser,openPage} from '../lib/person.mjs';
+import {timeTables} from './time-tables.mjs';
 import {sample} from '../many/cases.js';
 
 const {check,done}=checker('Chart recommendations after paste');
 const cases={
+  ...timeTables,
   parties:'Party,2021,2025\nRed,21,18\nBlue,12,16',
   countries:'Land,2020,2021,2022,2023,2024\nEast,5,6,7,8,9\nWest,10,9,7,6,3',
   regions:'Year,'+Array.from({length:25},(_,i)=>'Area '+i).join(',')+'\n'+[2020,2021].map(y=>y+(',4'.repeat(25))).join('\n'),
@@ -52,7 +54,14 @@ try{
     }
     const match=visible&&drawn&&focus&&kinds[0]===current&&marked.length===1&&marked[0]===current;
     check(match&&title===chart,name+' displays and marks the first card',[chart,title,...kinds].join(' / '));
-    if(['units','scale','dated'].includes(name)) check(kinds.join()==='scatter,table',name+' separates the scales',kinds.join());
+    if(['units','scale'].includes(name)) check(kinds.join()==='scatter,table',name+' separates the scales',kinds.join());
+    if(['dated','rainfall','population','accounts','dates'].includes(name)){
+      check(kinds.slice(0,2).join()==='lines,small',name+' preserves time and offers individual scales second',kinds.join());
+    }
+    if(['weather','margins','wideWeather'].includes(name)){
+      check(kinds.join()==='small,table',name+' gives unlike units separate panels or a table',kinds.join());
+    }
+    if(name==='wideYears') check(kinds[0]==='arrows','year headings still compare the two ends',kinds.join());
     if(name==='prices') check(!hint.includes('long list'),'no list warning for dates');
     if(name==='cities') check(hint.includes('searchable table'),'table suggestion for a long list');
   }

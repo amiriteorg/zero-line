@@ -195,7 +195,12 @@ export function player(area,plan,night=true,previous){
     state.focus=index;
     draw();
     const hit=current.targets.find(t=>t.index===index&&t.time==null&&(state.row==null||t.row===state.row));
-    if(hit) status.textContent=hit.name+' '+(typeof hit.value==='string'?hit.value:current.format(hit.value,plan.data.kind==='lights'?'%':plan.data.unit));
+    if(hit){
+      const series=plan.data.series[index];
+      const unit=plan.data.kind==='lights'?'%':series?.unit??plan.data.unit;
+      const amount=typeof hit.value==='string'?hit.value:current.format(hit.value,unit,series?.digits);
+      status.textContent=hit.name+' '+amount;
+    }
     else status.textContent='';
   }
   function point(event){

@@ -6,7 +6,7 @@ import {vector} from './motion/svg.js';
 import {themes} from './themes.js';
 import {previewFit} from './fit.js';
 import {notation} from './language.js';
-import {across,suggestion} from './suggest.js';
+import {across,suggestion,scalePolicy} from './suggest.js';
 import { parseTable, transpose, escapeHTML as esc } from "./data.js";
 import {dragNotes} from './notes.js';
 import {searchable,readerTable,listenTable} from './table.js';
@@ -85,6 +85,8 @@ function newProject(text, name = "Your data") {
 }
 function keepChoice(kind,recommended){
   if(!kind) return false;
+  if(recommended==='small') return false;
+  if(recommended==='lines'&&scalePolicy(project.table).apart) return false;
   if(['scatter','table'].includes(recommended)&&!['scatter','table'].includes(kind)) return false;
   if(recommended==='lines'&&project.table.rows.length>60&&['bars','vertical','columns'].includes(kind)) return false;
   const options={...project.options,kind};
@@ -277,7 +279,7 @@ $('#snippet').onfocus=e=>e.target.select();
 function render() {
   $('#example').value=project.example||'';
   grid(project,remember,render);
-  $('#as-lines').hidden=!across(project.table);
+  $('#as-lines').hidden=!across(project.table)||scalePolicy(project.table).units;
   renderChart();
   $("#chart-title").value = project.title;
   $("#chart-subtitle").value = project.subtitle;
@@ -315,7 +317,9 @@ function example(name,text=examples[name],chosen) {
     project.subtitle='Share of electricity generated in 2025, %';
     Object.assign(project.options,{kind:'map',percent:true});
   }
-  keepChoice(chosen,suggestion(project.table)[0]);
+  const recommended=suggestion(project.table)[0];
+  if(recommended==='small') project.options.kind='small';
+  keepChoice(chosen,recommended);
   project.example = name;
   $("#example").value = name;
   $("#paste-data").value = "";

@@ -84,6 +84,12 @@ text = "state.time=hit.time;"
 instead = "state.time=0;"
 why = "Pointing at a line always selects the first year"
 
+[[jobs.mistakes]]
+file = "src/suggest.js"
+text = "if(!time&&(units||apart)){"
+instead = "if(units||apart){"
+why = "A large difference in size turns a time series into a scatter plot or table"
+
 [[jobs]]
 does = "Compare things with bars and columns, also stacked and side by side."
 done = "The year 2025 from `examples/ten-years.csv` makes 27 bars, sorted from Denmark (71.0) to Slovakia (2.5), with their numbers. In the SVG each bar is as long as its number, within half a pixel, and all begin at zero: the page has no way to cut the axis off. `examples/mix-2025.csv` makes 8 stacked bars of 9 kinds of power, each row 100 % wide after rounding is made up for, and the page says so. `examples/denmark-by-source.csv` makes 26 stacked columns of 8 kinds. Two years side by side make 54 bars in pairs. Numbers below zero go to the other side of the line, with their names out of the way. At 320 pixels wide long names go above their bars instead of being cut."

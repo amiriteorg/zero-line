@@ -19,9 +19,8 @@ export function position(scale,a,b){
   return value=>mix(a,b,(value-scale.min)/(scale.max-scale.min));
 }
 
-export function grid(f,scale,right=f.right){
+export function grid(f,scale,right=f.right,format=v=>f.tick(v,f.data.unit)){
   const size=f.phone?11:12;
-  const format=v=>f.tick(v,f.data.unit);
   const left=f.left+Math.max(...scale.ticks.map(v=>width(format(v),size,true)))+10;
   const y=position(scale,f.bottom,f.top);
   for(const v of scale.ticks){

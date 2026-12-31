@@ -1,3 +1,4 @@
+import {scalePolicy} from '../suggest.js';
 import {measures} from '../numbers.js';
 import {horizontal} from '../time.js';
 import {domain} from '../layout.js';
@@ -59,7 +60,7 @@ export function ordinary({options,table}){
   const all=columns.map((c,i)=>({...c,i})).filter(c=>c.i&&['number','percent'].includes(c.type));
   if(!all.length) return;
   const timeline=seriesTable(table);
-  const wide=timeline&&columns.some(c=>year(c.name));
+  const wide=timeline&&!rows.every(r=>year(r[0]))&&columns.some(c=>year(c.name));
   const annual=timeline?.years.length>=2&&new Set(timeline.years).size===timeline.years.length;
   const list=['lines','area','small'].includes(kind);
   const compare=['arrows','dots','grouped'].includes(kind);
@@ -79,8 +80,8 @@ export function ordinary({options,table}){
     data=timeline;
     if(!wide){
       data.order=rows.map((_,j)=>j).sort((a,b)=>rows[a][0]-rows[b][0]);
-      const ids=fields.map(c=>c.name);
-      data.series=data.series.filter(s=>ids.includes(s.name));
+      const selected=new Set(fields.map(c=>c.i));
+      data.series=data.series.filter((s,i)=>selected.has(all[i].i));
       data.series.forEach((s,i)=>s.column=fields[i].i);
       data.measure=fields[0];
     }
@@ -111,6 +112,17 @@ export function ordinary({options,table}){
   const displayed=wide?all.filter(c=>year(c.name)):fields;
   const one=['scatter','table','map'].includes(kind)||!annual&&['bars','vertical'].includes(kind);
   data.digits=one?data.measure.digits:Math.max(0,...displayed.map(c=>c.digits||0));
+  if(kind==='small'||kind==='table'&&annual){
+    const policy=scalePolicy(table);
+    if(policy.units||policy.time&&policy.apart){
+      data.independent=true;
+      for(const [i,s] of data.series.entries()){
+        s.scale=domain(s.values);
+        s.unit=policy.symbols[i]||(!policy.units&&percent?'%':'');
+        s.digits=columns[s.column]?.digits??data.digits;
+      }
+    }
+  }
   data.interval=interval;
   data.fields??=fields;
   data.kind=kind;

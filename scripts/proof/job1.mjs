@@ -55,6 +55,9 @@ try {
   save('out/job1/danish-table.json',(await p.download('#save-project')).bytes);
   save('out/job1/danish-table.png',await p.screenshot());
   const svg=async()=>new TextDecoder().decode((await p.download('#svg')).bytes);
+  const panels=await svg();
+  t.check((panels.match(/class="ytick"/g)||[]).length===6&&panels.includes('Andel (%)')&&panels.includes('Al el (GWh)'),'the three measures first appear in separate panels with units');
+  await p.choose('#kind','Lines');
   const energy=await svg();
   t.check(energy.includes('Al el (GWh) 33.181')&&!energy.includes('%')&&
     (energy.match(/<polyline /g)||[]).length===2,'two electricity totals use their own scale without percentage signs');

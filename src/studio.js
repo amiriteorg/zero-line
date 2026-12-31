@@ -3,7 +3,7 @@ import {prepare,frame} from './motion/frame.js';
 import {paint} from './motion/canvas.js';
 import {selectPoint,width} from './motion/scene.js';
 import {choices,seriesTable} from './motion/data.js';
-import {suggestion,numericField} from './suggest.js';
+import {suggestion,scalePolicy,numericField} from './suggest.js';
 import {horizontal} from './time.js';
 import {borders} from './geography.js';
 
@@ -15,10 +15,15 @@ function suggestions(project){
   const time=seriesTable(table);
   const fields=table.columns.slice(1).filter(numericField).length;
   const suitable=choices(table);
-  const first=suggestion(table)[0];
+  const policy=scalePolicy(table);
+  const first=suggestion(table,policy)[0];
   let ideas;
   if(first==='scatter'||first==='table'||project.example==='carbon.csv'){
     ideas=['scatter','table'];
+  }else if(first==='small'){
+    ideas=['small','table'];
+  }else if(policy.time&&policy.apart){
+    ideas=[first,'small',policy.wide?'lines':'table'];
   }else if(time){
     const n=time.series.length;
     if(n===1) ideas=['lines','columns','climb'];

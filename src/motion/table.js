@@ -40,7 +40,7 @@ export function table(f){
     }
     if(f.end){
       const px=j=>mix(left,right,j/f.end);
-      const py=position(plan.scale,y+line*.27,y-line*.27);
+      const py=position(s.scale??plan.scale,y+line*.27,y-line*.27);
       let path=[];
       for(let k=0;k<=time;k++){
         if(s.values[k]==null){
@@ -54,7 +54,7 @@ export function table(f){
     }
     const base=y-(names[i].length-1)*lineHeight/2;
     names[i].forEach((label,j)=>f.text(label,x,base+j*lineHeight,size,c.ink,'start',{role:'name',weight:selected?660:480}));
-    f.text(f.format(v),f.right,y,size,selected?c.blue:c.ink,'end',{mono:true,role:'value'});
+    f.text(f.format(v,s.unit,s.digits),f.right,y,size,selected?c.blue:c.ink,'end',{mono:true,role:'value'});
     f.target(x+span/2,y,i,s.name,v,{span:span/2,half:line/2});
   }
   f.bottom=top+list.length*line;

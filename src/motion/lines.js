@@ -1,3 +1,4 @@
+import {panelName} from '../suggest.js';
 import {guides} from './guides.js';
 import {at,mix} from './data.js';
 import {distribute,width,wrap} from './scene.js';
@@ -55,12 +56,16 @@ function paths(f,i,x,y,base,small=false){
   const px=x(amount==null?last:now),py=y(amount??s.values[last]);
   if(grow>.1) f.dot(px,py,lit?4.7:2.4,stroke);
   if(amount!=null) f.target(px,py,i,s.name,amount);
-  return {i,name:s.name,value:f.format(amount),ideal:py,px,stroke,lit};
+  return {i,name:s.name,value:f.format(amount,s.unit,s.digits),ideal:py,px,stroke,lit};
 }
 
 export function lines(f){
   const {c,data,plan,phone,grow}=f;
-  const space=phone?Math.min(108,f.w*.29):Math.min(210,f.w*.22);
+  // Reserve the widest endpoint, so neither the plot nor the label moves
+  // sideways when playback reaches a longer number.
+  const valueSize=phone?13:15;
+  const amount=Math.max(...[plan.scale.min,plan.scale.max].map(v=>width(f.format(v),valueSize,true)));
+  const space=Math.max(amount+14,phone?Math.min(108,f.w*.29):Math.min(210,f.w*.22));
   const annotate=guides(f);
   const gap=phone?7:9;
   const labels=data.series.map((s,i)=>{
@@ -71,7 +76,9 @@ export function lines(f){
   });
   room(f,Math.max(145,labels.reduce((h,r)=>h+r.height+gap,0)));
   f.right-=space;
-  const {left,y}=grid(f,plan.scale);
+  const millions=phone&&!data.unit&&plan.scale.ticks.every(t=>t%1e6===0);
+  const label=v=>millions&&v?f.tick(v/1e6,'M'):f.tick(v);
+  const {left,y}=grid(f,plan.scale,f.right,label);
   annotate(left,y);
   f.baseline=left;
   const x=j=>mix(left,f.right,at(data.positions,j)??0);
@@ -92,13 +99,58 @@ export function lines(f){
     f.line(px+3,ideal,start-4,row.y,stroke,1,.8);
     row.names.forEach((s,j)=>f.text(s,start,top+j*(size+3),size,lit?c.ink:c.quiet,'start',
       {halo:4,weight:lit?620:490,role:'name',record:[i]}));
-    if(lit) f.text(row.value,start,row.y+row.height/2-9,phone?13:15,c.blue,'start',{mono:true,halo:4,role:'value'});
+    if(lit) f.text(row.value,start,row.y+row.height/2-9,valueSize,c.blue,'start',{mono:true,halo:4,role:'value'});
     f.target(start+(space-14)/2,row.y,i,row.name,row.value,{span:(space-14)/2,half:row.height/2});
   }
   ticks(f,data.labels,x,String);
 }
 
+// Each panel uses a fixed domain over all its observations. Grow the
+// stroke from zero while the tick positions stay still during playback.
+function separatePanels(f){
+  const {c,data,grow}=f;
+  const size=f.phone?14:16;
+  const gap=32;
+  const available=f.right-f.left;
+  const cols=Math.min(data.series.length,Math.max(1,Math.floor((available+gap)/270)));
+  const span=(available+gap)/cols;
+  const names=data.series.map(s=>wrap(panelName(s.name,s.unit),span-gap,size));
+  const heading=Math.max(...names.map(a=>a.length))*(size+4);
+  const rows=Math.ceil(data.series.length/cols);
+  room(f,rows*(heading+196));
+  const h=(f.bottom-f.top)/rows;
+  f.noBaseline=true;
+  for(const [i,s] of data.series.entries()){
+    const x0=f.left+(i%cols)*span;
+    const start=f.top+Math.floor(i/cols)*h;
+    const top=start+heading+42;
+    const bottom=start+h-35;
+    const {min,max,ticks}=s.scale;
+    const label=v=>f.tick(v,'');
+    const left=x0+Math.max(...ticks.map(v=>width(label(v),12,true)))+10;
+    const right=x0+span-gap;
+    const x=j=>mix(left,right,at(data.positions,j));
+    const y=v=>mix(bottom,top,(v-min)/(max-min));
+    for(const v of ticks){
+      const zero=v===0;
+      f.line(left,y(v),right,y(v),zero?c.quiet:c.hair,zero?1.2:1,1,{role:'grid'});
+      f.text(label(v),left-9,y(v),12,c.quiet,'end',{mono:true,role:'axis',record:[i]});
+    }
+    const row=paths(f,i,x,v=>mix(y(0),y(v),grow),y(0),true);
+    names[i].forEach((name,j)=>f.text(name,x0,start+8+j*(size+4),size,c.ink,'start',{weight:600,role:'name',record:[i]}));
+    if(row) f.text(row.value,x0,start+heading+11,14,row.stroke,'start',{mono:true,role:'value'});
+    const first=data.labels[0];
+    const last=data.labels.at(-1);
+    f.text(first,left,bottom+20,11,c.quiet,'start',{mono:true});
+    if(first!==last){
+      const space=width(first,11,true)+width(last,11,true)+6;
+      f.text(last,right,bottom+(right-left<space?35:20),11,c.quiet,'end',{mono:true});
+    }
+  }
+}
+
 export function small(f){
+  if(f.data.independent) return separatePanels(f);
   const {phone,c,data,plan,grow}=f;
   const cols=phone?2:Math.min(4,Math.max(2,Math.floor(f.w/245)));
   const first=0;

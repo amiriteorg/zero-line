@@ -1,3 +1,4 @@
+import {scaleNote} from '../suggest.js';
 import {formatting,headline} from './format.js';
 import {clamp,mix} from './data.js';
 import {scene,width,wrap,fraction} from './scene.js';
@@ -31,6 +32,7 @@ export function header(plan,w,h,state){
   y+=10;
   const size=phone?14:16;
   const notes=[words(project.subtitle)];
+  if(data.independent) notes.push(scaleNote+'.');
   if(data.kind==='lights') notes.push('Each light is 0.1%. Moving lights show net change.');
   for(const s of wrap(notes.filter(Boolean).join(' '),side||(phone?room:Math.min(room*.72,710)),size)){
     text(s,pad,y+size*.5,size,c.quiet,'start',{weight:440});

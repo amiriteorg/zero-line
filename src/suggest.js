@@ -8,40 +8,56 @@ export function across(table){
     table.columns.slice(1).every(c=>/^\d{4}$/.test(c.name)&&numericField(c));
 }
 
-function unit(c){
-  if(c.unit) return c.unit;
-  if(c.currency) return c.currency;
-  if(c.type==='percent'||c.name.includes('%')) return '%';
-  return c.name.match(/\(([^)]+)\)$|,\s*([^,]+)$/)?.slice(1).find(Boolean)?.toLowerCase()||'';
+function namedUnit(name){
+  const suffix=name.match(/\(([^)]+)\)$|\[([^\]]+)\]$|,\s*([^,]+)$|(?:^|\s)(°[CF]|mm|cm|km|m|mg|kg|g|kr\.|USD|EUR|DKK|[$€£¥₹])$/);
+  return suffix?.slice(1).find(Boolean)?.trim()||(name.includes('%')?'%':'');
 }
 
-// A scatter plot gives unlike measurements their own axes. Treat year
-// headings as observations of one measure, even in a table with metadata.
-function separateScales(table){
-  const fields=table.columns.slice(1).filter(numericField);
-  if(fields.length<2) return false;
-  const years=fields.filter(c=>/^\d{4}$/.test(c.name));
-  const measures=years.length>=2?years:fields;
-  if(new Set(measures.map(unit)).size>1) return true;
-  const peaks=measures.map(c=>{
-    const i=table.columns.indexOf(c);
-    return table.rows.reduce((max,r)=>Math.max(max,Math.abs(r[i]||0)),0);
-  }).filter(v=>v>0);
-  return Math.max(...peaks)>10*Math.min(...peaks);
+export function unit(c){
+  return c.unit||c.currency||(c.type==='percent'?'%':namedUnit(c.name));
 }
 
-export function suggestion(table){
-  const fields=table.columns.slice(1).filter(numericField);
-  if(separateScales(table)){
+export function panelName(name,symbol){
+  return !symbol||namedUnit(name)===symbol?name:name+' ('+symbol+')';
+}
+
+export const scaleNote='Each on its own scale';
+
+// Compare the largest magnitude in each series. With years across the top,
+// each row is a series unless time or categories also run down the side.
+export function scalePolicy(table){
+  const {columns,rows}=table;
+  const down=horizontal(table).time;
+  const yearColumns=across(table);
+  const wide=yearColumns&&!down&&!categoryAxis(columns[0]);
+  const time=down||yearColumns;
+  const fields=columns.slice(1).filter(numericField);
+  const symbols=wide?rows.map(r=>namedUnit(String(r[0]))||unit(fields[0])):fields.map(unit);
+  const units=new Set(symbols).size>1;
+  const indices=fields.map(c=>columns.indexOf(c));
+  const peaks=Array(wide?rows.length:fields.length).fill(0);
+  for(const [i,row] of rows.entries()){
+    for(const [j,column] of indices.entries()){
+      const k=wide?i:j;
+      peaks[k]=Math.max(peaks[k],Math.abs(row[column]||0));
+    }
+  }
+  const nonzero=peaks.filter(v=>v>0);
+  const apart=Math.max(...nonzero)>10*Math.min(...nonzero);
+  return {time,wide,units,apart,symbols,fields};
+}
+
+export function suggestion(table,policy=scalePolicy(table)){
+  const {time,wide,units,apart,fields}=policy;
+  if(!time&&(units||apart)){
     const pair=fields.length===2&&table.rows.some(row=>fields.every(c=>Number.isFinite(row[table.columns.indexOf(c)])));
     return pair?['scatter','A scatter plot gives these measurements separate scales.']:
       ['table','A table keeps measurements with different units or sizes separate.'];
   }
-  if(categoryAxis(table.columns[0])&&across(table)) return ['lines','One line per year, in row order.'];
-  if(horizontal(table).time) return ['lines','Lines show change across years or dates.'];
-  if(across(table)) return ['arrows','Arrows compare the first and last year. Swap to see all years as lines.'];
-  if(fields.length===2){
-    return ['grouped','Paired bars compare two numbers for each name.'];
-  }
+  if(units) return ['small','These measurements have different units. Each has its own scale.'];
+  if(wide) return ['arrows','Arrows compare the first and last year. Swap to see all years as lines.'];
+  if(across(table)) return ['lines','One line per year, in row order.'];
+  if(time) return ['lines','Lines show change across years or dates.'];
+  if(fields.length===2) return ['grouped','Paired bars compare two numbers for each name.'];
   return ['bars','Bars compare values by name.'];
 }
