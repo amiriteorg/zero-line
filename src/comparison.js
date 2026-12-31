@@ -68,7 +68,7 @@ export function scatter(ctx){
   const {w,pad,rows,top,text,line,add,columns,colors,muted,ink,o,bg,number}=ctx;
   const data=rows.filter(both).sort((a,b)=>b[3]-a[3]);
   const dx=domain(data.map(r=>r[1]),true),dy=domain(data.map(r=>r[2]),true);
-  const radius=w<450?12:data.length>=5?16:24;
+  const radius=w<450?14:w>=1000&&data.length>=5?16:24;
   const widthX=Math.max(...dx.ticks.map(v=>measure(ctx.tick(v,1,''))));
   const widthY=Math.max(...dy.ticks.map(v=>measure(ctx.tick(v,2,''))));
   const left=pad+Math.max(57,widthY+radius+6,widthX/2);
