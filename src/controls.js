@@ -1,4 +1,4 @@
-import {kinds,choices,isMotion,moving} from './motion/data.js';
+import {kinds,choices,isMotion,moving,seriesTable} from './motion/data.js';
 import {tableOptions} from './table-options.js';
 import {range} from './intervals.js';
 import {additionalNotes} from './annotations.js';
@@ -91,11 +91,12 @@ export function controls(project,update){
       }
     }
   }
-  if(['bars','vertical'].includes(o.kind)){
+  const animatedSeries=moving(o)&&seriesTable(table)?.years.length>1;
+  if(['bars','vertical'].includes(o.kind)&&!animatedSeries){
     const metrics=table.columns.map((c,i)=>[i,c.name]).filter(([i])=>i&&numericField(table.columns[i]));
     if(metrics.length) choice('metric','Values',metrics.reverse());
   }
-  if(o.kind==='bars'&&table.rows.length>20){
+  if(o.kind==='bars'&&!animatedSeries&&table.rows.length>20){
     const summary=document.createElement('p');
     summary.textContent=table.rows.length+' bars. ';
     const limit=document.createElement('button');
@@ -136,6 +137,7 @@ export function controls(project,update){
   if(o.kind==='map'){
     mapControls(panel,project,update,choice,field);
     toggle('mapNames','Show names where they fit');
+    if(moving(o)&&o.mapNames==null) document.querySelector('#mapNames').checked=true;
   }
   panel=document.querySelector('#localisation');
   panel.replaceChildren();

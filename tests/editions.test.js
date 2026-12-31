@@ -68,3 +68,17 @@ test('negative bars begin at the same zero as positive bars',()=>{
   assert.ok(Math.abs(+a.x+ +a.width-b.x)<.001);
   assert.ok(Math.abs(a.width*2-b.width)<.001);
 });
+
+test('a chosen energy source stays prominent after the pointer leaves a stack',()=>{
+  const base=editions.find(p=>p.options.kind==='stacked');
+  const project={...base,options:{...base.options,stackFocus:3}};
+  for(const night of [true,false]){
+    const svg=vector(frame(prepare(project),390,844,{night}));
+    const parts=tags(svg,'rect','column');
+    const chosen=r=>JSON.parse(r['data-record'])[1]===2;
+    const hydro=parts.filter(chosen);
+    assert.equal(hydro.length,8);
+    assert.ok(hydro.every(r=>r.fill===(night?'#2bc5ae':'#007e73')));
+    assert.ok(parts.filter(r=>!chosen(r)).every(r=>+r.opacity<+hydro[0].opacity));
+  }
+});

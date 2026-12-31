@@ -15,8 +15,9 @@ function key(f,fields){
       x=f.left;
       f.top+=23;
     }
-    const stroke=color(c,col.name,j,f.plan.project.options.stackFocus-1);
-    f.line(x,f.top,x+12,f.top,stroke,3);
+    const options=f.plan.project.options;
+    const stroke=options.colors?.[col.i]||color(c,col.name,col.i,options.stackFocus);
+    f.line(x,f.top,x+12,f.top,stroke,3,!options.stackFocus||options.stackFocus===col.i?1:.35);
     f.text(name,x+17,f.top,size,c.ink);
     f.target(x+17,f.top,j,col.name,'',{span:length/2});
     x+=length;
@@ -90,8 +91,9 @@ export function columns(f){
       else pos+=value;
       const index=single?i:j;
       const field=fields[j];
-      const stroke=single?ink(f,i):plan.project.options.colors?.[field.i]||color(c,field.name,j,plan.project.options.stackFocus-1);
-      const full=f.state.focus==null||f.state.focus===index;
+      const stroke=single?ink(f,i):plan.project.options.colors?.[field.i]||color(c,field.name,field.i,plan.project.options.stackFocus);
+      const chosen=plan.project.options.stackFocus;
+      const full=f.state.focus==null?single||!chosen||chosen===field.i:f.state.focus===index;
       const band=clustered?length/parts.length:length;
       const u=center-length/2+(clustered?j*band:0);
       const lo=Math.min(a,b),extent=Math.abs(b-a);
