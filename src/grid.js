@@ -54,8 +54,21 @@ export function grid(project,remember,render){
   const problems=t.errors.map(e=>'Check row '+e.line+', '+t.columns[e.column].name+' ('+e.value+'). Expected '+t.columns[e.column].type+'. This cell stays out of the chart.');
   document.querySelector('#import-report').textContent=omitted+problems.join(' ');
   const report=document.querySelector('#import-report');
-  const summary=t.columns.map(c=>c.name+' as '+c.type+(c.currency?' ('+c.currency+')':''));
-  report.append(' Read '+summary.join(', ')+'. ');
+  const summary=[];
+  const repeated=new Map();
+  for(const {currency,type} of t.columns){
+    if(!currency) repeated.set(type,(repeated.get(type)||0)+1);
+  }
+  for(const column of t.columns){
+    const {name,type,currency}=column;
+    if(!currency&&repeated.get(type)>3) continue;
+    summary.push(name+' as '+type+(currency?' ('+currency+')':''));
+  }
+  for(const [type,count] of repeated){
+    if(count<=3) continue;
+    const noun={text:'text',number:'numbers',percent:'percentages',date:'dates'}[type];
+    summary.push(count+' columns of '+noun);
+  }
   t.columns.forEach((column,i)=>{
     if(column.askOrder){
       const day=column.order==='day';
@@ -83,5 +96,6 @@ export function grid(project,remember,render){
     };
     report.append(column.name+' uses dots for '+(thousands?'thousands. ':'decimals. '),change);
   });
+  report.append(' Read '+summary.join(', ')+'. ');
   document.querySelector('#restore-excluded').hidden=!t.excluded.length||t.restored;
 }

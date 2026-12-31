@@ -94,3 +94,9 @@ test('refused input clears the previous report and preserves the chart',async()=
   assert.match(await p.text('#message'),/previous chart/i);
   assert.equal(await file(p),svg);
 });
+test('long lists of identical types collapse below exceptions',async()=>{
+  await paste('City,'+Array.from({length:26},(_,i)=>'Area '+i).join(',')+'\nHill,'+Array(26).fill('3').join(','));
+  const summary=await p.text('#import-report');
+  assert.match(summary,/City as text.*26 columns of numbers/);
+  assert.ok(summary.length<80);
+});
