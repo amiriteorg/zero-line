@@ -79,6 +79,12 @@ try {
   t.check(JSON.stringify(calculated.rows.map(r=>r.slice(3)))==='[[-4,75],[5,null],[null,null]]'&&calculated.columns[4].type==='percent','calculated differences and shares, including blanks and zero divisors');
   await p.type('[data-cell="0:1"]','8');
   t.check((await project()).table.rows[0].slice(3).join()==='-8,50','changing a source cell recalculates both columns');
+  await paste('2020,5\n2021,6\n2022,7');
+  t.check((await project()).table.rows[0].join()==='2020,5'&&(await p.text('#import-report')).includes('kept the first row'),'headerless data retains its first observation with an explanation');
+  await p.click('#headings');
+  t.check((await project()).table.columns[0].name==='2020'&&(await project()).table.rows.length===2,'first observation can be treated as headings');
+  await p.click('#headings');
+  t.check((await project()).table.rows.length===3,'one click restores the first observation');
   t.check(p.errors.length === 0 && p.outside().length === 0,'no page errors or external requests',p.errors.join('; '));
 } finally { await b.close(); }
 t.done();

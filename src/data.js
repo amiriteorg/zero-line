@@ -31,7 +31,19 @@ export function splitTable(text, delimiter) {
   }
   return rows;
 }
-export function parseTable(original, { restore = false, locale: givenLocale } = {}) {
+function firstObservation(rows,start,end){
+  const first=rows[start];
+  const kind=s=>dateValue(s)?'date':numeric(amount(s))!==null||numeric(amount(s),'da')!==null?'number':'';
+  const rest=rows.slice(start+1,end+1);
+  // A row of years after a label is a wide header, even above numeric cells.
+  if(!kind(first[0])&&first.slice(1).every(s=>/^\d{4}$/.test(s))) return false;
+  return first.some((s,i)=>{
+    const type=kind(s);
+    return type&&rest.some(row=>row[i]&&kind(row[i])===type);
+  });
+}
+
+export function parseTable(original, { restore = false, locale: givenLocale, headings } = {}) {
   if (typeof original !== "string" || original.length > 5e6) throw new Error("Choose a text table smaller than 5 MB.");
   const text = original.replace(/^\uFEFF/, "");
   if (/[\x00-\x08]/.test(text) || /^\s*[<{\[]/.test(text)) throw new Error("This is not a text table. Use a CSV or tab-separated file with headings.");
@@ -64,19 +76,21 @@ export function parseTable(original, { restore = false, locale: givenLocale } = 
     break;
   }
   if (end <= start) throw new Error("The table has headings but no data rows.");
+  const hasHeadings=headings??!firstObservation(rows,start,end);
+  const begin=hasHeadings?start+1:start;
   const width = best.width, excluded = [];
   rows.forEach((r, i) => {
     if ((i < start || i > end) && r.some(Boolean)) excluded.push({ line: i + 1, cells: r, kind: i < start ? "title" : "note" });
   });
-  const candidates = rows.slice(start + 1, end + 1).flat().map(amount);
+  const candidates = rows.slice(begin, end + 1).flat().map(amount);
   const da = candidates.some((s) => /\d\.\d{3},\d|\d,\d+\s*%$/.test(s)) || best.delimiter !== "," && candidates.filter((s) => /^[-+]?\d+,\d+$/.test(s)).length > candidates.filter((s) => /^[-+]?\d+\.\d+$/.test(s)).length;
   const dotted=best.delimiter===';'&&!da;
   const locale=givenLocale||(da?'da':'en');
-  const indices = rows.map((r, i) => i).filter((i) => i !== start && rows[i].some(Boolean) && (restore || i > start && i <= end));
+  const indices = rows.map((r, i) => i).filter((i) => (!hasHeadings||i!==start) && rows[i].some(Boolean) && (restore || i >= begin && i <= end));
   if (indices.some((i) => rows[i].length > width)) throw new Error("Some rows have more cells than the headings. Check the separators or quote cells containing commas.");
   const rawRows = indices.map((i) => Array.from({ length: width }, (_, c) => rows[i][c] ?? ""));
   const columns = Array.from({ length: width }, (_, c) => {
-    const values = rows.slice(start + 1, end + 1).map((r) => r[c] ?? "").filter(Boolean);
+    const values = rows.slice(begin, end + 1).map((r) => r[c] ?? "").filter(Boolean);
     const slashes=values.map(s=>s.match(/^(\d{1,2})\/(\d{1,2})\/\d{4}$/)).filter(Boolean);
     const order=slashes.some(m=>+m[2]>12)?'month':'day';
     const askOrder=slashes.some(m=>m[1]!==m[2])&&slashes.every(m=>+m[1]<=12&&+m[2]<=12);
@@ -89,7 +103,7 @@ export function parseTable(original, { restore = false, locale: givenLocale } = 
     const reading=ambiguous?'da':locale;
     const nums=amounts.filter(s=>numeric(s,reading)!==null).length;
     const type = dates > 0 && dates >= values.length / 2 ? "date" : nums > 0 && (c > 0 || nums >= values.length / 2) ? values.some((s) => /%$/.test(s)) ? "percent" : "number" : "text";
-    const col={name:rows[start][c]||'Column '+(c+1),type};
+    const col={name:hasHeadings&&rows[start][c]||'Column '+(c+1),type};
     if(ambiguous) Object.assign(col,{ambiguous,reading});
     if(money&&type==='number') col.currency=money;
     if(type==='date'){
@@ -102,7 +116,7 @@ export function parseTable(original, { restore = false, locale: givenLocale } = 
     return col;
   });
   const numbers=candidates.some(s=>/\d[ \u00a0\u202f]\d{3},/.test(s))?'space':columns.some(c=>c.ambiguous)?'da':locale;
-  return validate({ columns, language:guessLanguage(rawRows,numbers), numbers, rawRows, rowNumbers: indices.map((i) => i + 1), locale, delimiter: best.delimiter, excluded, restored: restore });
+  return validate({ columns, hasHeadings, headingLine:start+1, language:guessLanguage(rawRows,numbers), numbers, rawRows, rowNumbers: indices.map((i) => i + 1), locale, delimiter: best.delimiter, excluded, restored: restore });
 }
 export function validate(table) {
   const errors = [];
@@ -144,6 +158,6 @@ export function transpose(table) {
   const grid = [table.columns.map((c) => c.name), ...table.rawRows];
   const flipped = grid[0].map((_, c) => grid.map((r) => r[c] ?? ""));
   const encoded = flipped.map((r) => r.map((s) => '"' + s.replaceAll('"', '""') + '"').join("	")).join("\n");
-  return parseTable(encoded, { locale: table.locale });
+  return parseTable(encoded, { locale: table.locale, headings:true });
 }
 export const escapeHTML = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

@@ -101,6 +101,10 @@ export function grid(project,remember,render){
     };
     report.append(column.name+' uses dots for '+(thousands?'thousands. ':'decimals. '),change);
   });
+  const swap=document.querySelector('#headings');
+  swap.hidden=!!project.corrections.length||!!t.restored;
+  swap.textContent=t.hasHeadings===false?'Use first row as headings':'Use first row as data';
+  if(t.hasHeadings===false) report.append('No headings detected. Named the columns and kept the first row. ');
   report.append(' Read '+summary.join(', ')+'. ');
   document.querySelector('#restore-excluded').hidden=!t.excluded.length||t.restored;
 }

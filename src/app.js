@@ -265,6 +265,16 @@ $("#restore-excluded").onclick = () => {
   restoreExcluded(project);
   render();
 };
+$('#headings').onclick=()=>{
+  const headings=project.table.hasHeadings===false;
+  const next=parseTable(project.original,{headings});
+  remember();
+  project.table=next;
+  project.options.percent=next.columns.some(c=>c.type==='percent');
+  if(!project.options.manual) project.options.kind=suggestion(next)[0];
+  message(headings?'The first row contains headings.':'The first row is part of the data.');
+  render();
+};
 $('#as-lines').onclick=()=>swap(true);
 $('#transpose').onclick=()=>swap(false);
 function swap(asLines){
