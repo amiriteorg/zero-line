@@ -54,8 +54,8 @@ export function audit(project,update){
   const names=project.table.columns.slice(1).map(c=>c.name);
   panel.parentNode.hidden=!['lines','area','small','columns','clusters','stacked','grouped','bars','vertical'].includes(o.kind);
   if(!panel.parentNode.hidden){
-    const defaults=seriesColors(project.table.columns,false);
-    const night=seriesColors(project.table.columns,true).map((c,i)=>o.colors?.[i+1]||c);
+    const defaults=seriesColors(project.table.columns,false,o.theme);
+    const night=seriesColors(project.table.columns,true,o.theme).map((c,i)=>o.colors?.[i+1]||c);
     const chosen=names.map((_,i)=>o.colors?.[i+1]||defaults[i%defaults.length]);
     names.forEach((name,i)=>{
       const label=document.createElement('label');

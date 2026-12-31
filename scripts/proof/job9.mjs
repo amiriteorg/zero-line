@@ -47,7 +47,18 @@ await proof(9,'Accessibility',async({p,check,out,shot,gallery})=>{
     }
     if(kind==='Lines') await gallery('checked');
   }
+  await p.click('#publication-theme summary');
+  await p.choose('#typeface','Serif');
+  await p.choose('#accent','Copper');
+  await p.type('#theme-name','Weekend');
+  await p.click('#save-theme');
   await p.choose('#example','Wind and solar over time');
+  const before=await file(p);
+  await p.choose('#saved-themes','Weekend');
+  const themed=await file(p);
+  check(!before.includes('Times New Roman')&&themed.includes('Times New Roman')&&tags(themed,'polyline','series')[0].stroke==='#a34105'&&(await file(p,'pdf')).includes('/Times-Bold'),'saved theme reapplies type and accent to a different project and its print export');
+  await gallery('weekend');
+  await p.click('#reset-theme');
   await p.click('#draft');
   const url=pathToFileURL(out('accessible.html',await file(p,'html'))).href;
   await p.goto(url);

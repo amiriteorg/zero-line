@@ -54,8 +54,13 @@ export function domain(values){
 const sources=['Wind','Solar','Hydro','Bioenergy','Other renewables','Nuclear','Gas','Coal','Other fossil'];
 
 // Reserve the same slots when a source is absent or columns change places.
-export function seriesColors(columns,dark){
+export function seriesColors(columns,dark,theme){
   const colors=palette(dark);
+  if(theme?.accent){
+    const slot=palette(false).indexOf(theme.accent);
+    if(slot>=0) [colors[0],colors[slot]]=[colors[slot],colors[0]];
+    else if(!dark) colors[0]=theme.accent;
+  }
   const names=columns.slice(1).map(c=>c.name);
   const slots=new Map();
   const free=new Set(colors.keys());

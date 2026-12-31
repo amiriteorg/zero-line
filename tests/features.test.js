@@ -20,3 +20,8 @@ test('share columns update when corrected and never divide by zero',()=>{
   correctCell(p,1,3,'0');
   assert.equal(p.table.rows[1][4],null);
 });
+test('publication theme controls font and focus colour',()=>{
+  const svg=draw(sample({focus:1,theme:{serif:true,accent:'#943210'}}));
+  assert.match(svg,/Times New Roman/);
+  assert.equal(tags(svg,'polyline','series')[0].stroke,'#943210');
+});

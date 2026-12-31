@@ -1,3 +1,4 @@
+import {themes} from './themes.js';
 import {previewFit} from './fit.js';
 import {notation} from './language.js';
 import {across,suggestion} from './suggest.js';
@@ -157,6 +158,7 @@ dragNotes($('#preview'),()=>project,update);
 function renderChart(){
   $('#kind').value=project.options.kind||'lines';
   controls(project,update);
+  themes(project,update);
   renderPreview();
 }
 $('#kind').onchange=e=>update('kind',e.target.value);

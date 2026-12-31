@@ -53,7 +53,14 @@
 <label>Description<textarea id="description" rows="2"></textarea></label>
 <div id="review" role="status"></div>
 <button id="draft">Use suggested description</button>
-<details id="colour-settings"><summary>Line colours</summary><div id="colours"></div></details>
+<details id="publication-theme"><summary>Publication theme</summary>
+<label>Apply a saved theme<select id="saved-themes"></select></label>
+<label>Type<select id="typeface"><option value="sans">Sans serif</option><option value="serif">Serif</option></select></label>
+<label>Accent<select id="accent"><option value="#005999">Blue</option><option value="#a34105">Copper</option><option value="#695ff5">Violet</option><option value="#557d5f">Green</option></select></label>
+<label>Theme name<input id="theme-name"></label>
+<button id="save-theme">Save theme</button> <button id="reset-theme">Use defaults</button>
+<p id="theme-status" role="status"></p></details>
+<details id="colour-settings"><summary>Series colours</summary><div id="colours"></div></details>
 <button id="fix" hidden>Choose readable colours</button>
 <h2>Export</h2><div class="exports"><button id="svg" class="primary">Save SVG</button><button id="html">Save HTML</button></div>
 <div id="pictures">

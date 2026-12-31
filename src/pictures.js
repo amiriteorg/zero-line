@@ -36,6 +36,7 @@ export function pdf(markup){
   const svg=new DOMParser().parseFromString(markup,'image/svg+xml').documentElement;
   const w=180*72/25.4,h=100*72/25.4;
   const {dx,dy,scale}=fit(w,h,+svg.getAttribute('width'),+svg.getAttribute('height'));
+  const serif=svg.getAttribute('font-family').startsWith('Times');
   const commands=[];
   const emit=s=>commands.push(s);
   const position=(x,y)=>decimal(dx+x*scale)+' '+decimal(h-dy-y*scale);
@@ -57,7 +58,7 @@ export function pdf(markup){
     if(node.localName==='text'){
       const size=+attr('font-size');
       const bold=attr('font-weight')==='bold';
-      canvas.font=(bold?'bold ':'')+size+'px Arial';
+      canvas.font=(bold?'bold ':'')+size+(serif?'px Times New Roman':'px Arial');
       const advance=canvas.measureText(node.textContent).width;
       const align={end:1,middle:.5,start:0}[attr('text-anchor')]||0;
       const start=position(x-align*advance,y);
@@ -99,5 +100,5 @@ export function pdf(markup){
     }
     emit('Q');
   }
-  return documentPDF(commands.join('\n'),decimal(w),decimal(h));
+  return documentPDF(commands.join('\n'),decimal(w),decimal(h),serif);
 }

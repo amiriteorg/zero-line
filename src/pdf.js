@@ -43,7 +43,7 @@ end
 end`;
 }
 
-export function documentPDF(content,w,h){
+export function documentPDF(content,w,h,serif){
   const encoding='/Encoding << /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [128 '+extra.map(e=>'/'+e[1]).join(' ')+'] >>';
   const font=name=>`<< /Type /Font /Subtype /Type1 /BaseFont /${name} ${encoding} /ToUnicode 7 0 R >>`;
   const stream=data=>`<< /Length ${data.length} >>\nstream\n${data}\nendstream`;
@@ -51,7 +51,7 @@ export function documentPDF(content,w,h){
     '<< /Type /Catalog /Pages 2 0 R >>',
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
     `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /Font << /Regular 5 0 R /Bold 6 0 R >> /ExtGState << /Translucent << /ca 0.14 >> >> >> /Contents 4 0 R >>`,
-    stream(content),font('Helvetica'),font('Helvetica-Bold'),stream(cmap())
+    stream(content),font(serif?'Times-Roman':'Helvetica'),font(serif?'Times-Bold':'Helvetica-Bold'),stream(cmap())
   ];
   let pdf='%PDF-1.4\n';
   const offsets=['0000000000 65535 f '];

@@ -13,7 +13,7 @@ export function draw(project,w=600,dark=false,options={}){
   const muted=dark?'#bcc5d0':'#505c69';
   const grid=dark?'#414852':'#dde1e6';
   const bg=dark?'#171b21':'#ffffff';
-  const colors=seriesColors(columns,dark);
+  const colors=seriesColors(columns,dark,o.theme);
   const color=i=>{
     const chosen=o.colors?.[i];
     if(/^#[a-f0-9]{6}$/i.test(chosen)) return chosen;
@@ -46,7 +46,7 @@ export function draw(project,w=600,dark=false,options={}){
   if(source) paragraph(labels(language(project)).source+': '+source,12,muted);
   const h=top+pad;
   const background=options.transparent?'':`<rect width="${w}" height="${h}" fill="${bg}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="Arial, Helvetica, sans-serif" role="img" aria-label="${esc(title)}">${background}${parts.join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="${o.theme?.serif?'Times New Roman, Times, serif':'Arial, Helvetica, sans-serif'}" role="img" aria-label="${esc(title)}">${background}${parts.join('')}</svg>`;
 }
 
 function lines(ctx){
