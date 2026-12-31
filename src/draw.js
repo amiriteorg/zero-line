@@ -91,8 +91,16 @@ function lines(ctx){
     const count=Math.max(1,Math.floor((right-left)/Math.max(52,measure(rows[0]?.[0])+10)));
     const years=rows.every((r,i)=>Number.isInteger(r[0])&&r[0]===rows[0][0]+i);
     const stride=category?Math.max(1,Math.ceil(24/Math.max(1,slot))):Math.max(1,Math.ceil((rows.length-1)/count));
-    const interval=years?(count>=5?5:10):stride;
-    if(axis.time&&!years){
+    const interval=years?((right-left)*5/(rows.length-1)>=31?5:10):stride;
+    if(years){
+      // Count back in even steps so the newest year always has a label.
+      const last=rows.length-1;
+      const start=last<interval?0:last%interval;
+      const step=Math.min(last,interval)||1;
+      for(let index=start;index<=last;index+=step){
+        text(x(index),bottom+21,rows[index][0],muted,'middle',12,'class="xtick"');
+      }
+    }else if(axis.time){
       for(const tick of calendarTicks(axis,rows,x,x0,x0+cell-3)){
         text(tick.center,bottom+21+tick.y,tick.value,muted,'middle',12,'class="xtick"');
         tickDepth=Math.max(tickDepth,tick.y);

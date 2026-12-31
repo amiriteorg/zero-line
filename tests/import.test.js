@@ -33,3 +33,11 @@ test('calendar periods use elapsed time and label both endpoints',()=>{
     assert.ok(Math.abs((x[1]-x[0])/(x.at(-1)-x[0])-ratio)<.0001);
   }
 });
+
+test('short and uneven year ranges show the final year',()=>{
+  for(const years of [2,10,26,46]){
+    const table=parseTable('Year,Cost\n'+Array.from({length:years},(_,j)=>(1980+j)+','+j).join('\n'));
+    const ticks=tags(draw({table,options:{kind:'lines'}},320),'text','xtick');
+    assert.equal(ticks.at(-1).text,String(1980+years-1));
+  }
+});
