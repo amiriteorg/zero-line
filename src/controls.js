@@ -41,7 +41,7 @@ export function controls(project,update){
     panel.append(note);
   }
   if(o.kind==='scatter') toggle('trend','Show trend line');
-  toggle('percent','Show percentages');
+  if(o.kind!=='table') toggle('percent','Show percentages');
   panel=document.querySelector('#annotation-fields');
   panel.replaceChildren();
   panel.parentNode.hidden=!['lines','area'].includes(o.kind);

@@ -1,5 +1,6 @@
 import { parseTable, transpose, validate, escapeHTML as esc } from "./data.js";
 import {dragNotes} from './notes.js';
+import {readerTable,listenTable} from './table.js';
 import {grid} from './grid.js';
 import {controls} from './controls.js';
 import {draw} from './draw.js';
@@ -54,7 +55,10 @@ function picture(){
   return draw(project,width,dark);
 }
 function renderPreview(){
-  $('#preview').innerHTML=picture();
+  const table=project.options.kind==='table';
+  $('#svg').hidden=table;
+  $('#preview').innerHTML=table?readerTable(project,dark):picture();
+  if(table) listenTable($('#preview'));
 }
 function update(key,value){
   remember();
@@ -103,6 +107,11 @@ function example(name) {
   if(name==='carbon.csv'){
     project.options.kind='scatter';
     project.subtitle='Each circle shows electricity generated in TWh, 2025';
+  }
+  if(name==='all-countries.csv'){
+    project.title='Wind, sun and carbon in 40 countries';
+    project.subtitle='Electricity in 2025 and how the share of wind and solar has changed';
+    project.options.kind='table';
   }
   project.example = name;
   $("#example").value = name;

@@ -31,7 +31,7 @@ export async function proof(n,title,run){
       const css=await p.eval("document.querySelector('style').textContent");
       const path=out(name+'-views.html',`<!doctype html><meta charset="utf-8"><style>${css}
         body{display:grid;grid-template-columns:320px 600px 900px;gap:8px;background:#888}
-        section{padding:0}section.dark{background:#171b21}svg{display:block}</style>`+
+        section{padding:0}section.dark{background:#171b21;--ink:#f3f5fa;--surface:#171b21;--border:#40464f;--muted:#b7c1ce;--paper:#101318;--accent:#7aceff;color:var(--ink)}svg{display:block}</style>`+
         samples.map((html,i)=>`<section class="${i>=3?'dark':''}">${html}</section>`).join(''));
       const page=await b.newPage(pathToFileURL(path).href);
       const h=await page.eval('document.body.offsetHeight');

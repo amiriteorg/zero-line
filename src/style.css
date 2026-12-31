@@ -47,8 +47,25 @@ td:first-child{padding:3px;color:var(--muted)}
 [aria-invalid=true]{box-shadow:inset 0 0 0 2px #df5757}
 @media(max-width:980px){
  main{display:flex;height:auto;flex-direction:column}
- .stage{order:-1;padding:8px;border:0}
+ .stage{order:-1;padding:8px 0;border:0}
+ .stage>.row{padding-inline:6px}
  header{padding:8px}
  .grid-wrap{max-height:240px}
  button,select,.file{min-height:44px}
 }
+.reader{padding:14px}
+.reader h2{font-size:21px;line-height:1.2}
+.reader p{font-size:14px}
+.reader input[type=search]{max-width:170px;margin:0}
+.reader label{margin:0}
+.reader [role=status]{margin:10px 0;font-size:13px;color:var(--muted)}
+.reader .scroll{overflow:auto;margin-bottom:12px}
+.reader table{width:100%;border-collapse:separate;border-spacing:0}
+.reader td,.reader th{padding:6px;border:0;border-bottom:1px solid var(--border);position:relative;text-align:right}
+.reader th:first-child{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left;min-width:100px;max-width:140px}
+.reader th button{border:0;background:transparent;font-weight:600;text-align:inherit;padding:0}
+.reader th[aria-sort=ascending] button:after{content:" ↑"}
+.reader th[aria-sort=descending] button:after{content:" ↓"}
+.reader td{min-width:100px;padding-bottom:10px}
+.reader .meter{position:absolute;bottom:2px;left:0;height:4px;background:var(--accent)}
+.reader svg{display:block}
