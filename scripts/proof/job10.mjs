@@ -99,7 +99,7 @@ await proof(10,'Images and print',async({p,b,check,out,gallery})=>{
   try{
     browser.downloads=b.downloads;
     await browser.send('Browser.setDownloadBehavior',{behavior:'allowAndName',downloadPath:b.downloads,eventsEnabled:true});
-    const second=await openPage(browser);
+    const second=await openPage(browser,{layout:'print'});
     check(await reopen(second)&&!second.errors.length&&!second.outside().length,'second browser reproduces the saved project and drawing',browser.name);
   }finally{await browser.close()}
 });

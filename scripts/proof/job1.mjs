@@ -5,7 +5,7 @@ import { checker, save } from '../lib/node-io.mjs';
 const t = checker('Job 1 — spreadsheet import');
 const b = await startBrowser();
 try {
-  const p = await openPage(b);
+  const p = await openPage(b,{layout:'print'});
   const csv = readFileSync('examples/from-a-danish-spreadsheet.csv', 'utf8');
   const paste = async text => { await p.type('#paste-data', text); await p.click('#import-data'); };
   const project = async () => JSON.parse(new TextDecoder().decode((await p.download('#save-project')).bytes));

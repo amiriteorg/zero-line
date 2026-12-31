@@ -3,6 +3,10 @@ export function previewFit(article,button){
   const toolbar=article.previousElementSibling;
   let actual=false;
   function refresh(){
+    if(document.body.classList.contains('studio')){
+      article.style.zoom=1;
+      return;
+    }
     const available=toolbar.clientWidth;
     const natural=parseInt(article.style.width);
     const fit=Math.min(1,available/natural);

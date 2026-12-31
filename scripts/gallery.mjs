@@ -8,7 +8,7 @@ import {csv,collisions} from './proof/tools.mjs';
 const figures=[];
 const browser=await startBrowser();
 try{
-  const p=await openPage(browser);
+  const p=await openPage(browser,{layout:'print'});
   const example=title=>p.choose('#example',title);
   async function paste(headers,rows,kind){
     await p.type('#paste-data',[headers,...rows].map(row=>row.join('\t')).join('\n'));

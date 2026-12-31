@@ -17,7 +17,7 @@ export async function proof(n,title,run){
   const b=await startBrowser();
   const out=(name,data)=>save('out/job'+n+'/'+name,data);
   try{
-    const p=await openPage(b,{width:1280,height:800});
+    const p=await openPage(b,{width:1280,height:800,layout:'print'});
     const shot=async name=>out(name+'.png',await p.screenshot());
     async function gallery(name){
       const samples=[];

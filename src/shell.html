@@ -1,12 +1,18 @@
+<nav id="studio-bar" class="studio-only" aria-label="Chart editor">
+<strong>Zero Line</strong>
+<button id="fixed-layout">Print layout</button>
+<button id="show-settings" aria-controls="settings-panel" aria-expanded="false">Settings</button>
+<button id="quick-export" aria-expanded="false">Export <span aria-hidden="true">↓</span></button>
+</nav>
 <header><h1>Zero Line</h1><button id="undo">Undo</button><button id="redo">Redo</button><button id="fold-data" aria-expanded="true" aria-controls="data-panel">Hide data</button>
 <button id="fold-chart" aria-expanded="true" aria-controls="settings-panel">Hide settings</button>
 <button id="menu" aria-expanded="false" aria-controls="actions">Menu</button>
-<div id="actions"><button id="theme">Dark mode</button>
+<div id="actions"><button id="studio-layout">Full screen</button><button id="theme">Dark mode</button>
 <button id="start-again">Start again</button><button id="open-project">Open project</button><button id="save-project">Save project</button>
 <input id="project-file" type="file" accept=".json,.zeroline" hidden></div></header>
 <main>
 <section class="data-pane" id="data-panel">
-<div class="row"><h2>Data</h2><span id="row-count"></span></div>
+<div class="row"><h2>Data</h2><button class="studio-only" data-dismiss>Done</button><span id="row-count"></span></div>
 <label>Example<select id="example"></select></label>
 <details open><summary>Paste or open a table</summary>
 <textarea id="paste-data" aria-label="Paste data" placeholder="Paste cells here or drop a CSV file"></textarea>
@@ -38,6 +44,11 @@
 <article id="preview" style="width:600px"></article>
 </section>
 <aside id="settings-panel">
+<div class="studio-only row"><h2>Settings</h2><button data-dismiss>Done</button></div>
+<div class="studio-only row">
+<button data-run="undo">Undo</button><button data-run="redo">Redo</button>
+<button data-run="open-project">Open project</button><button data-run="save-project">Save project</button>
+<button data-run="start-again">Start again</button></div>
 <details id="shown" open><summary>What to show</summary>
 <label>Type<select id="kind"><option value="lines">Lines</option><option value="area">Area</option><option value="small">Small multiples</option>
 <option value="bars">Bars</option><option value="grouped">Paired bars</option><option value="stacked">Stacked bars</option>
@@ -80,3 +91,21 @@
 </details>
 </aside>
 </main>
+<footer class="studio-only" id="desk">
+<button id="paste-start" aria-expanded="false">Paste a table.</button>
+<button id="show-data" aria-expanded="false" aria-controls="data-panel">Data</button>
+<button id="show-types" aria-expanded="false">Chart</button>
+<button id="write-title">Headline</button>
+<button id="switch-paper">Night</button>
+</footer>
+<div class="tool" id="quick-paste" hidden>
+<label for="clipboard">Paste a table.</label>
+<textarea id="clipboard" rows="5" spellcheck="false" placeholder="Paste cells from a spreadsheet or drop a CSV file"></textarea>
+<div class="row"><button data-run="data-file">Open CSV</button><button class="primary" id="use-clipboard">Draw charts</button></div>
+</div>
+<div class="tool" id="previews" hidden role="group" aria-label="Suggested charts"></div>
+<div class="tool" id="edit-mark" hidden></div>
+<div class="tool" id="exports" hidden>
+<button data-run="html">Interactive HTML</button><button data-run="svg">Vector SVG</button><button data-run="png">Image PNG</button><button data-run="save-project">Save project</button>
+</div>
+<div class="studio-only" id="notice" role="status"></div>

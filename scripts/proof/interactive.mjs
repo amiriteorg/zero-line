@@ -19,7 +19,7 @@ const cases=[
 ];
 const b=await startBrowser();
 try{
-  const p=await openPage(b);
+  const p=await openPage(b,{layout:'print'});
   for(const [sample,name,role,count] of cases){
     await p.choose('#example',sample);
     await p.choose('#kind',name);

@@ -6,7 +6,7 @@ import {file,tags} from '../scripts/proof/tools.mjs';
 let browser,p;
 before(async()=>{
   browser=await startBrowser();
-  p=await openPage(browser,{width:1280,height:800});
+  p=await openPage(browser,{width:1280,height:800,layout:'print'});
 });
 after(async()=>{
   await browser.close();

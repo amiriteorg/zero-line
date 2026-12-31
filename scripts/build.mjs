@@ -18,7 +18,7 @@ const motion={
   MOTION_READER:JSON.stringify(motionReader.outputFiles[0].text)
 };
 const result = await build({entryPoints:['src/app.js'],bundle:true,write:false,format:'iife',minify:true,target:'es2022',define:{...motion,READER:JSON.stringify(script),READER_CSS:JSON.stringify(readerCSS),BORDERS:JSON.stringify({europe,world}),EXAMPLES:JSON.stringify(examples)}});
-const css=style+article+motionStyle+fonts;
+const css=style+article+motionStyle+fonts+await readFile('src/studio.css','utf8');
 const body = await readFile('src/shell.html','utf8');
 await mkdir('dist',{recursive:true});
 await writeFile('dist/index.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; connect-src \'none\'; base-uri \'none\'; form-action \'none\'"><title>Zero Line — make your numbers clear</title><style>'+css+'</style></head><body>'+body+'<script>'+result.outputFiles[0].text.replaceAll('</script','<\\/script')+'</script></body></html>');

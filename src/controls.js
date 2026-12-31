@@ -46,7 +46,7 @@ export function controls(project,update){
   }
   group.hidden=!compatible.length&&!isMotion(o.kind);
   document.querySelector('#publication-theme').hidden=moving(o);
-  if(!isMotion(o.kind)) toggle('live','Interactive layout');
+  if(!isMotion(o.kind)&&!document.body.classList.contains('studio')) toggle('live','Interactive layout');
   if(isMotion(o.kind)){
     if(!compatible.includes(o.kind)) group.append(new Option(o.kind,o.kind));
     const note=document.createElement('p');
@@ -77,9 +77,9 @@ export function controls(project,update){
       note.append(focus);
       panel.append(note);
     }
-    choice('focus','Highlight',[[0,'All lines'],...series]);
+    if(!document.body.classList.contains('studio')) choice('focus','Highlight',[[0,'All lines'],...series]);
     toggle('join','Join gaps');
-    if(o.kind==='lines'&&available.length>=3){
+    if(!moving(o)&&o.kind==='lines'&&available.length>=3){
       const fields=[[0,'None'],...available.map(c=>[c.i,c.name])];
       choice('lower','Confidence band · lower bound',fields);
       choice('upper','Upper bound',fields);
@@ -109,7 +109,7 @@ export function controls(project,update){
     summary.append(limit,' ',reader);
     panel.append(summary);
   }
-  if(['columns','stacked'].includes(o.kind)){
+  if(['columns','stacked'].includes(o.kind)||o.kind==='clusters'&&moving(o)){
     choice('stackFocus','Highlight part',[[0,'All parts'],...series]);
   }
   if(o.kind==='stacked'){
@@ -117,7 +117,7 @@ export function controls(project,update){
     note.textContent='Each row is scaled to 100 % to account for rounding. Missing entries get no width.';
     panel.append(note);
   }
-  if(o.kind==='table'){
+  if(o.kind==='table'&&!moving(o)){
     const settings=tableOptions(project);
     choice('sortBy','Start order',[[-1,'As entered'],...settings.fields.map(i=>[i,table.columns[i].name])]);
     if(o.sortBy>=0) toggle('descending','Descending');
@@ -146,7 +146,7 @@ export function controls(project,update){
   if(!['table','stacked'].includes(o.kind)&&!mixed&&table.columns.some((c,i)=>i&&numericField(c)&&!c.currency&&!c.unit)) toggle('percent','Show percentages');
   panel=document.querySelector('#annotation-fields');
   panel.replaceChildren();
-  panel.parentNode.hidden=!['lines','area'].includes(o.kind);
+  panel.parentNode.hidden=moving(o)||!['lines','area'].includes(o.kind);
   if(panel.parentNode.hidden) return;
   const axis=horizontal(table,o.language);
   const terms=table.rows.map((_,i)=>[i,axis.label(i)]);
