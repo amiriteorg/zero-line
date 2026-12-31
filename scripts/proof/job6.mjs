@@ -20,8 +20,11 @@ await proof(6,'Reader table',async({p,b,out,check,shot,gallery})=>{
   check(rows.length===40&&rows.every((r,i)=>near(parseFloat(r[4]),+data[i][2],.01)&&r[1].endsWith('%'))&&new Set(rows.map(r=>r[5])).size>20,'40 bars proportional to wind and solar, percentages and carbon shading');
   const shades=await p.eval(`[...document.querySelectorAll('.reader tbody [data-col="3"]')].map(e=>{
     const rgb=getComputedStyle(e).backgroundColor.match(/\\d+/g).map(Number);
-    return [Number(e.textContent.replace(/,/g,'')),rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722];
+    const amount=e.textContent.replace(/ g$/,'').replace(/,/g,'');
+    return [Number(amount),rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722,e.textContent];
   })`);
+  check(shades.length===40&&shades.every(([value,,text],i)=>value===Number(data[i][3])&&text===data[i][3]+' g'),
+    'all 40 carbon values and their gram labels match the spreadsheet');
   shades.sort((a,b)=>a[0]-b[0]);
   check(shades.length===40&&shades[0][1]>shades.at(-1)[1]&&shades.every((r,i)=>!i||r[1]<=shades[i-1][1]),'CO2 cells darken from the smallest to the largest shown number');
   check(rows.length===40&&rows.every((r,i)=>{
