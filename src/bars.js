@@ -58,7 +58,7 @@ export function bars(ctx){
   const x=v=>left+(end-left)*(v-min)/(max-min);
   const direct=items.map(([name],i)=>stack&&x(data[0]?.values[i])-x(0)>measure(name)+8);
   const keys=items.filter((_,i)=>!direct[i]);
-  const top=key(ctx,single?[[columns[metric]?.name,colors[0]]]:keys)+(stack?22:0);
+  const top=(single?ctx.top:key(ctx,keys))+(stack?22:0);
   const rect=(x,y,width,height,i)=>{
     add(`<rect class="bar" x="${round(x)}" y="${round(y)}" width="${round(width)}" height="${round(height)}" fill="${colors[i%colors.length]}" stroke="${ctx.bg}" stroke-width="0.8"/>`);
   };
@@ -121,9 +121,10 @@ export function bars(ctx){
       }
       if(!combined) text(Math.max(x(0),x(v))+6,at+(grouped?11:13),value(v,single?metric:i+1),ink,'start',12,'class="amount"');
     });
-    y+=grouped?49:32;
+    if(above) line(x(0),y,x(0),y+(grouped?33:18),muted,'class="zero"');
+    y+=(grouped?49:32)+(above?16:0);
   });
-  line(x(0),top+(above?8:0),x(0),y-13,muted,'class="zero"');
+  if(!above) line(x(0),top,x(0),y-13,muted,'class="zero"');
   if(stack){
     text(left,y+4,'0 %',muted);
     text(end,y+4,'100 %',muted,'end');

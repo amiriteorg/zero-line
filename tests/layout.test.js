@@ -74,3 +74,12 @@ test('narrow lines reserve more than half the width for data and only show one n
   assert.equal(tags(svg,'text','name').length,8);
   assert.equal(tags(svg,'text').filter(t=>t.text.includes(' %')&&t.class!=='ytick').length,1);
 });
+test('bar names sit closer to their own bar, without a zero line through them',()=>{
+  const svg=draw(project(party,'bars'),320);
+  const bars=tags(svg,'rect','bar');
+  const names=tags(svg,'text','category');
+  const axes=tags(svg,'line','zero');
+  assert.ok(names.every((n,i)=>!i||bars[i].y-n.y<n.y-bars[i-1].y-bars[i-1].height-10));
+  assert.ok(names.every(n=>axes.every(a=>+a.y1>+n.y||+a.y2<n.y-12)));
+  assert.equal(tags(svg,'rect','swatch').length,0);
+});
