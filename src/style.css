@@ -69,7 +69,13 @@ td:first-child{padding:3px;color:var(--muted)}
  #menu{display:block}
  #actions.visible{position:absolute;right:8px;top:56px;display:grid;background:var(--surface);padding:10px;border:1px solid var(--border);z-index:3}
 }
-.reader{padding:14px}
+.reader{padding:14px;container-type:inline-size}
+@container (min-width:340px) and (max-width:430px){
+  .reader table:has(.meter) :is(td,th){padding-inline:3px;min-width:64px}
+  .reader table:has(.meter) th:first-child{min-width:84px;max-width:94px}
+  .reader table:has(.meter) td:last-child:has(svg){width:98px}
+  .reader table:has(.meter) svg{width:92px;height:auto}
+}
 .reader h2{font-size:21px;line-height:1.2}
 .reader p{font-size:14px}
 .reader input[type=search]{max-width:170px;margin:0}

@@ -151,6 +151,15 @@ test('all reader table charts fit at 600 px with readable contrast',async()=>{
   await p.type('#source','');
   assert.ok(!(await p.text('.reader')).includes('Source:'));
 });
+test('a 390 px article shows the complete sparkline next to both measurements',async()=>{
+  await p.choose('#example','All countries');
+  await p.eval("document.querySelector('#preview').style.width='390px'");
+  assert.ok(await p.eval(`(()=>{
+    const box=document.querySelector('.reader .scroll');
+    return box.scrollWidth===box.clientWidth&&box.querySelector('svg').getBoundingClientRect().width>=80;
+  })()`),'Table should fit with a legible trend column');
+  await p.click('[data-width="600"]');
+});
 test('phone header keeps project controls in one menu',async()=>{
   await p.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   assert.ok(await p.eval("document.querySelector('header').offsetHeight<70&&!document.querySelector('#save-project').offsetWidth"));
