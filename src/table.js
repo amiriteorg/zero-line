@@ -91,6 +91,7 @@ export function listenTable(root){
     show();
   };
   root.querySelectorAll('[data-sort]').forEach(button=>button.onclick=()=>{
+    button.focus({preventScroll:true});
     if(sort) sort.parentNode.setAttribute('aria-sort','none');
     ascending=sort!==button||!ascending;
     sort=button;
