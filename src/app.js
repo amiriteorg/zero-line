@@ -6,6 +6,7 @@ import {borders} from './geography.js';
 import {publication} from './publish.js';
 import {inspectLines} from './inspect.js';
 import {audit} from './audit.js';
+import {png,pdf} from './pictures.js';
 import {grid} from './grid.js';
 import {controls} from './controls.js';
 import {draw} from './draw.js';
@@ -56,13 +57,16 @@ $('#theme').onclick=()=>{
   theme();
   renderPreview();
 };
-function picture(){
-  return draw(project,width,dark,{features:borders(project.options)});
+function picture(transparent=false){
+  return draw(project,width,dark,{features:borders(project.options),transparent});
 }
 function renderPreview(){
   audit(project,update);
   const table=project.options.kind==='table';
   $('#svg').hidden=table;
+  $('#pictures').hidden=table;
+  $('#resolution').value=project.options.resolution||1;
+  $('#transparent').checked=!!project.options.transparent;
   $('#preview').innerHTML=table?readerTable(project,dark):picture();
   if(project.options.kind==='map') listenMap($('#preview'));
   if(['lines','area'].includes(project.options.kind)) inspectLines($('#preview'),project);
@@ -96,6 +100,24 @@ function publish(){
 function snippet(){
   $('#snippet').value=publish().embed;
 }
+$('#resolution').onchange=e=>update('resolution',+e.target.value);
+$('#transparent').onchange=e=>update('transparent',e.target.checked);
+$('#png').onclick=async()=>{
+  try{
+    const clear=$('#transparent').checked;
+    const image=await png(picture(clear),+$('#resolution').value,clear,dark);
+    save('chart.png',image,'image/png');
+  }catch(error){
+    message('Could not save this image. '+error.message);
+  }
+};
+$('#pdf').onclick=()=>{
+  try{
+    save('chart.pdf',pdf(picture()),'application/pdf');
+  }catch(error){
+    message('Could not save this PDF. '+error.message);
+  }
+};
 $('#html').onclick=()=>save('chart.html',publish().html,'text/html');
 $('#embed').ontoggle=()=>{
   if($('#embed').open) snippet();
@@ -185,7 +207,7 @@ $("#undo").onclick = () => {
     render();
   }
 };
-$("#save-project").onclick = () => save("zero-line.json", JSON.stringify(project, null, 2), "application/json");
+$("#save-project").onclick = () => save("zero-line.json", JSON.stringify({...project,view:{width,dark}}, null, 2), "application/json");
 $("#open-project").onclick = () => $("#project-file").click();
 $("#project-file").onchange = async (e) => {
   try {
@@ -195,6 +217,15 @@ $("#project-file").onchange = async (e) => {
     const p = JSON.parse(await file.text());
     if (p.format !== "zero-line" || p.version !== 1 || !Array.isArray(p.table?.rawRows) || !Array.isArray(p.table?.columns) || !Array.isArray(p.corrections) || typeof p.original !== "string") throw new Error("Choose a Zero Line project file.");
     remember();
+    p.table=validate(p.table);
+    p.options={kind:'lines',...p.options};
+    if([320,600,900].includes(p.view?.width)){
+      width=p.view.width;
+      $('#preview').style.width=width+'px';
+      document.querySelectorAll('[data-width]').forEach(btn=>btn.setAttribute('aria-pressed',String(+btn.dataset.width===width)));
+      dark=!!p.view.dark;
+      theme();
+    }
     project = p;
     render();
     message("Project opened.");
