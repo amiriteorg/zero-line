@@ -2,6 +2,7 @@
   "name": "zero-line",
   "version": "0.1.0",
   "private": true,
+  "description": "Paste a table, and get a chart, a table or a map for your article",
   "type": "module",
   "license": "MIT",
   "engines": {

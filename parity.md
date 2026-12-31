@@ -1,18 +1,14 @@
 # Coverage for article writers
 
-This inventory uses all 638 lines of the supplied public help index, in order.
-Repeated titles have separate entries. The index includes navigation, section
-headings, introductions, a picture record and editorial articles. Those entries
-are identified separately from features. The title column quotes the supplied
-titles. Introductory copy and the picture record are indexed by line number only.
-No linked pages were needed.
+Datawrapper's help is the longest list we know of what people do with a chart program. This page goes through all 638 lines of the index of
+[their documentation](https://www.datawrapper.de/docs), as it was on 31 December 2026, in order, and says what Zero Line can do. The titles are
+theirs. Headings, introductions and articles are in the list too, and marked. We only read the index for this, not each page. Zero Line has nothing to do with Datawrapper.
 
 A **can** entry covers the task in the evidence column. The named check shows
 the supported case. **Partly** means a limitation affects the task.
 **Cannot** means the editor lacks it, including deliberate exclusions such as
 tracking and dual axes. **Does not apply** covers index material, advice,
-accounts, plans and team administration. These counts describe the supplied
-index. They do not measure a percentage of either product.
+accounts, plans and team administration. These counts describe the index. They do not measure a percentage of either product.
 
 - **can** 123
 - **partly** 89
@@ -43,7 +39,7 @@ The inventory below describes the supported cases and remaining limits.
 
 ## Inventory
 
-| Line | Supplied title | Status | Scope and evidence |
+| Line | Title | Status | Scope and evidence |
 | ---: | --- | --- | --- |
 | 1 | ## accessibility | does not apply | Section heading |
 | 2 | Section introduction | does not apply | Introduction to the section |

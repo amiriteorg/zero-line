@@ -1,23 +1,39 @@
 # Zero Line
 
-Make a chart, table or map for an article. The editor runs in one local HTML
-file. It needs no server, account or network. The editor keeps one current
-project in this browser when local storage is available. Reopen the same
-file to resume. **Start again** loads the initial example. Use **Save project**
-for a durable copy, especially on shared computers or in private browsing.
-If storage is unavailable, the page warns you and requests a browser prompt
-before leaving. The published reader files use no storage.
+Paste a table, and get a chart, a table or a map for your article. It's free, it's open source, and it runs in your browser.
 
-## Getting started
+**[Open Zero Line](https://amiriteorg.github.io/zero-line/)** · [Nine charts made with it](https://amiriteorg.github.io/zero-line/gallery.html)
 
-Install Node.js 22 or later. Run the following in a terminal in this folder.
+![Nine charts, tables and maps about electricity in Europe](docs/nine-charts.png)
+
+- **Your numbers stay with you.** Nothing is sent anywhere, and there is no account. The page isn't even allowed to connect to anything.
+- **One file.** Save the page, and it works without internet.
+- **What your readers get is yours.** One HTML file that they can point at, that fits a phone, and that a screen reader can read. Or SVG, PNG and PDF.
+- **It checks you.** It says which numbers it couldn't read, and which colours look the same to colour-blind readers.
+
+This is version 0.1. Of the 449 things in Datawrapper's help that a chart program can do, Zero Line does 123, and 89 in part. [The whole
+list](parity.md) says which. It has no pie charts, no live data and no shared folders. A new look with moving charts comes next.
+
+An AI wrote it: Codex, with [Craft Anything](https://github.com/storytold/craft-anything). Another AI, Claude, planned and checked it. [Amirite](https://github.com/amiriteorg) decides what
+goes in. The numbers in the examples are [Ember's](https://ember-energy.org/data/yearly-electricity-data/) (CC BY 4.0).
+
+## Build it yourself
+
+You need Node.js 22 or later.
 
 ```sh
 npm ci && npm run build
 ```
 
-Open `dist/index.html`. You can copy that file to another computer and use
-it offline. The editor includes the examples and map borders.
+Then open `dist/index.html`.
+
+## How to use it
+
+The editor keeps one current project in this browser when local storage is available. Reopen the same
+file to resume. **Start again** loads the initial example. Use **Save project**
+for a durable copy, especially on shared computers or in private browsing.
+If storage is unavailable, the page warns you and requests a browser prompt
+before leaving. The published reader files use no storage.
 
 1. Choose an example or paste CSV, semicolon-separated or tab-separated data.
    Choose **Use this data**. You can also open a table or drop it on the page.
