@@ -10,6 +10,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test",
+    "many": "node scripts/many/run.mjs",
     "proof": "node scripts/proof/all.mjs"
   },
   "devDependencies": {

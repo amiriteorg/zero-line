@@ -56,7 +56,16 @@ inputs and zero divisors leave blanks. Calculated fields follow corrections.
 Removing an input removes dependent calculations. Swapping the table turns
 the calculated results into ordinary cells.
 
+If a first row looks like data, Zero Line keeps it and supplies column
+names. Use **Use first row as headings** or **Use first row as data** to
+switch readings before editing cells. Leading zeros, telephone numbers
+and postcodes in a named identifier column stay as text.
+
 The report identifies column types, currency units and invalid values.
+It converts metric weights (mg, g, kg, t) to grams and lengths (mm, cm,
+m, km) to metres. Enter a unit when correcting a value in another scale.
+Money axes carry the same currency sign or code as the values.
+Very small and large numbers can appear in scientific notation.
 For ambiguous slash dates or groups of three digits after a dot, use the
 report to change the reading. **Language** controls month names, number
 formatting, source attribution and reader controls in English, Danish,
@@ -70,6 +79,10 @@ both. Use **Remove rows or columns** to exclude fields from publication.
 Percentages use percentage points. For example, 71.0 % is stored as 71.
 Empty cells are missing. Invalid values are marked with their original row.
 A title and source note outside a table can be restored with one click.
+
+Open or close groups in the settings panel to suit the task. This browser
+remembers which groups you opened if it allows local storage. In stacked
+bars or columns use **Highlight part** to keep one part in colour.
 
 For a confidence band, supply an estimate and lower and upper limits on
 the same scale. In **Lines**, select the two limit columns. Missing and
@@ -141,6 +154,12 @@ five groups. Equal values share a colour even if group sizes then differ.
 Run one with a command such as `node scripts/proof/job2.mjs`. Each proof builds
 the editor, operates a browser with networking disabled and writes examples
 under `out/jobN/`. A failed check gives a nonzero exit code.
+
+The test suite includes 200 seeded tables. Run `npm run many` for all
+3,000, or `npm run many -- 1 43` to replay case 43. The check loads projects,
+parses the responsive HTML, and measures the SVG marks and text in Chrome
+at 320, 600 and 900 pixels. It also checks table cells, decodes full-size
+PNG files and reads the PDF pages. It takes several minutes.
 
 Chrome runs with its sandbox required. Set `ZERO_LINE_BROWSER=firefox` and, if needed,
 `FIREFOX_PATH` to use Firefox. On macOS with Apple command line tools,
