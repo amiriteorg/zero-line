@@ -62,3 +62,13 @@ test('language follows the month and number conventions and travels into exports
     await p.choose('#kind','Lines');
   }
 });
+test('long bar charts offer a labelled top twenty or the reader table',async()=>{
+  await paste('Town,Count\n'+Array.from({length:200},(_,i)=>'Area '+i+','+(200-i)).join('\n'));
+  assert.match(await p.text('#chart-options'),/200/);
+  await p.click('#first20');
+  const svg=await file(p);
+  assert.equal(tags(svg,'rect','bar').length,20);
+  assert.match(svg,/and 180 more/i);
+  await p.click('#use-table');
+  assert.equal(await p.value('#kind'),'table');
+});

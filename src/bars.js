@@ -44,6 +44,7 @@ export function bars(ctx){
     return {name:axis.label(index),values:values.map(v=>!Number.isFinite(v)?null:stack&&sum?v*100/sum:v)};
   });
   if(o.kind==='bars'&&!axis.time&&!orderedLabels(rows.map(r=>r[0]))) data.sort((a,b)=>(b.values[0]??-Infinity)-(a.values[0]??-Infinity));
+  const omitted=o.first20&&o.kind==='bars'?data.splice(20).length:0;
   const totals=data.flatMap(({values})=>grouped?values:[
     values.reduce((a,v)=>a+Math.max(v,0),0),values.reduce((a,v)=>a+Math.min(v,0),0)
   ]);
@@ -146,6 +147,10 @@ export function bars(ctx){
   if(stack){
     text(left,y+4,'0 %',muted);
     text(end,y+4,'100 %',muted,'end');
+  }
+  if(omitted){
+    text(pad,y+8,'and '+omitted+' more',muted);
+    y+=23;
   }
   return y+6;
 }

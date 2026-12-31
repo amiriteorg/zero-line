@@ -59,6 +59,20 @@ export function controls(project,update){
     const metrics=table.columns.map((c,i)=>[i,c.name]).filter(([i])=>i&&numericField(table.columns[i]));
     if(metrics.length) choice('metric','Values',metrics.reverse());
   }
+  if(o.kind==='bars'&&table.rows.length>20){
+    const summary=document.createElement('p');
+    summary.textContent=table.rows.length+' bars. ';
+    const limit=document.createElement('button');
+    limit.id='first20';
+    limit.textContent=o.first20?'Show all bars':'Show first 20';
+    limit.onclick=()=>update('first20',!o.first20);
+    const reader=document.createElement('button');
+    reader.id='use-table';
+    reader.textContent='Use a table';
+    reader.onclick=()=>update('kind','table');
+    summary.append(limit,' ',reader);
+    panel.append(summary);
+  }
   if(o.kind==='stacked'){
     const note=document.createElement('p');
     note.textContent='Each row is scaled to 100 % to account for rounding. Missing entries get no width.';
