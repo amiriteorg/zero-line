@@ -37,7 +37,8 @@ export function player(area,plan,night=true,previous){
   const elements=new Map();
   const switching=previous&&previous.data.kind!==plan.data.kind;
   const prior=switching?previous:null;
-  const same=previous&&!switching;
+  // A new table may reuse the selected chart type but has its own dates.
+  const same=previous&&!switching&&previous.plan.project.table===plan.project.table;
   const state={night,phase:0,mode:0,playing:false,grow:motion.matches||same?1:0,time:end};
   if(same){
     state.time=Math.min(end,previous.time);
