@@ -1,6 +1,6 @@
 import {orderedLabels} from './calendar.js';
 import {numericField} from './suggest.js';
-import {horizontal} from './time.js';
+import {horizontal,yearStep} from './time.js';
 import {measure,wrap,round,domain} from './layout.js';
 
 export function key(ctx,items){
@@ -100,8 +100,8 @@ export function bars(ctx){
       const length=measure(name);
       const center=Math.min(x,w-pad-length/2);
       const showYear=axis.years;
-      const interval=step*5>=length+8?5:10;
-      if((!showYear||name%interval===0)&&center-length/2>previous+7){
+      const interval=yearStep(data.length-1,step);
+      if(showYear?j%interval===0:center-length/2>previous+7){
         text(center,bottom+20,name,muted,'middle',12,'class="category"');
         previous=center+length/2;
       }

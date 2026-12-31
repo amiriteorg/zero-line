@@ -62,3 +62,9 @@ export function calendarTicks(axis,rows,x,left,right){
   }
   return ticks;
 }
+// A divisor of the span includes both endpoints without a short final gap.
+export function yearStep(last,spacing){
+  let step=Math.max(1,Math.ceil(36/Math.max(.01,spacing)));
+  while(step<last&&last%step) step++;
+  return Math.min(step,last)||1;
+}

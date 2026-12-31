@@ -1,6 +1,6 @@
 import {escapeHTML as esc} from './data.js';
 import {domain,seriesColors,measure,wrap,round} from './layout.js';
-import {horizontal,calendarTicks} from './time.js';
+import {horizontal,calendarTicks,yearStep} from './time.js';
 import {formatter,measures} from './numbers.js';
 import {bars} from './bars.js';
 import {changes,scatter} from './comparison.js';
@@ -112,13 +112,11 @@ function lines(ctx){
     const count=Math.max(1,Math.floor((right-left)/Math.max(52,measure(rows[0]?.[0])+10)));
     const years=rows.every((r,i)=>Number.isInteger(r[0])&&r[0]===rows[0][0]+i);
     const stride=category?Math.max(1,Math.ceil(24/Math.max(1,slot))):Math.max(1,Math.ceil((rows.length-1)/count));
-    const interval=years?((right-left)*5/(rows.length-1)>=31?5:10):stride;
+    const interval=stride;
     if(years){
-      // Count back in even steps so the newest year always has a label.
       const last=rows.length-1;
-      const start=last<interval?0:last%interval;
-      const step=Math.min(last,interval)||1;
-      for(let index=start;index<=last;index+=step){
+      const step=yearStep(last,(right-left)/Math.max(1,last));
+      for(let index=0;index<=last;index+=step){
         text(x(index),bottom+21,rows[index][0],muted,'middle',12,'class="xtick"');
       }
     }else if(axis.time){
