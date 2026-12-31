@@ -8,7 +8,7 @@ import {file} from '../scripts/proof/tools.mjs';
 let browser,p;
 before(async()=>{
   browser=await startBrowser();
-  p=await openPage(browser,{width:1280,height:800});
+  p=await openPage(browser,{width:1280,height:800,panels:true,printWidth:600});
 });
 after(async()=>{
   await browser?.close();
@@ -113,11 +113,11 @@ test('transposing clears obsolete note targets and saves a readable project',asy
 test('fold either panel and see a full 900 px preview',async()=>{
   await p.click('#start-again');
   await p.click('[data-width="900"]');
-  await p.click('#fold-data');
-  await p.click('#fold-chart');
+  await p.click('#show-data');
+  await p.click('#show-settings');
   assert.ok(await p.eval("document.querySelector('.stage').clientWidth>=900&&document.querySelector('.stage').scrollWidth===document.querySelector('.stage').clientWidth"));
-  await p.click('#fold-data');
-  await p.click('#fold-chart');
+  await p.click('#show-data');
+  await p.click('#show-settings');
 });
 test('long input names fit, and many lines invite a single highlight',async()=>{
   await paste('Answer,Count\nA long answer to a short survey,12\nNo,4');

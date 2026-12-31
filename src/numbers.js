@@ -1,4 +1,6 @@
-// The same decimal precision travels with each column into the reader file.
+import {percentage,unit} from './unit-names.js';
+import {rowUnits,yearsAcross} from './suggest.js';
+
 export function precision(n){
   if(!Number.isFinite(n)) return 0;
   const [whole,exponent]=String(n).split('e');
@@ -13,19 +15,37 @@ export function convention(project){
 // so colours, corrections and annotations still refer to the same fields.
 export function measures({table,options}){
   const fields=table.columns.slice(1).map((c,j)=>({...c,i:j+1}));
-  const mixed=fields.some(c=>c.type==='percent')&&fields.some(c=>c.type==='number');
+  const numeric=fields.filter(c=>['number','percent'].includes(c.type));
+  const mixed=numeric.some(percentage)&&numeric.some(c=>!percentage(c));
   const group=options.measureType||'number';
-  const available=fields.filter(c=>['number','percent'].includes(c.type)&&(!mixed||c.type===group));
+  const separate=options.kind==='small'||options.kind==='table';
+  const available=numeric.filter(c=>!mixed||separate||percentage(c)===(group==='percent'));
   const bounds=[options.lower,options.upper];
   const interval=options.kind==='lines'&&bounds[0]!==bounds[1]&&available.length>=3&&bounds.every(i=>available.some(c=>c.i===i));
   const lines=available.filter(c=>!interval||!bounds.includes(c.i));
   const target=['bars','vertical'].includes(options.kind)?options.metric||fields.length:lines[0]?.i;
-  const percent=mixed?table.columns[target]?.type==='percent':options.percent;
+  const percent=mixed?!!target&&percentage(table.columns[target]):options.percent;
   return {mixed,lines,percent,interval,available};
+}
+
+// With years across the page, each observation belongs to a row series.
+// Derive precision from the values so the offline reader needs no raw paste.
+export function rowFormats({table,options}){
+  if(!yearsAcross(table)) return;
+  const symbols=rowUnits(table);
+  const money=table.columns.some(c=>c.currency);
+  return table.rows.map((row,i)=>{
+    const places=row.slice(1).reduce((max,n)=>Math.max(max,precision(n)),0);
+    const digits=money&&places?Math.max(2,places):places;
+    const unit=symbols[i]||(options.percent?'%':'');
+    return {unit,digits};
+  });
 }
 
 export function formatter(project){
   const {mixed}=measures(project);
+  const formats=rowFormats(project);
+  const byRow=formats&&new Map(project.table.rows.map((r,i)=>[r,formats[i]]));
   const style=convention(project);
   const mark=style==='en'?'.':',';
   const group=style==='space'?' ':style==='da'?'.':',';
@@ -35,18 +55,25 @@ export function formatter(project){
     const [integer,fraction]=n.toFixed(digits).split('.');
     return integer.replace(/\B(?=(\d{3})+(?!\d))/g,group)+(fraction?mark+fraction:'');
   }
-  function value(n,index,suffix,digits=project.table.columns[index]?.digits){
+  function amount(n,digits,symbol){
     if(!Number.isFinite(n)) return '—';
+    const text=number(n,digits);
+    if(/^[$£€¥₹]$/.test(symbol)) return symbol+text;
+    return symbol?text+' '+symbol:text;
+  }
+  function value(n,index,suffix,digits=project.table.columns[index]?.digits){
     const column=project.table.columns[index];
-    const percent=mixed?column?.type==='percent':project.options.percent;
-    const unit=suffix??(percent?' %':'');
-    const amount=number(n,digits);
-    if(column?.currency){
-      const code=column.currency;
-      return code.length===1?code+amount:amount+' '+code;
-    }
-    return amount+(column?.unit?' '+column.unit:unit);
+    const percent=!mixed&&project.options.percent;
+    const fallback=percent?'%':'';
+    const inferred=column&&unit(column)||fallback;
+    const symbol=column?.currency||column?.unit||(suffix?.trim()??inferred);
+    return amount(n,digits,symbol);
+  }
+  function cell(row,index,suffix){
+    const series=byRow?.get(row);
+    if(!series||!index) return value(row[index],index,suffix);
+    return amount(row[index],series.digits,series.unit);
   }
   const tick=(n,i,suffix)=>value(n,i,suffix,precision(n));
-  return {number,value,tick};
+  return {number,value,tick,cell};
 }

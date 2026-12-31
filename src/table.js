@@ -4,7 +4,7 @@ import {escapeHTML as esc} from './data.js';
 import {formatter} from './numbers.js';
 import {round,seriesColors} from './layout.js';
 
-function spark(row,trend,columns,color,value,[low,high],history){
+function spark(row,trend,columns,color,cell,[low,high],history){
   const paths=[];
   let segment=[];
   let missing='';
@@ -13,7 +13,7 @@ function spark(row,trend,columns,color,value,[low,high],history){
     const field=trend[i];
     const v=row[field];
     const x=round(2+116*i/(trend.length-1));
-    description.push(columns[field].name+': '+value(v,field,history?' %':undefined));
+    description.push(columns[field].name+': '+cell(row,field,history?' %':undefined));
     if(!Number.isFinite(v)){
       segment=[];
       missing+=`<line x1="${x}" x2="${x}" y1="27" y2="30" stroke="currentColor"/>`;
@@ -30,7 +30,7 @@ function spark(row,trend,columns,color,value,[low,high],history){
 
 export function readerTable(project,dark){
   const copy=labels(language(project));
-  const {value}=formatter(project);
+  const {value,cell}=formatter(project);
   const {columns,rows}=project.table;
   const {heat,history,fields,trend}=tableOptions(project);
   const domain=history&&trend[0]>=4?[0,100]:extent(rows,trend);
@@ -51,7 +51,8 @@ export function readerTable(project,dark){
     const cells=fields.map(i=>{
       const v=row[i];
       if(!i) return `<th scope="row">${esc(v)}</th>`;
-      let content=Number.isFinite(v)?esc(value(v,i,columns[i].type==='percent'?' %':'')):esc(v??'—');
+      let content=Number.isFinite(v)?esc(cell(row,i)):esc(v??'—');
+      if(project.options.focus===i) content='<strong>'+content+'</strong>';
       let style='';
       if(history&&i===2&&Number.isFinite(v)){
         content=`<span class="meter" style="width:${Math.max(0,Math.min(100,v))}%"></span>`+value(v,i,' %');
@@ -65,7 +66,7 @@ export function readerTable(project,dark){
       }
       return `<td data-col="${i}" data-value="${esc(v)}" ${style}>${content}</td>`;
     });
-    if(trend.length>1) cells.push('<td>'+spark(row,trend,columns,color,value,domain,history&&trend[0]>=4)+'</td>');
+    if(trend.length>1) cells.push('<td>'+spark(row,trend,columns,color,cell,domain,history&&trend[0]>=4)+'</td>');
     return '<tr>'+cells.join('')+'</tr>';
   });
   return `<div class="reader" style="${project.options.theme?.serif?'font-family:Times New Roman,serif;':''}--accent:${color}" lang="${language(project)}"><h2>${esc(project.title)}</h2><p>${esc(project.subtitle)}</p>
@@ -76,6 +77,21 @@ export function readerTable(project,dark){
     <div class="row"><button class="prev">${copy.prev}</button><button class="next">${copy.next}</button></div>
     ${project.footnote?'<p class="footnote">'+esc(project.footnote)+'</p>':''}
     ${project.source?'<p>'+copy.source+': '+esc(project.source)+'</p>':''}</div>`;
+}
+
+export function searchable(area,project,dark){
+  const details=document.createElement('details');
+  const summary=document.createElement('summary');
+  const body=document.createElement('div');
+  summary.textContent='Search and sort rows';
+  body.innerHTML=readerTable(project,dark);
+  details.className='search-table';
+  details.append(summary,body);
+  area.append(details);
+  listenTable(body);
+  details.ontoggle=()=>{
+    if(details.open) body.querySelector('input[type=search]').focus();
+  };
 }
 
 export function listenTable(root){

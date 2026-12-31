@@ -1,0 +1,60 @@
+import {range} from '../intervals.js';
+import {geographic,regions} from './regions.js';
+import {table} from './table.js';
+import {columns} from './columns.js';
+import {scatter} from './scatter.js';
+import {lines,small} from './lines.js';
+import {ranks} from './ranks.js';
+import {ordinary} from './series.js';
+import {domain} from '../layout.js';
+import {motionData,mix} from './data.js';
+import {header,timeline} from './layout.js';
+import {climb} from './climb.js';
+import {zero} from './zero.js';
+import {stream} from './stream.js';
+import {lights,transfers} from './lights.js';
+import {flow} from './flow.js';
+
+const charts={climb,zero,stream,lights,flow,lines,area:lines,small,bars:ranks,grouped:ranks,arrows:ranks,dots:ranks,
+  columns,clusters:columns,vertical:columns,stacked:columns,scatter,table,map:regions};
+const fuels=['Coal','Gas','Other fossil','Nuclear','Hydro','Other renewables','Bioenergy','Solar','Wind'];
+export function prepare(project){
+  const data=motionData(project)||ordinary(project);
+  if(!data) return;
+  const indices=data.series.map((_,i)=>i);
+  const order=indices.slice().sort((i,j)=>(data.series[i].values?.at(-1)??0)-(data.series[j].values?.at(-1)??0));
+  const energy=indices.slice();
+  if(data.series.every(s=>fuels.includes(s.name))){
+    const rank=i=>fuels.indexOf(data.series[i].name);
+    energy.sort((i,j)=>rank(i)-rank(j));
+  }
+  const values=data.series.flatMap(s=>s.values||[]);
+  if(data.interval) values.push(...project.table.rows.flatMap(row=>range(row,project.options)));
+  if(['lines','area'].includes(data.kind)) values.push(project.options.reference);
+  const scale=domain(values,data.kind==='scatter');
+  const requested=project.options.highlight;
+  const chosen=data.series.findIndex(s=>s.name===requested||!requested&&s.column!=null&&s.column===project.options.focus);
+  const change=i=>data.series[i].values.at(-1)-data.series[i].values[0];
+  const changes=['arrows','dots'].includes(data.kind);
+  const delta=/change|difference|growth|gain|loss|net|ændring|forskel|udvikling|ændret|vækst|variation|delta|Δ/i.test(data.measure.name);
+  const magnitude=i=>Math.abs(changes?change(i):data.series[i].values?.at(-1));
+  const lead=changes||delta?indices.slice().sort((a,b)=>magnitude(b)-magnitude(a))[0]:order.at(-1);
+  const focus=chosen>=0?chosen:lead;
+  const plan={project,data,energy,order,scale,focus,max:scale.max||1};
+  if(data.kind==='map') plan.map=geographic(plan);
+  if(data.kind==='lights') plan.lights=transfers(data);
+  return plan;
+}
+
+export function frame(plan,w,h,state={}){
+  const f=header(plan,w,h,state);
+  charts[plan.data.kind](f);
+  timeline(f);
+  // When the two country views meet, carry the selected point along
+  // their common baseline before the new geometry rises from it.
+  if(state.origin){
+    const target=f.targets.find(t=>t.index===f.focus&&t.time==null);
+    if(target) f.dot(mix(state.origin.x,target.x,state.origin.progress),f.bottom,4,f.c.blue);
+  }
+  return f;
+}

@@ -3,7 +3,11 @@ export function previewFit(article,button){
   const toolbar=article.previousElementSibling;
   let actual=false;
   function refresh(){
-    const available=toolbar.clientWidth;
+    if(article.hasAttribute('data-full')){
+      article.style.zoom=1;
+      return;
+    }
+    const available=Math.floor(toolbar.getBoundingClientRect().width)-1;
     const natural=parseInt(article.style.width);
     const fit=Math.min(1,available/natural);
     const scale=actual?1:fit;
@@ -16,7 +20,13 @@ export function previewFit(article,button){
     actual=!actual;
     refresh();
   };
-  new ResizeObserver(refresh).observe(toolbar);
+  // Updating zoom can change the observed toolbar's width in WebKit.
+  // Wait for the next layout pass before writing any size.
+  let pending;
+  new ResizeObserver(()=>{
+    cancelAnimationFrame(pending);
+    pending=requestAnimationFrame(refresh);
+  }).observe(toolbar);
   return ()=>{
     actual=false;
     refresh();

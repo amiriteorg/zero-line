@@ -1,20 +1,32 @@
+import {panelName,scaleNote,scalePolicy,unit as unitOf} from './suggest.js';
 import {range,paintIntervals} from './intervals.js';
 import {annotations} from './annotations.js';
 import {labels,language} from './language.js';
 import {escapeHTML as esc} from './data.js';
 import {domain,seriesColors,measure,wrap,round} from './layout.js';
 import {horizontal,calendarTicks,yearStep} from './time.js';
-import {formatter,measures} from './numbers.js';
+import {formatter,measures,rowFormats} from './numbers.js';
 import {bars} from './bars.js';
 import {changes,scatter} from './comparison.js';
 import {map} from './map.js';
 export function draw(project,w=600,dark=false,options={}){
   const {title,subtitle,source,table,options:o}=project;
   const {rows,columns}=table;
-  const ink=dark?'#f1f3f5':'#161b23';
-  const muted=dark?'#bcc5d0':'#505c69';
-  const grid=dark?'#414852':'#dde1e6';
-  const bg=dark?'#171b21':'#ffffff';
+  const policy=o.kind==='small'&&scalePolicy(table);
+  if(policy.wide){
+    // Present the same observations down the page as in the live drawing.
+    // Reader files contain typed rows, but may omit the original paste.
+    const formats=rowFormats(project);
+    const fields=rows.map((r,i)=>({...columns[1],digits:formats[i].digits,name:panelName(String(r[0]),formats[i].unit)}));
+    const years=columns.slice(1).map((c,i)=>[+c.name,...rows.map(row=>row[i+1])]);
+    const vertical={...table,columns:[{name:'Year',type:'number'},...fields],rows:years};
+    return draw({...project,table:vertical},w,dark,options);
+  }
+  const independent=policy.units||policy.time&&policy.apart;
+  const ink=dark?'#f1f0ec':'#18181b';
+  const muted=dark?'#aaaab1':'#636369';
+  const grid=dark?'#303035':'#dedbd3';
+  const bg=dark?'#0b0b0d':'#fbf9f4';
   const colors=seriesColors(columns,dark,o.theme);
   const color=i=>{
     const chosen=o.colors?.[i];
@@ -38,8 +50,9 @@ export function draw(project,w=600,dark=false,options={}){
   }
   paragraph(title,w<450?20:22,ink,'font-weight="bold"');
   paragraph(subtitle,14,muted);
+  if(independent) paragraph(scaleNote+'.',14,muted);
   top+=22;
-  const ctx={...formatter(project),project,w,dark,pad,top,ink,bg,grid,muted,colors,color,text,line,add,unit,rows,columns,o,options};
+  const ctx={...formatter(project),project,independent,w,dark,pad,top,ink,bg,grid,muted,colors,color,text,line,add,unit,rows,columns,o,options};
   const renderers={map,arrows:changes,dots:changes,scatter,bars,columns:bars,stacked:bars,clusters:bars,grouped:bars,vertical:bars};
   if(!rows.some(row=>row.slice(1).some(Number.isFinite))){
     const cell=rows.find(row=>row.slice(1).some(Boolean))?.slice(1).find(Boolean);
@@ -49,7 +62,7 @@ export function draw(project,w=600,dark=false,options={}){
   if(source) paragraph(labels(language(project)).source+': '+source,12,muted);
   const h=top+pad;
   const background=options.transparent?'':`<rect width="${w}" height="${h}" fill="${bg}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="${o.theme?.serif?'Times New Roman, Times, serif':'Arial, Helvetica, sans-serif'}" role="img" aria-label="${esc(title)}">${background}${parts.join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="${o.theme?.serif?'Times New Roman, Times, serif':'Host Grotesk, Arial, Helvetica, sans-serif'}" role="img" aria-label="${esc(title)}">${background}${parts.join('')}</svg>`;
 }
 
 function lines(ctx){
@@ -57,7 +70,7 @@ function lines(ctx){
   const small=o.kind==='small';
   const {interval,lines}=measures(ctx.project);
   const series=lines.filter(s=>rows.some(r=>Number.isFinite(r[s.i])));
-  const {min,max,ticks}=domain(rows.flatMap(r=>series.map(s=>r[s.i]).concat(interval?range(r,o):[])).concat(o.reference));
+  const shared=domain(rows.flatMap(r=>series.map(s=>r[s.i]).concat(interval?range(r,o):[])).concat(o.reference));
   const compact=w<500;
   const axis=horizontal(ctx.project.table,o.language);
   const multiple=annotations(ctx,axis,series);
@@ -72,8 +85,8 @@ function lines(ctx){
   const endRoom=concise?Math.floor(w*.30):Math.min(w*.49,stacked?widest+14:labelWidth);
   const below=!small&&w<285;
   const room=below?20:small?22:endRoom;
-  const tick=v=>ctx.tick(v,series[0]?.i,unit);
-  const axisWidth=Math.max(...ticks.map(t=>measure(tick(t))))+6;
+  const tick=v=>ctx.independent?number(v):ctx.tick(v,series[0]?.i,unit);
+  const axisWidth=Math.max(...shared.ticks.map(t=>measure(tick(t))))+6;
   const category=!axis.time&&columns[0].type==='text';
   const slot=(cell-room-axisWidth)/Math.max(1,rows.length-1);
   const indexed=category&&rows.some(r=>measure(r[0])+10>Math.min(slot,2*room,2*axisWidth));
@@ -82,7 +95,8 @@ function lines(ctx){
   let heading=0;
   for(const s of series){
     if(small){
-      s.heading=wrap(s.name,cell-10,13);
+      const name=ctx.independent?panelName(s.name,unitOf(s)):s.name;
+      s.heading=wrap(name,cell-10,13);
       heading=Math.max(heading,22+18*(s.heading.length-1));
     }else if(!below){
       const amount=value(rows.at(-1)[s.i],s.i);
@@ -100,7 +114,8 @@ function lines(ctx){
   panels.forEach((group,n)=>{
     const x0=pad+cell*(n%cols);
     const y0=top+(multiple?.above??(compact?0:extra))+Math.floor(n/cols)*panelHeight+heading;
-    const left=x0+axisWidth;
+    const {min,max,ticks}=ctx.independent?domain(rows.map(r=>r[group[0].i])):shared;
+    const left=x0+(ctx.independent?Math.max(...ticks.map(v=>measure(tick(v))))+6:axisWidth);
     const right=x0+cell-room;
     const bottom=y0+height;
     const x=j=>left+(right-left)*axis.at(j);
@@ -108,7 +123,7 @@ function lines(ctx){
     const handle=id=>`tabindex="0" data-move="${id}" class="${id}"`;
     if(!small&&o.band){
       const [a,b]=o.band;
-      add(`<rect ${handle('band')} x="${round(x(a))}" y="${y0}" width="${round(x(b)-x(a))}" height="${height}" fill="${color(1)}" opacity=".14"/>`);
+      add(`<rect ${handle('band')} x="${round(Math.min(x(a),x(b)))}" y="${y0}" width="${round(Math.abs(x(b)-x(a)))}" height="${height}" fill="${color(1)}" opacity=".14"/>`);
     }
     if(interval) paintIntervals(ctx,x,y,color(series[0]?.i||1));
     if(small) group[0].heading.forEach((s,i)=>text(x0,y0-heading+2+i*18,s,color(group[0].i),'start',13,'font-weight="bold"'));
@@ -124,7 +139,7 @@ function lines(ctx){
       const last=rows.length-1;
       const step=yearStep(last,(right-left)/Math.max(1,last));
       for(let index=0;index<=last;index+=step){
-        text(x(index),bottom+21,rows[index][0],muted,'middle',12,'class="xtick"');
+        text(x(index),bottom+21,rows[index][0],muted,'middle',12,'class="xtick" font-family="Arial, Helvetica, sans-serif"');
       }
     }else if(axis.time){
       for(const tick of calendarTicks(axis,rows,x,x0,x0+cell-3)){

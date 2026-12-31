@@ -39,6 +39,17 @@ await proof(3,'Bars and columns',async({p,shot,gallery,check})=>{
     })&&near(at-stacks[0].x,total);
   })&&pos===stacks.length,'eight 100 % stacks of nine sources, excluding missing cells');
   check(tags(mixed,'text','part').length>10&&tags(mixed,'rect','swatch').length<9&&stacks.every(r=>r.stroke),'numbers inside wide parts, direct labels and separators');
+  const luminance=hex=>.05+hex.slice(1).match(/../g).reduce((sum,c,i)=>{
+    const v=parseInt(c,16)/255;
+    return sum+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+  },0);
+  const ratios=tags(mixed,'text','part').map(t=>{
+    const bar=stacks.find(r=>+r.x<=+t.x&&+r.x+ +r.width>=+t.x&&+r.y<=+t.y&&+r.y+ +r.height>=+t.y);
+    if(!bar) return 0;
+    const ratio=luminance(t.fill)/luminance(bar.fill);
+    return Math.max(ratio,1/ratio);
+  });
+  check(ratios.length>10&&Math.min(...ratios)>=4.5,'every number contrasts with its own stack by at least 4.5',Math.min(...ratios).toFixed(2));
   check((await p.text('#chart-options')).includes('rounding'),'rounding explained');
   await shot('stacked');
   await gallery('stacked');

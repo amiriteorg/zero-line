@@ -1,8 +1,10 @@
+import {kinds,choices,isMotion,moving,seriesTable,year} from './motion/data.js';
 import {tableOptions} from './table-options.js';
 import {range} from './intervals.js';
 import {additionalNotes} from './annotations.js';
 import {languages,language} from './language.js';
-import {numericField} from './suggest.js';
+import {numericField,scalePolicy,unit} from './suggest.js';
+import {percentage} from './unit-names.js';
 import {escapeHTML as esc} from './data.js';
 
 import {horizontal} from './time.js';
@@ -17,6 +19,7 @@ export function controls(project,update){
     wrapper.innerHTML=esc(label)+'<select id="'+key+'">'+items.map(([v,s])=>`<option value="${esc(v)}">${esc(s)}</option>`).join('')+'</select>';
     const el=wrapper.lastChild;
     el.value=key==='language'?language(project):key==='numbers'?convention(project):o[key]??items[0][0];
+    if(el.selectedIndex<0) el.selectedIndex=0;
     el.onchange=()=>update(key,items[el.selectedIndex][0]);
     panel.append(wrapper);
   }
@@ -36,10 +39,50 @@ export function controls(project,update){
     el.onchange=()=>update(key,numeric?(el.value.trim()===''?null:Number(el.value)):el.value);
     panel.append(wrapper);
   }
+  const group=document.querySelector('#motion-types');
+  const compatible=choices(table);
+  group.replaceChildren();
+  for(const name of compatible){
+    group.append(new Option(name[0].toUpperCase()+name.slice(1),name));
+  }
+  group.hidden=!compatible.length&&!isMotion(o.kind);
+  document.querySelector('#publication-theme').hidden=isMotion(o.kind);
+  if(isMotion(o.kind)){
+    if(!compatible.includes(o.kind)) group.append(new Option(o.kind,o.kind));
+    const note=document.createElement('p');
+    note.textContent=kinds[o.kind];
+    panel.append(note);
+  }
+  if(moving(o)){
+    choice('night','Background',[[true,'Night'],[false,'Paper']]);
+    choice('decimals','Decimal places',[[undefined,'From data'],...[0,1,2,3,4,5,6,7].map(n=>[n,String(n)])]);
+  }
+  const kindsMenu=document.querySelector('#kind');
+  kindsMenu.value=o.kind;
   const {mixed,lines,available,interval}=measures(project);
+  const policy=scalePolicy(table);
+  const animatedSeries=moving(o)&&seriesTable(table)?.years.length>1;
+  const allowed=new Set(['small','table','scatter']);
+  if(!animatedSeries){
+    allowed.add('bars');
+    allowed.add('vertical');
+    allowed.add('map');
+  }
+  // Lines can also show just one group through the Numbers/Percentages
+  // switch, provided the numeric group itself has a single unit.
+  const numbers=policy.fields.filter(c=>!percentage(c));
+  if(!policy.wide&&mixed&&new Set(numbers.map(unit)).size===1){
+    allowed.add('lines');
+    allowed.add('area');
+  }
+  for(const option of kindsMenu.options){
+    option.disabled=policy.time&&policy.units&&!allowed.has(option.value);
+  }
   const series=lines.map(c=>[c.i,c.name]);
-  if(['lines','area','small'].includes(o.kind)){
-    if(mixed){
+  const lineChart=['lines','area','small'].includes(o.kind);
+  const wideTable=o.kind==='table'&&lines.length>9&&horizontal(table).time;
+  if(lineChart||wideTable){
+    if(mixed&&lineChart&&o.kind!=='small'){
       const reason=document.createElement('p');
       reason.textContent='Numbers and percentages need separate scales. Choose one group for this chart.';
       panel.append(reason);
@@ -55,7 +98,9 @@ export function controls(project,update){
       note.append(focus);
       panel.append(note);
     }
-    choice('focus','Highlight',[[0,'All lines'],...series]);
+    if(!moving(o)) choice('focus','Highlight',[[0,wideTable?'All columns':'All lines'],...series]);
+  }
+  if(lineChart){
     toggle('join','Join gaps');
     if(o.kind==='lines'&&available.length>=3){
       const fields=[[0,'None'],...available.map(c=>[c.i,c.name])];
@@ -69,11 +114,11 @@ export function controls(project,update){
       }
     }
   }
-  if(['bars','vertical'].includes(o.kind)){
+  if(['bars','vertical'].includes(o.kind)&&!animatedSeries){
     const metrics=table.columns.map((c,i)=>[i,c.name]).filter(([i])=>i&&numericField(table.columns[i]));
     if(metrics.length) choice('metric','Values',metrics.reverse());
   }
-  if(o.kind==='bars'&&table.rows.length>20){
+  if(o.kind==='bars'&&!animatedSeries&&table.rows.length>20){
     const summary=document.createElement('p');
     summary.textContent=table.rows.length+' bars. ';
     const limit=document.createElement('button');
@@ -87,7 +132,8 @@ export function controls(project,update){
     summary.append(limit,' ',reader);
     panel.append(summary);
   }
-  if(['columns','stacked'].includes(o.kind)){
+  const wide=animatedSeries&&table.columns.some(c=>year(c.name));
+  if(!wide&&(['columns','stacked'].includes(o.kind)||o.kind==='clusters'&&moving(o))){
     choice('stackFocus','Highlight part',[[0,'All parts'],...series]);
   }
   if(o.kind==='stacked'){
@@ -114,6 +160,7 @@ export function controls(project,update){
   if(o.kind==='map'){
     mapControls(panel,project,update,choice,field);
     toggle('mapNames','Show names where they fit');
+    if(moving(o)&&o.mapNames==null) document.querySelector('#mapNames').checked=true;
   }
   panel=document.querySelector('#localisation');
   panel.replaceChildren();

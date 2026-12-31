@@ -1,10 +1,15 @@
+import {studio} from './studio.js';
+import {moving as live,kinds} from './motion/data.js';
+import {player} from './motion/player.js';
+import {prepare} from './motion/frame.js';
+import {vector} from './motion/svg.js';
 import {themes} from './themes.js';
 import {previewFit} from './fit.js';
 import {notation} from './language.js';
-import {across,suggestion} from './suggest.js';
+import {across,suggestion,scalePolicy} from './suggest.js';
 import { parseTable, transpose, escapeHTML as esc } from "./data.js";
 import {dragNotes} from './notes.js';
-import {readerTable,listenTable} from './table.js';
+import {searchable,readerTable,listenTable} from './table.js';
 import {listenMap,match} from './map.js';
 import {borders} from './geography.js';
 import {publication} from './publish.js';
@@ -32,14 +37,6 @@ for(const group of document.querySelectorAll('#settings-panel > details')){
 }
 const main=$('main');
 const fit=previewFit($('#preview'),$('#fit'));
-for(const [id,panel] of [['data','data'],['chart','settings']]){
-  const button=$('#fold-'+id);
-  button.onclick=()=>{
-    const folded=main.classList.toggle('fold-'+id);
-    button.textContent=(folded?'Show ':'Hide ')+panel;
-    button.setAttribute('aria-expanded',String(!folded));
-  };
-}
 $('#menu').onclick=()=>{
   const visible=$('#actions').classList.toggle('visible');
   $('#menu').setAttribute('aria-expanded',String(visible));
@@ -52,9 +49,10 @@ document.addEventListener('keydown',event=>{
 });
 const titles = { "wind-and-solar-by-year.csv": "Wind and solar over time", "ten-years.csv": "A decade of change", "mix-2025.csv": "Europe’s electricity mix", "denmark-by-source.csv": "Denmark by source", "carbon.csv": "Electricity and carbon", "all-countries.csv": "All countries", "map-of-europe.csv": "Europe on a map", "from-a-danish-spreadsheet.csv": "A Danish spreadsheet" };
 const future=[];
+let full=true;
 let project, history = [], width = innerWidth<600?320:600;
 function snapshot(){
-  return {...project,view:{width,dark}};
+  return {...project,view:full?{width,dark,studio:true}:{width,dark}};
 }
 function remember() {
   future.length=0;
@@ -71,17 +69,37 @@ function newProject(text, name = "Your data") {
   const chosen=project?.options.manual?project.options.kind:null;
   if (project) remember();
   project = { format: "zero-line", version: 1, original: text, corrections: [], table, title: name, subtitle: "", source: "", options: {kind:"lines",percent:table.columns.some(c=>c.type==="percent")} };
+  if(full) Object.assign(project.options,{live:true,night:dark});
   if(name==='Your data'){
+    const title=table.excluded.find(e=>e.kind==='title')?.cells.find(Boolean);
+    const source=table.excluded.find(e=>e.kind==='note'&&e.cells.some(c=>/^(source|kilde|quelle|fuente)\s*:/i.test(c)))?.cells.find(Boolean);
+    if(title) project.title=title;
+    if(source) project.source=source.replace(/^[^:]+:\s*/,'');
+    if(title||source) project.captions={title:!!title,source:!!source};
     const [kind,why]=suggestion(table);
-    project.options.kind=chosen||kind;
-    if(chosen) project.options.manual=true;
-    message(chosen?'Kept your choice of chart.':why);
+    project.options.kind=kind;
+    const kept=keepChoice(chosen,kind);
+    message(kept?'Kept your choice of chart.':why);
   }
   return project;
 }
+function keepChoice(kind,recommended){
+  if(!kind) return false;
+  if(recommended==='small') return false;
+  if(recommended==='lines'&&scalePolicy(project.table).apart) return false;
+  if(['scatter','table'].includes(recommended)&&!['scatter','table'].includes(kind)) return false;
+  if(recommended==='lines'&&project.table.rows.length>60&&['bars','vertical','columns'].includes(kind)) return false;
+  const options={...project.options,kind};
+  const plan=prepare({...project,options,features:borders(options)});
+  if(!plan||plan.map&&!plan.map.shapes.some(s=>s.index>=0)) return false;
+  Object.assign(project.options,{kind,manual:true});
+  return true;
+}
 function refused(reason){
+  desk.close();
   $('#import-report').replaceChildren();
   $('#restore-excluded').hidden=true;
+  desk.warn(reason);
   message(reason+' The previous chart is still here.');
 }
 function importData(text) {
@@ -98,6 +116,7 @@ function importData(text) {
       render();
     }
     if(sample) message('Loaded the example with its units and source.');
+    if(!$('#data-panel').classList.contains('open')) desk.suggest(project);
   } catch (e) {
     refused(e.message);
   }
@@ -110,38 +129,74 @@ function save(name, bytes, type) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2e3);
 }
-let dark=matchMedia('(prefers-color-scheme: dark)').matches;
+let dark=!matchMedia('(prefers-color-scheme: light)').matches;
 function theme(){
   document.documentElement.classList.toggle('dark',dark);
-  $('#theme').textContent=dark?'Light mode':'Dark mode';
 }
 theme();
-$('#theme').onclick=()=>{
-  dark=!dark;
-  theme();
-  renderPreview();
-};
+let active;
+function setSize(value){
+  full=!value;
+  if(value) width=value;
+  $('#print-size').value=String(value);
+  main.classList.toggle('sized',!full);
+  document.querySelectorAll('[data-width]').forEach(btn=>btn.setAttribute('aria-pressed',String(+btn.dataset.width===value)));
+  $('#preview').toggleAttribute('data-full',full);
+  $('#preview').style.width=full?'100%':width+'px';
+  fit();
+}
+const desk=studio({
+  update,importData,
+  removeCaptions(){
+    remember();
+    if(project.captions.title) project.title='Your data';
+    if(project.captions.source) project.source='';
+    delete project.captions;
+    render();
+  },
+  scene:()=>active?.current,
+  plan:()=>active?.plan,
+  project:()=>project,
+  addNote(entry){
+    remember();
+    const o=project.options;
+    if(!o.note) Object.assign(o,entry);
+    else (o.notes??=[]).push(entry);
+    renderChart();
+  }
+});
 function picture(transparent=false){
+  if(active) return vector(active.still(),MOTION_FONTS,transparent);
   return draw(project,width,dark,{features:borders(project.options),transparent});
 }
 function renderPreview(){
   audit(project,update);
+  const previous=active?.current;
+  active?.destroy();
+  active=null;
+  const moving=live(project.options);
+  const plan=moving&&prepare({...project,features:borders(project.options)});
   const map=project.options.kind==='map';
-  const empty=map&&!match(borders(project.options),project.table.rows,project.options).values.size;
+  const empty=moving&&!plan||map&&(moving?!plan?.map?.shapes.some(s=>s.index>=0):!match(borders(project.options),project.table.rows,project.options).values.size);
   for(const id of ['svg','png','pdf','html']) $('#'+id).disabled=empty;
   $('#embed').hidden=empty;
-  const table=project.options.kind==='table';
+  const table=!moving&&project.options.kind==='table';
   $('#svg').hidden=table;
   $('#pictures').hidden=table;
   $('#resolution').value=project.options.resolution||1;
   $('#transparent').checked=!!project.options.transparent;
-  $('#preview').innerHTML=table?readerTable(project,dark):picture();
-  if(empty) $('#preview').textContent='No names matched. Choose the correct names under Map before exporting.';
-  else if(map) listenMap($('#preview'),project);
-  if(['lines','area'].includes(project.options.kind)) inspectLines($('#preview'),project);
+  $('#pdf').hidden=false;
+  if(plan) active=player($('#preview'),plan,project.options.night!==false,previous);
+  else if(moving) $('#preview').textContent=kinds[project.options.kind]||'Choose a type that fits this table.';
+  else $('#preview').innerHTML=table?readerTable(project,dark):picture();
+  if(empty&&map) $('#preview').textContent='No names matched. Choose the correct names under Map before exporting.';
+  else if(map&&!moving) listenMap($('#preview'),project);
+  if(!moving&&['lines','area'].includes(project.options.kind)) inspectLines($('#preview'),project);
   if($('#embed').open) snippet();
   if(table) listenTable($('#preview'));
+  if(plan&&plan.data.kind==='table') searchable($('#preview'),project,dark);
   $('#redo').disabled=!future.length;
+  desk.refresh(project,empty);
   keep(snapshot());
 }
 function update(key,value){
@@ -150,6 +205,12 @@ function update(key,value){
   o[key]=value;
   if(key==='language') o.numbers=notation(value);
   if(key==='kind') o.manual=true;
+  if(key==='focus') delete o.highlight;
+  if(key==='highlight') delete o.focus;
+  if(key==='night'){
+    dark=value;
+    theme();
+  }
   if(key==='measureType'){
     delete o.lower;
     delete o.upper;
@@ -160,7 +221,10 @@ function update(key,value){
     delete o.reference;
   }
   if(key==="geo") o.region="custom";
-  if(key==='band') [o.from,o.to]=value;
+  if(key==='band'){
+    o.shade=true;
+    [o.from,o.to]=value;
+  }
   if(o.shade){
     o.from??=0;
     o.to??=project.table.rows.length-1;
@@ -170,6 +234,11 @@ function update(key,value){
 }
 dragNotes($('#preview'),()=>project,update);
 function renderChart(){
+  if(full){
+    project.options.live=true;
+    dark=project.options.night??dark;
+    theme();
+  }else delete project.options.live;
   $('#kind').value=project.options.kind||'lines';
   controls(project,update);
   themes(project,update);
@@ -188,7 +257,7 @@ $('#transparent').onchange=e=>update('transparent',e.target.checked);
 $('#png').onclick=async()=>{
   try{
     const clear=$('#transparent').checked;
-    const image=await png(picture(clear),+$('#resolution').value,clear,dark);
+    const image=await png(picture(clear),+$('#resolution').value,clear,dark,active?.current.c.page);
     save('chart.png',image,'image/png');
   }catch(error){
     message('Could not save this image. '+error.message);
@@ -198,6 +267,7 @@ $('#pdf').onclick=()=>{
   try{
     save('chart.pdf',pdf(picture()),'application/pdf');
   }catch(error){
+    desk.warn('Could not save this PDF. '+error.message);
     message('Could not save this PDF. '+error.message);
   }
 };
@@ -209,7 +279,7 @@ $('#snippet').onfocus=e=>e.target.select();
 function render() {
   $('#example').value=project.example||'';
   grid(project,remember,render);
-  $('#as-lines').hidden=!across(project.table);
+  $('#as-lines').hidden=!across(project.table)||scalePolicy(project.table).units;
   renderChart();
   $("#chart-title").value = project.title;
   $("#chart-subtitle").value = project.subtitle;
@@ -247,7 +317,9 @@ function example(name,text=examples[name],chosen) {
     project.subtitle='Share of electricity generated in 2025, %';
     Object.assign(project.options,{kind:'map',percent:true});
   }
-  if(chosen) Object.assign(project.options,{kind:chosen,manual:true});
+  const recommended=suggestion(project.table)[0];
+  if(recommended==='small') project.options.kind='small';
+  keepChoice(chosen,recommended);
   project.example = name;
   $("#example").value = name;
   $("#paste-data").value = "";
@@ -327,7 +399,7 @@ $("#project-file").onchange = async (e) => {
     if (!file) return;
     if (file.size > 1e7) throw new Error("That project is too large.");
     const p=readProject(await file.text());
-    if(p.options.kind!=='table') draw(p,width,dark,{features:borders(p.options)});
+    if(p.options.kind!=='table'&&!live(p.options)) draw(p,width,dark,{features:borders(p.options)});
     remember();
     openProject(p);
     message("Project opened.");
@@ -340,30 +412,28 @@ for (const [id, key] of [["chart-title", "title"], ["chart-subtitle", "subtitle"
   project[key] = e.target.value;
   renderPreview();
 };
-document.querySelectorAll("[data-width]").forEach((btn) => btn.onclick = () => {
-  width = +btn.dataset.width;
-  $("#preview").style.width = width + "px";
-  fit();
-
-  document.querySelectorAll("[data-width]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-  renderPreview();
-});
-function openProject(p){
+function resizePlot(n){
+  setSize(n);
+  renderChart();
+}
+$('#print-size').onchange=e=>resizePlot(+e.target.value);
+document.querySelectorAll('[data-width]').forEach(btn=>btn.onclick=()=>resizePlot(+btn.dataset.width));
+function openProject(p,restoring=false){
+  desk.close();
   if([320,600,900].includes(p.view?.width)){
-    width=innerWidth<600?320:p.view.width;
+    width=restoring&&innerWidth<600?320:p.view.width;
     dark=!!p.view.dark;
     theme();
   }
-  $('#preview').style.width=width+'px';
-  fit();
-  document.querySelectorAll('[data-width]').forEach(btn=>btn.setAttribute('aria-pressed',String(+btn.dataset.width===width)));
+  setSize(p.view?.studio||p.options.live||!p.view?0:width);
   project=p;
   render();
 }
+document.body.classList.add('studio');
 const saved=recover();
-if(saved) openProject(saved);
+if(saved) openProject(saved,true);
 else{
+  setSize(0);
   example('wind-and-solar-by-year.csv');
-  if(width===320) $('[data-width="320"]').click();
 }
 document.body.classList.add("ready");

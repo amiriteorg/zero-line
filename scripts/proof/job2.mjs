@@ -1,7 +1,9 @@
+import {timeChoices} from './time-choices.mjs';
+import {timeline} from './timeline.mjs';
 import {resolve} from 'node:path';
 import {proof, csv, width, file, tags, points, near, boxes, collisions, scales} from './tools.mjs';
 const rows=csv('wind-and-solar-by-year');
-await proof(2,'Change over time',async({p,out,shot,gallery,check})=>{
+await proof(2,'Change over time',async({p,b,out,shot,gallery,check})=>{
   await p.choose('#example','A decade of change');
   await p.setFiles('#data-file',[resolve('examples/wind-and-solar-by-year.csv')]);
   await p.waitFor("document.querySelector('#row-count').textContent.includes('26 rows')");
@@ -16,6 +18,10 @@ await proof(2,'Change over time',async({p,out,shot,gallery,check})=>{
     const {x,y}=scales(svg);
     const lines=tags(svg,'polyline','series');
     const names=tags(svg,'text','name');
+    const edges=tags(svg,'line','grid');
+    const floor=+edges[0].y1,ceiling=+edges.at(-1).y1;
+    const all=lines.flatMap(points);
+    check(all.length===208&&all.every(([x,y])=>y>=ceiling&&y<=floor&&x>=+edges[0].x1&&x<=+edges[0].x2),w+' px, all 208 observations within the drawn axes');
     const years=tags(svg,'text','xtick');
     check(lines.length===8&&years[0].text==='2000'&&near(x(25),+tags(svg,'line','grid')[0].x2)&&years.every((t,i)=>+t.text===2000+i*(years[1].text-2000)&&near(t.x,x(+t.text-2000)))&&[5,10].includes(years[1].text-2000)&&
       lines.every((l,j)=>points(l).length===26&&points(l).every(([px,py],i)=>near(px,x(i))&&near(py,y(+rows[i][j+1])))),w+' px, all 208 points on their scales, 2000–2025');
@@ -67,4 +73,6 @@ await proof(2,'Change over time',async({p,out,shot,gallery,check})=>{
   check(strips.length===2&&tags(band,'polyline','series').length===1&&corners.length===8&&target.every(([j,v],i)=>
     near(corners[i][0],x(j*25/4))&&near(corners[i][1],y(v))),'both bounds follow the value scale and the band breaks at a missing limit');
   await gallery('interval');
+  await timeline(p,check);
+  await timeChoices(b,check);
 });

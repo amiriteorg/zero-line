@@ -1,20 +1,21 @@
 import {calculationForm} from './calculations.js';
 import {remove} from './removal.js';
 import {measure} from './layout.js';
+import {rowFormats} from './numbers.js';
 import {escapeHTML as esc,correctCell,validate} from './data.js';
 
-function gridCell(table,r,c){
+function gridCell(table,r,c,series){
   const column=table.columns[c];
   const invalid=table.errors.some(e=>e.row===r && e.column===c);
   const number=['percent','number'].includes(column.type);
   const label=column.name+', row '+table.rowNumbers[r];
   let value=table.rawRows[r][c];
   if(number && !invalid && value!=='' && c>0){
-    const digits=column.digits;
+    const digits=series?.digits??column.digits;
     value=table.rows[r][c].toFixed(digits);
     if((column.reading||table.locale)==='da') value=value.replace('.',',');
-    if(column.unit) value+=' '+column.unit;
-    if(column.type==='percent') value+=' %';
+    const symbol=table.rowMeasures?.[r]??column.unit??(column.type==='percent'?'%':column.currency);
+    if(symbol) value+=' '+symbol;
   }
   const width=Math.max(95,measure(value,14)+22);
   return `<td><input ${column.formula?'readonly':''} style="width:${width}px" class="${number?'numeric':''}" data-cell="${r}:${c}" aria-label="${esc(label)}" aria-invalid="${invalid}" value="${esc(value)}"></td>`;
@@ -41,10 +42,10 @@ export function grid(project,remember,render){
   }
   removal('row',t.rawRows.map((r,i)=>t.rowNumbers[i]+' · '+r[0]),1);
   removal('column',t.columns.map(c=>c.name),2);
-  const table=t;
+  const formats=rowFormats(project);
   const headings=t.columns.map(c=>`<th scope="col">${esc(c.name)}<span class="type-tag">${esc(c.type)}</span></th>`);
   const body=t.rows.map((row,r)=>{
-    const cells=row.map((_,c)=>gridCell(table,r,c));
+    const cells=row.map((_,c)=>gridCell(t,r,c,formats?.[r]));
     return `<tr><td>${esc(t.rowNumbers[r])}</td>${cells.join('')}</tr>`;
   });
   const el=document.querySelector('#data-grid');

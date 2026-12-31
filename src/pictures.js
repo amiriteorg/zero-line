@@ -5,13 +5,13 @@ function fit(width,height,w,h){
   return {scale,dx:(width-scale*w)/2,dy:(height-scale*h)/2};
 }
 
-export async function png(svg,resolution,clear,dark){
+export async function png(svg,resolution,clear,dark,background){
   const canvas=document.createElement('canvas');
   canvas.width=1200*resolution;
   canvas.height=675*resolution;
   const context=canvas.getContext('2d');
   if(!clear){
-    context.fillStyle=dark?'#171b21':'#fff';
+    context.fillStyle=background||(dark?'#171b21':'#fff');
     context.fillRect(0,0,canvas.width,canvas.height);
   }
   const image=new Image();
@@ -38,32 +38,47 @@ export function pdf(markup){
   const {dx,dy,scale}=fit(w,h,+svg.getAttribute('width'),+svg.getAttribute('height'));
   const serif=svg.getAttribute('font-family').startsWith('Times');
   const commands=[];
+  const fades=new Map([...svg.querySelectorAll('linearGradient')].map(g=>['url(#'+g.id+')',g.firstElementChild.getAttribute('stop-color')]));
   const emit=s=>commands.push(s);
   const position=(x,y)=>decimal(dx+x*scale)+' '+decimal(h-dy-y*scale);
   const canvas=document.createElement('canvas').getContext('2d');
-  const bg=svg.firstElementChild.getAttribute('fill');
+  const bg=svg.querySelector(':scope > rect')?.getAttribute('fill')||'#ffffff';
   emit(rgb(bg)+' rg');
   emit('0 0 '+decimal(w)+' '+decimal(h)+' re f');
   for(const node of svg.children){
     const attr=k=>node.getAttribute(k);
-    const fill=attr('fill'),stroke=attr('stroke');
+    const fill=fades.get(attr('fill'))||attr('fill');
+    const stroke=attr('stroke')==='none'?null:attr('stroke');
     if(fill==='transparent'||['defs','clipPath'].includes(node.localName)) continue;
     const x=+attr('x'),y=+attr('y');
     emit('q');
     if(fill) emit(rgb(fill)+' rg');
     if(stroke) emit(rgb(stroke)+' RG');
-    if(attr('opacity')) emit('/Translucent gs');
+    if(attr('opacity')) emit('/Opacity'+Math.round(100*+attr('opacity'))+' gs');
     emit(decimal(scale*(+attr('stroke-width')||1))+' w');
     if(attr('stroke-dasharray')) emit('['+attr('stroke-dasharray').split(' ').map(v=>decimal(scale*v)).join(' ')+'] 0 d');
     if(node.localName==='text'){
       const size=+attr('font-size');
-      const bold=attr('font-weight')==='bold';
+      const bold=attr('font-weight')==='bold'||+attr('font-weight')>=580;
       canvas.font=(bold?'bold ':'')+size+(serif?'px Times New Roman':'px Arial');
       const advance=canvas.measureText(node.textContent).width;
       const align={end:1,middle:.5,start:0}[attr('text-anchor')]||0;
-      const start=position(x-align*advance,y);
+      const start=position(x-align*advance,y+(attr('dominant-baseline')==='central'?size*.34:0));
       if(stroke) emit(`q 1 j BT 1 Tr /${bold?'Bold':'Regular'} ${decimal(scale*size)} Tf ${start} Td (${fontBytes(node.textContent)}) Tj ET Q`);
       emit(`BT /${bold?'Bold':'Regular'} ${decimal(scale*size)} Tf ${start} Td (${fontBytes(node.textContent)}) Tj ET`);
+    }else if(node.localName==='path'){
+      // The scene writer emits absolute M, L, C and Z commands only.
+      for(const [,op,args] of attr('d').matchAll(/([MLCZ])([^MLCZ]*)/g)){
+        if(op==='Z'){
+          emit('h');
+          continue;
+        }
+        const values=args.trim().split(/[ ,]+/).map(Number);
+        const pairs=[];
+        for(let i=0;i<values.length;i+=2) pairs.push(position(values[i],values[i+1]));
+        emit(pairs.join(' ')+' '+op.toLowerCase());
+      }
+      emit(!fill||fill==='none'?'S':stroke?'B*':'f*');
     }else if(node.localName==='g'){
       const clip=svg.querySelector('clipPath rect');
       emit(position(+clip.getAttribute('x'),+clip.getAttribute('y'))+' '+decimal(+clip.getAttribute('width')*scale)+' '+decimal(-clip.getAttribute('height')*scale)+' re W n');

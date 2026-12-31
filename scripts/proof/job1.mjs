@@ -5,15 +5,25 @@ import { checker, save } from '../lib/node-io.mjs';
 const t = checker('Job 1 — spreadsheet import');
 const b = await startBrowser();
 try {
-  const p = await openPage(b);
+  const p = await openPage(b,{panels:true,printWidth:600});
   const csv = readFileSync('examples/from-a-danish-spreadsheet.csv', 'utf8');
   const paste = async text => { await p.type('#paste-data', text); await p.click('#import-data'); };
   const project = async () => JSON.parse(new TextDecoder().decode((await p.download('#save-project')).bytes));
+  await paste('By;Antal\nAarhus;1.234\nOdense;2.345\nAalborg;987');
+  const decision=await p.text('#import-report');
+  const offered=await p.eval("!!document.querySelector('#import-report button')?.offsetWidth");
+  t.check(offered&&decision.includes('dots for thousands')&&decision.includes('Read dots as decimals')&&(await project()).table.rows[0][1]===1234,'1.234 is explained as 1234 with a visible decimal choice');
+  if(offered){
+    await p.click('#import-report button');
+    t.check((await project()).table.rows[0][1]===1.234&&(await p.text('#import-report')).includes('dots for decimals'),'one click changes the saved value to 1.234');
+  }
   await paste(csv);
   let d = await project();
   t.check(d.table.rows.length === 11 && d.table.columns.length === 4, 'Danish paste becomes 11 rows and 4 columns');
   t.check(JSON.stringify(d.table.rows.at(-1)) === JSON.stringify(['2025-12-31',23545,33181,71]), 'last row is 31 December 2025, 23545, 33181 and 71 percent');
   t.check((await p.text('#import-report')).includes('title and a note'), 'the omitted title and note are explained');
+  const omitted=d.table.excluded;
+  t.check(omitted.length===2&&omitted[0].kind==='title'&&omitted[0].cells[0]===csv.split(';')[0]&&omitted[1].kind==='note'&&csv.trim().split('\n').at(-1).startsWith(omitted[1].cells[0]),'saved title and note correspond to the actual first and last lines');
   await p.click('#restore-excluded');
   t.check((await project()).table.rows.length === 13, 'one click restores title and note');
   await paste(csv.replaceAll(';','\t'));
@@ -45,6 +55,9 @@ try {
   save('out/job1/danish-table.json',(await p.download('#save-project')).bytes);
   save('out/job1/danish-table.png',await p.screenshot());
   const svg=async()=>new TextDecoder().decode((await p.download('#svg')).bytes);
+  const panels=await svg();
+  t.check((panels.match(/class="ytick"/g)||[]).length===6&&panels.includes('Andel (%)')&&panels.includes('Al el (GWh)'),'the three measures first appear in separate panels with units');
+  await p.choose('#kind','Lines');
   const energy=await svg();
   t.check(energy.includes('Al el (GWh) 33.181')&&!energy.includes('%')&&
     (energy.match(/<polyline /g)||[]).length===2,'two electricity totals use their own scale without percentage signs');

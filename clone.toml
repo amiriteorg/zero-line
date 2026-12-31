@@ -41,12 +41,54 @@ source = ["https://www.datawrapper.de/docs/category/preparing-data", "https://ww
 proof = "node scripts/proof/job1.mjs"  # a command that does the job, and fails when it doesn't work
 shows = ["out/job1/danish-table.png", "out/job1/danish-table.json"]  # the files that it makes, for somebody to look at
 
+[[jobs.mistakes]]
+file = "src/data.js"
+text = "if(ambiguous) Object.assign(col,{ambiguous,reading});"
+instead = ""
+why = "Numbers such as 1.234, which can be read in two ways, are taken as they come, and nobody is asked"
+
+[[jobs.mistakes]]
+file = "src/data.js"
+text = "kind: i < start ? \"title\" : \"note\""
+instead = "kind: i < start ? \"note\" : \"title\""
+why = "The page calls the title above the table a note, and the note a title"
+
 [[jobs]]
 does = "Show how things change over the years as lines, each with its name at its end."
 done = "`examples/wind-and-solar-by-year.csv` gives 8 lines over 26 years, from 2000 to 2025. A test reads the saved SVG: each of the 208 points lies within half a pixel of where the scales put it, and Denmark ends at 71.0 %. The names stand at the ends of the lines in their colours. At widths of 320, 600 and 900 pixels no two names or numbers touch, and none is cut off. One click makes Denmark stand out and turns the other seven grey. With one value taken out, the line has a gap there, unless somebody asks to join it. The same table can be drawn as an area, and as 8 small charts with the same scale."
 source = ["https://www.datawrapper.de/docs/category/line-area-charts"]
 proof = "node scripts/proof/job2.mjs"  # a command that does the job, and fails when it doesn't work
 shows = ["out/job2/lines-900.png", "out/job2/lines-320.png", "out/job2/small-multiples.png", "out/job2/lines.svg"]  # the files that it makes, for somebody to look at
+
+[[jobs.mistakes]]
+file = "src/layout.js"
+text = "const max=Math.ceil((low===high?1:high)/step)*step;"
+instead = "const max=Math.floor((low===high?1:high)/step)*step;"
+why = "The highest points stand outside the chart"
+
+[[jobs.mistakes]]
+file = "src/motion/player.js"
+text = "action(id,Math.round(+el.value)+direction);"
+instead = "action(id,Math.round(+el.value)-direction);"
+why = "The left arrow on the timeline moves towards later years"
+
+[[jobs.mistakes]]
+file = "src/motion/player.js"
+text = "if(state.playing&&state.time===end) state.time=0;"
+instead = "if(state.playing&&state.time===end) state.time=end;"
+why = "Play sticks at the end of the timeline"
+
+[[jobs.mistakes]]
+file = "src/motion/player.js"
+text = "state.time=hit.time;"
+instead = "state.time=0;"
+why = "Pointing at a line always selects the first year"
+
+[[jobs.mistakes]]
+file = "src/suggest.js"
+text = "if(!time&&(units||apart)){"
+instead = "if(units||apart){"
+why = "A large difference in size turns a time series into a scatter plot or table"
 
 [[jobs]]
 does = "Compare things with bars and columns, also stacked and side by side."
@@ -55,12 +97,42 @@ source = ["https://www.datawrapper.de/docs/category/bar-charts", "https://www.da
 proof = "node scripts/proof/job3.mjs"  # a command that does the job, and fails when it doesn't work
 shows = ["out/job3/bars.png", "out/job3/stacked.png", "out/job3/columns.png", "out/job3/bars-320.png"]  # the files that it makes, for somebody to look at
 
+[[jobs.mistakes]]
+file = "src/bars.js"
+text = "(b.values[0]??-Infinity)-(a.values[0]??-Infinity)"
+instead = "(a.values[0]??-Infinity)-(b.values[0]??-Infinity)"
+why = "The smallest bar comes first"
+
+[[jobs.mistakes]]
+file = "src/bars.js"
+text = ">=4.5?'#000000':'#ffffff'"
+instead = ">=4.5?'#ffffff':'#000000'"
+why = "The numbers in stacked bars are white on light colours, and black on dark ones"
+
 [[jobs]]
 does = "Show what changed between two moments, and how two numbers go together."
 done = "`examples/ten-years.csv` makes 27 arrows from 2015 to 2025, the largest change first: Luxembourg, from 15.2 to 64.5. A test reads from the SVG that each arrow begins and ends at its two numbers. The same table can be drawn as dots with a line between them. `examples/carbon.csv` makes a scatter plot of 40 countries: wind and solar across, CO2 up, and circles whose area, not width, follows the electricity made: Germany's is 497.0 / 33.2 times Denmark's, within 1 %. Names stand at as many circles as there is room for, the largest first, and none covers another or a circle that isn't its own. A trend line can be added, and its slope is that of the least squares worked out in the test."
 source = ["https://www.datawrapper.de/docs/category/dot-plots", "https://www.datawrapper.de/docs/category/scatter-plots"]
 proof = "node scripts/proof/job4.mjs"  # a command that does the job, and fails when it doesn't work
 shows = ["out/job4/arrows.png", "out/job4/scatter.png", "out/job4/scatter-320.png"]  # the files that it makes, for somebody to look at
+
+[[jobs.mistakes]]
+file = "src/unit-names.js"
+text = "if(suffix) return unitKey(suffix)?suffix:'';"
+instead = "if(suffix) return suffix;"
+why = "A surname, place or other suffix is treated as a measurement"
+
+[[jobs.mistakes]]
+file = "src/comparison.js"
+text = "(b[2]-b[1])-(a[2]-a[1])"
+instead = "(a[2]-a[1])-(b[2]-b[1])"
+why = "The smallest change comes first"
+
+[[jobs.mistakes]]
+file = "src/motion/ranks.js"
+text = "first+(falling?9:-9)"
+instead = "Math.min(first,to)-9"
+why = "The first value on a falling arrow is printed beside its head instead of its starting dot"
 
 [[jobs]]
 does = "Point out what matters with notes, marked stretches and lines of comparison."
@@ -69,12 +141,36 @@ source = ["https://www.datawrapper.de/docs/category/annotations-interactivity"]
 proof = "node scripts/proof/job5.mjs"  # a command that does the job, and fails when it doesn't work
 shows = ["out/job5/notes-900.png", "out/job5/notes-320.png"]  # the files that it makes, for somebody to look at
 
+[[jobs.mistakes]]
+file = "src/annotations.js"
+text = "' ('+axis.label(anchor)+', '"
+instead = "' ('+axis.label(0)+', '"
+why = "Every note names the first year instead of its own"
+
+[[jobs.mistakes]]
+file = "src/annotations.js"
+text = "y(rows[anchor][column]),muted"
+instead = "y(rows[anchor][series[0].i]),muted"
+why = "The line of a note ends at another line than the one it is about"
+
 [[jobs]]
 does = "Make a table that readers can search and sort, with small charts in its cells."
 done = "`examples/all-countries.csv` makes a table of 40 countries: bars for wind and solar, colours from light to dark for CO2, and a small line of 26 years. Typing \"den\" leaves Denmark, one more click on a heading sorts by that number, and empty cells come last both ways. It shows 15 rows at a time, or all. Each small line has 26 points and ends at the number of 2025. At 320 pixels wide the names stay in sight while the rest moves, and the page itself doesn't scroll sideways. A reader without a mouse can do all this from the keyboard, and hears how the table is sorted."
 source = ["https://www.datawrapper.de/docs/category/tables", "https://www.datawrapper.de/tables"]
 proof = "node scripts/proof/job6.mjs"  # a command that does the job, and fails when it doesn't work
 shows = ["out/job6/table-900.png", "out/job6/table-320.png"]  # the files that it makes, for somebody to look at
+
+[[jobs.mistakes]]
+file = "src/table.js"
+text = "return Number(!x)-Number(!y);"
+instead = "return Number(!y)-Number(!x);"
+why = "Empty cells come first when a reader sorts"
+
+[[jobs.mistakes]]
+file = "src/table.js"
+text = "const shade=98-73*"
+instead = "const shade=25+73*"
+why = "The largest number gets the lightest colour"
 
 [[jobs]]
 does = "Colour a map with my own numbers."
@@ -83,12 +179,36 @@ source = ["https://www.datawrapper.de/docs/category/choropleth-symbol-maps", "ht
 proof = "node scripts/proof/job7.mjs"  # a command that does the job, and fails when it doesn't work
 shows = ["out/job7/europe.png", "out/job7/europe-320.png", "out/job7/world.png"]  # the files that it makes, for somebody to look at
 
+[[jobs.mistakes]]
+file = "src/map.js"
+text = "Math.floor(sorted.length*i/5)"
+instead = "Math.floor(sorted.length*i/6)"
+why = "The groups of countries aren't equal"
+
+[[jobs.mistakes]]
+file = "src/geography.js"
+text = "distance(name,a)-distance(name,b)"
+instead = "distance(name,b)-distance(name,a)"
+why = "For a name that isn't on the map, it suggests the names that are least like it"
+
 [[jobs]]
 does = "Put the chart into an article, where it fits every screen and works when somebody points at it."
 done = "The lines of job 2 save as one HTML file of at most 150 kB that needs nothing else: opened with the network off it asks for nothing. The page also gives a piece of HTML to paste into an article. A test article with all ten example charts in it is opened at 320, 768 and 1280 pixels: each chart is as wide as its column and as high as it needs, nothing is cut off, and nothing scrolls sideways. Pointing at the lines, or touching them, says the year and the eight numbers. In dark mode the chart turns dark too, and its lines can still be told apart. With JavaScript switched off the chart is still there as a picture with its title and source. No cookie is set, nothing is kept, and no address of another site is in the file."
 source = ["https://www.datawrapper.de/docs/category/embedding-charts", "https://www.datawrapper.de/docs/sharing-and-embedding"]
 proof = "node scripts/proof/job8.mjs"  # a command that does the job, and fails when it doesn't work
 shows = ["out/job8/article-1280.png", "out/job8/article-320.png", "out/job8/lines.html", "out/job8/dark.png"]  # the files that it makes, for somebody to look at
+
+[[jobs.mistakes]]
+file = "src/reader.js"
+text = "if(kind==='map') listenMap(root,project);"
+instead = ""
+why = "A map in an article doesn't answer when somebody points at it"
+
+[[jobs.mistakes]]
+file = "src/reader.js"
+text = "const dark=scheme.matches||getComputedStyle(figure).colorScheme==='dark';"
+instead = "const dark=false;"
+why = "A chart stays white on a dark page"
 
 [[jobs]]
 does = "Check that everybody can read it: colour-blind, with a screen reader, without a mouse."
@@ -97,12 +217,30 @@ source = ["https://www.datawrapper.de/docs/category/accessibility", "https://www
 proof = "node scripts/proof/job9.mjs"  # a command that does the job, and fails when it doesn't work
 shows = ["out/job9/red-and-green.png", "out/job9/checked.png", "out/job9/what-a-screen-reader-gets.txt"]  # the files that it makes, for somebody to look at
 
+[[jobs.mistakes]]
+file = "src/audit.js"
+text = "v-y[i]))<35"
+instead = "v-y[i]))<3"
+why = "It calls two colours fine that a colour-blind reader mixes up"
+
 [[jobs]]
 does = "Save it as a picture, as a drawing and for print."
 done = "The lines of job 2 save as a PNG of exactly 1200 x 675 pixels and of twice that, with or without a background, as an SVG that a drawing program opens with its words as words, and as a PDF of exactly 180 x 100 mm. Read back, the PDF is vector: it has 8 lines with 26 points each, the words can be found and copied, and a letter that isn't in English, such as å, ø, ß and ł, is right. All three show the same as the page, within one pixel for each point. The project saves as one file and opens again with everything in it, also in another browser."
 source = ["https://www.datawrapper.de/docs/category/exporting-charts", "https://www.datawrapper.de/pricing"]
 proof = "node scripts/proof/job10.mjs"  # a command that does the job, and fails when it doesn't work
 shows = ["out/job10/lines.png", "out/job10/lines.svg", "out/job10/lines.pdf"]  # the files that it makes, for somebody to look at
+
+[[jobs.mistakes]]
+file = "src/pictures.js"
+text = "const w=180*72/25.4,h=100*72/25.4;"
+instead = "const w=180*72/25.4,h=110*72/25.4;"
+why = "The PDF is a centimetre too high"
+
+[[jobs.mistakes]]
+file = "src/pictures.js"
+text = "decimal(h-dy-y*scale)"
+instead = "decimal(dy+y*scale)"
+why = "Everything in the PDF stands upside down"
 
 # What a release needs. Fill it in when the jobs work.
 [release]

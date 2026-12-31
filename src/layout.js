@@ -34,21 +34,29 @@ export function wrap(value, room, size=12){
 
 export const palette = dark => dark ?
  ['#68caff','#ffae70','#557df5','#199b19','#af739b','#f5f5c3','#e1a5b9','#419be1','#9bc323']:
- ['#005999','#a34105','#191937','#695ff5','#557d5f','#194b4b','#c323b9','#2d2373','#731919'];
+ ['#005999','#a34105','#191937','#675cf4','#557b5f','#194b4b','#c323b9','#2d2373','#731919'];
 export const round = x=>Math.round(x*1000)/1000;
 
-export function domain(values){
-  let low=0, high=0;
+export function domain(values,fit=false){
+  let low=fit?Infinity:0,high=fit?-Infinity:0;
   for(const v of values) if(Number.isFinite(v)){
     low=Math.min(low,v);
     high=Math.max(high,v);
   }
+  if(!Number.isFinite(low)) low=high=0;
+  if(fit){
+    const air=((high-low)||Math.abs(low)||1)*.06;
+    low=low>=0?Math.max(0,low-air):low-air;
+    high=high<=0?Math.min(0,high+air):high+air;
+  }
   const span=(high-low)||1;
   const base=10**Math.floor(Math.log10(span/4));
-  const step=[1,2,2.5,5,10].find(n=>n*base>=span/5)*base;
+  const whole=values.every(v=>!Number.isFinite(v)||Number.isInteger(v));
+  const steps=[1,2,2.5,5,10].map(n=>n*base);
+  const step=steps.find(n=>n>=span/5&&(!whole||Number.isInteger(n)))||1;
   const min=Math.floor(low/step)*step;
   const max=Math.ceil((low===high?1:high)/step)*step;
-  const ticks=Array.from({length:Math.round((max-min)/step)+1},(_,i)=>+(min+i*step).toPrecision(8));
+  const ticks=Array.from({length:Math.round((max-min)/step)+1},(_,i)=>+(min+i*step).toPrecision(14));
   return {min,max,ticks};
 }
 const sources=['Wind','Solar','Hydro','Bioenergy','Other renewables','Nuclear','Gas','Coal','Other fossil'];

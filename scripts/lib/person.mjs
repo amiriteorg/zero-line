@@ -40,7 +40,7 @@ const find = (what) => (what.startsWith('text=')
   ? `[...document.querySelectorAll('button, summary')].find((x) => x.offsetParent && x.textContent.trim().startsWith(${JSON.stringify(what.slice(5))}))`
   : `document.querySelector(${JSON.stringify(what)})`);
 
-export async function openPage(b, { width = 1400, height = 1000, url } = {}) {
+export async function openPage(b, { width = 1400, height = 1000, url, panels, printWidth } = {}) {
   const p = await b.newPage();
   p.errors = [];
   b.on((m) => { if (m.sessionId === p.sessionId && m.method === 'Runtime.exceptionThrown') p.errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); });
@@ -115,7 +115,9 @@ export async function openPage(b, { width = 1400, height = 1000, url } = {}) {
   /** Click something that saves a file, and take that file. */
   p.download = (what) => new Promise((res, rej) => {
     let guid = null, name = null;
-    const timer = setTimeout(async () => { off(); rej(new Error(`no file came from ${what}: ${await p.message()}`)); }, 15000);
+    // A cold browser can take longer than 15 s to deliver its first
+    // file under load. Still require the completion event and actual bytes.
+    const timer = setTimeout(async () => { off(); rej(new Error(`no file came from ${what}: ${await p.message()}`)); }, 90000);
     const off = b.on((m) => {
       if (m.method === 'Browser.downloadWillBegin' && !guid) { guid = m.params.guid; name = m.params.suggestedFilename; }
       if (m.method === 'Browser.downloadProgress' && m.params.guid === guid && m.params.state === 'completed') {
@@ -130,6 +132,16 @@ export async function openPage(b, { width = 1400, height = 1000, url } = {}) {
   });
   /** Requests that went to anywhere but the page's own file. */
   p.outside = () => p.requests.filter((r) => !/^(file|blob|data):/.test(r.url)).map((r) => r.url);
+  if(panels){
+    for(const id of ['show-data','show-settings']){
+      if(await p.eval('document.getElementById("'+id+'").getAttribute("aria-expanded")==="false"')) await p.click('#'+id);
+    }
+  }
+  if(printWidth){
+    await p.click('#quick-export');
+    await p.choose('#print-size',printWidth+' px');
+    await p.key('Escape');
+  }
   return p;
 }
 

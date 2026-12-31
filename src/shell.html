@@ -1,12 +1,15 @@
-<header><h1>Zero Line</h1><button id="undo">Undo</button><button id="redo">Redo</button><button id="fold-data" aria-expanded="true" aria-controls="data-panel">Hide data</button>
-<button id="fold-chart" aria-expanded="true" aria-controls="settings-panel">Hide settings</button>
+<header id="studio-bar" aria-label="Chart editor">
+<strong>Zero Line</strong>
 <button id="menu" aria-expanded="false" aria-controls="actions">Menu</button>
-<div id="actions"><button id="theme">Dark mode</button>
+<div id="actions"><button id="undo">Undo</button><button id="redo">Redo</button>
 <button id="start-again">Start again</button><button id="open-project">Open project</button><button id="save-project">Save project</button>
-<input id="project-file" type="file" accept=".json,.zeroline" hidden></div></header>
+<input id="project-file" type="file" accept=".json,.zeroline" hidden></div>
+<button id="show-settings" aria-controls="settings-panel" aria-expanded="false">Settings</button>
+<button id="quick-export" aria-expanded="false">Export <span aria-hidden="true">↓</span></button>
+</header>
 <main>
 <section class="data-pane" id="data-panel">
-<div class="row"><h2>Data</h2><span id="row-count"></span></div>
+<div class="row"><h2>Data</h2><button class="studio-only" data-dismiss>Done</button><span id="row-count"></span></div>
 <label>Example<select id="example"></select></label>
 <details open><summary>Paste or open a table</summary>
 <textarea id="paste-data" aria-label="Paste data" placeholder="Paste cells here or drop a CSV file"></textarea>
@@ -33,18 +36,21 @@
 <div class="grid-wrap" tabindex="0" aria-label="Edit data"><table id="data-grid"></table></div>
 </section>
 <section class="stage">
-<div class="row"><h2>Preview</h2><button id="fit">100%</button><div class="widths" aria-label="Preview width in pixels">
+<div class="row"><h2>Print size</h2><button id="fit">100%</button><div class="widths" aria-label="Preview width in pixels">
 <button data-width="320">320</button><button data-width="600" aria-pressed="true">600</button><button data-width="900">900</button></div></div>
 <article id="preview" style="width:600px"></article>
 </section>
 <aside id="settings-panel">
+<div class="studio-only row"><h2>Settings</h2><button data-dismiss>Done</button></div>
+
 <details id="shown" open><summary>What to show</summary>
 <label>Type<select id="kind"><option value="lines">Lines</option><option value="area">Area</option><option value="small">Small multiples</option>
 <option value="bars">Bars</option><option value="grouped">Paired bars</option><option value="stacked">Stacked bars</option>
 <option value="vertical">Columns</option><option value="clusters">Grouped columns</option><option value="columns">Stacked columns</option>
 <option value="arrows">Arrows</option><option value="dots">Connected dots</option><option value="scatter">Scatter plot</option>
 <option value="table">Reader table</option>
-<option value="map">Map</option></select></label>
+<option value="map">Map</option>
+<optgroup label="Motion" id="motion-types"></optgroup></select></label>
 <div id="chart-options"></div></details>
 <details id="words" open><summary>Words</summary><div id="localisation"></div>
 <label>Title<input id="chart-title"></label>
@@ -56,7 +62,7 @@
 <details id="publication-theme"><summary>Publication theme</summary>
 <label>Apply a saved theme<select id="saved-themes"></select></label>
 <label>Type<select id="typeface"><option value="sans">Sans serif</option><option value="serif">Serif</option></select></label>
-<label>Accent<select id="accent"><option value="#005999">Blue</option><option value="#a34105">Copper</option><option value="#695ff5">Violet</option><option value="#557d5f">Green</option></select></label>
+<label>Accent<select id="accent"><option value="#005999">Blue</option><option value="#a34105">Copper</option><option value="#675cf4">Violet</option><option value="#557b5f">Green</option></select></label>
 <label>Theme name<input id="theme-name"></label>
 <button id="save-theme">Save theme</button> <button id="reset-theme">Use defaults</button>
 <p id="theme-status" role="status"></p></details>
@@ -79,3 +85,22 @@
 </details>
 </aside>
 </main>
+<footer class="studio-only" id="desk">
+<button id="paste-start" aria-expanded="false">Paste a table.</button>
+<button id="show-data" aria-expanded="false" aria-controls="data-panel">Data</button>
+<button id="show-types" aria-expanded="false">Chart</button>
+<button id="write-title">Headline</button>
+<button id="switch-paper">Night</button>
+</footer>
+<div class="tool" id="quick-paste" hidden>
+<label for="clipboard">Paste a table.</label>
+<textarea id="clipboard" rows="5" spellcheck="false" placeholder="Paste cells from a spreadsheet or drop a CSV file"></textarea>
+<div class="row"><button data-run="data-file">Open CSV</button><button class="primary" id="use-clipboard">Draw charts</button></div>
+</div>
+<div class="tool" id="previews" hidden role="group" aria-label="Suggested charts"></div>
+<div class="tool" id="edit-mark" hidden></div>
+<div class="tool" id="exports" hidden>
+<label>Print size<select id="print-size"><option value="0">Fit the screen</option><option value="320">320 px</option><option value="600">600 px</option><option value="900">900 px</option></select></label>
+<button data-run="html">Interactive HTML</button><button data-run="svg">Vector SVG</button><button data-run="png">Image PNG</button><button data-run="pdf">PDF · 180 × 100 mm</button><button data-run="save-project">Save project</button>
+</div>
+<div class="studio-only" id="notice" role="status"></div>

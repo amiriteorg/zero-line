@@ -58,6 +58,7 @@ await proof(5,'Notes and guides',async({p,shot,gallery,check})=>{
   }
   await p.click('#add-note');
   await p.choose('#anchor-2','2016');
+  await p.choose('#noteSeries-2','Germany');
   await p.type('#note-2','Second event');
   await p.click('#add-note');
   await p.choose('#anchor-3','2016');
@@ -70,6 +71,13 @@ await proof(5,'Notes and guides',async({p,shot,gallery,check})=>{
     const top=+grid.at(-1).y1,bottom=+grid[0].y1;
     const words=labels.filter(t=>t.cls==='annotation');
     const ids=labels.filter(t=>t.cls==='note');
+    const captions=words.map(t=>t.label).join(' ');
+    const {x,y}=scales(svg);
+    const leaders=tags(svg,'line','leader');
+    const data=csv('wind-and-solar-by-year');
+    const expected=[[15,1],[16,2],[16,1]];
+    check(captions.includes(note+' (2015, Denmark)')&&captions.includes('Second event (2016, Germany)')&&captions.includes('Same year (2016, Denmark)'),w+' px, each caption gives its own year and country',captions);
+    check(leaders.length===3&&expected.every(([j,k],i)=>near(leaders[i].x2,x(j))&&near(leaders[i].y2,y(+data[j][k]))),w+' px, all three leaders reach the named series, including two at the same year');
     check(ids.length===3&&ids.every(t=>t.bottom<top)&&ids.map(t=>t.label).sort().join()==='1,2,3'&&
       words.some(t=>t.label.includes('Second event'))&&words.some(t=>t.label.includes('Same year'))&&
       words.every(t=>w===320?t.y>bottom:t.bottom<top)&&!collisions(labels,w,+tags(svg,'svg')[0].height).length,

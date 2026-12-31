@@ -4,15 +4,29 @@ Paste a table, and get a chart, a table or a map for your article. It's free, it
 
 **[Open Zero Line](https://amiriteorg.github.io/zero-line/)** · [Nine charts made with it](https://amiriteorg.github.io/zero-line/gallery.html)
 
-![Nine charts, tables and maps about electricity in Europe](docs/nine-charts.png)
+![Climb in the editor, showing wind and solar reaching 71% of Danish electricity in 2025](docs/climb.png)
 
 - **Your numbers stay with you.** Nothing is sent anywhere, and there is no account. The page isn't even allowed to connect to anything.
 - **One file.** Save the page, and it works without internet.
 - **What your readers get is yours.** One HTML file that they can point at, that fits a phone, and that a screen reader can read. Or SVG, PNG and PDF.
 - **It checks you.** It says which numbers it couldn't read, and which colours look the same to colour-blind readers.
 
-This is version 0.1. Of the 449 things in Datawrapper's help that a chart program can do, Zero Line does 123, and 89 in part. [The whole
-list](parity.md) says which. It has no pie charts, no live data and no shared folders. A new look with moving charts comes next.
+## What's new
+
+Press **Play** to watch the years go by. Drag the slider or use the arrow keys to pick a year.
+The chart estimates positions between years as it plays. Pause to see the figures from your table.
+
+Five new charts show change in different ways. **Climb** draws a ridge for each series.
+**Zero** puts a dot for each value on one scale. **Stream** shows how the parts of a total change.
+**Lights** divides the total into 1,000 dots. **Flow** connects sources to destinations with bands.
+
+One editor holds the chart, data and settings. Click a point to add a note or drag across years to mark a stretch.
+**Export** saves a PDF, SVG or PNG of the chosen year. The HTML keeps the play button and works offline.
+
+![The same data on a map of Europe, with Denmark selected](docs/europe.png)
+
+The [feature list](parity.md) compares version 0.1 with the tasks in Datawrapper's help.
+Zero Line has no pie charts, live data or shared folders.
 
 An AI wrote it: Codex, with [Craft Anything](https://github.com/storytold/craft-anything). Another AI, Claude, planned and checked it. [Amirite](https://github.com/amiriteorg) decides what
 goes in. The numbers in the examples are [Ember's](https://ember-energy.org/data/yearly-electricity-data/) (CC BY 4.0).
@@ -35,8 +49,8 @@ for a durable copy, especially on shared computers or in private browsing.
 If storage is unavailable, the page warns you and requests a browser prompt
 before leaving. The published reader files use no storage.
 
-1. Choose an example or paste CSV, semicolon-separated or tab-separated data.
-   Choose **Use this data**. You can also open a table or drop it on the page.
+1. Choose **Paste a table**, paste CSV, semicolon-separated or tab-separated data, then choose **Draw charts**.
+   Open **Data** to try an example. You can also open a table or drop it on the page.
    Click a cell to edit it. **Remove rows or columns** leaves them out of
    publications. **Undo** and **Redo** work during the current session.
 2. Choose a chart type. The first column holds the years or names. For a line
@@ -45,9 +59,8 @@ before leaving. The published reader files use no storage.
    values for each category. Crowded category labels switch the drawing to
    horizontal bars. For scatter plots, give the horizontal
    value, vertical value and optional circle area in that order.
-3. Check the chart at 320, 600 and 900 pixels. The preview fits its column.
-   Its percentage button switches to full size when space is tight.
-   **Hide data** and **Hide settings** give it more room.
+3. Open **Export** and choose a **Print size** to check the chart at 320, 600 or 900 pixels.
+   Choose **Fit the screen** to use all the space again.
    Give it a title, a source and a description. Check the suggested description against the data.
 4. For lines, open **Notes and guides**. Pick a line and year, then write the
    note. **Add another note** gives each event a numbered marker and its own
@@ -57,7 +70,7 @@ before leaving. The published reader files use no storage.
    the arrow keys when focused.
 5. **Save project** downloads the original text, typed values, corrections,
    chart settings and preview size. **Open project** restores them. On phones,
-   open **Menu** to access these actions. The preview starts at 320 pixels.
+   open **Menu** to access these actions.
 
 ## Preparing the chart
 
@@ -94,7 +107,7 @@ time. Use **Show** to switch groups. The underlying data table still contains
 both. Use **Remove rows or columns** to exclude fields from publication.
 Percentages use percentage points. For example, 71.0 % is stored as 71.
 Empty cells are missing. Invalid values are marked with their original row.
-A title and source note outside a table can be restored with one click.
+Check any title and source note that Zero Line picked up outside the table.
 
 Open or close groups in the settings panel to suit the task. This browser
 remembers which groups you opened if it allows local storage. In stacked
@@ -114,7 +127,7 @@ Open `examples/gallery.html` to see nine article exports together. Run
 `node scripts/gallery.mjs` to rebuild it from the supplied data and check
 the headlines, layout and phone view in an offline browser.
 
-**Save HTML** produces a file readers can open offline. **Embed in an article**
+**Interactive HTML** produces a file readers can open offline. **Embed in an article**
 gives the HTML for a column on a site that permits inline scripts and styles.
 Keep the entire fragment together. A static drawing remains when scripts are
 blocked. Interactive line charts show the values for a year on pointer or
@@ -125,7 +138,7 @@ the original paste, removed rows and columns, and corrections. Review any
 handwritten notes and description for sensitive details. Check each file
 before sharing it.
 
-**Save SVG** keeps words editable. PNG offers two sizes and an optional
+**Vector SVG** keeps words editable. PNG offers two sizes and an optional
 transparent background. The PDF uses a 180 × 100 mm page. Images and print
 preserve the preview's proportions and leave margins when needed. Use a
 wider preview for a wide image. Reader tables export as HTML.

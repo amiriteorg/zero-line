@@ -27,6 +27,9 @@ await proof(9,'Accessibility',async({p,check,out,shot,gallery})=>{
   await p.click('#draft');
   await p.choose('#focus','All lines');
   await p.click('#colour-settings summary');
+  await p.type('#color-1','#bc3434');
+  await p.type('#color-2','#368842');
+  check(contrast('#bc3434','#368842')>1.2&&/Denmark and Germany.*red-blind and green-blind/.test(await p.text('#review')),'perceptually close red and green with different luminance are flagged by name');
   await p.type('#color-1','#ff0000');
   await p.type('#color-2','#009400');
   const problem=await p.text('#review');
@@ -43,7 +46,7 @@ await proof(9,'Accessibility',async({p,check,out,shot,gallery})=>{
       const marks=kind==='Lines'?tags(svg,'polyline','series').map(t=>t.stroke):tags(svg,'rect','bar').map(t=>t.fill);
       check(marks.length===(kind==='Lines'?8:27)&&marks.every(c=>contrast(c,bg)>=3)&&tags(svg,'text').every(t=>contrast(t.fill,bg)>=4.5),kind+' against '+bg+', marks at least 3 and text at least 4.5');
       if(kind==='Lines') check(new Set(marks).size===8&&marks[0]!==marks[1]&&!marks.includes('#ff0000'),'eight distinct colours after repair');
-      await p.click('#theme');
+      await p.click('#switch-paper');
     }
     if(kind==='Lines') await gallery('checked');
   }

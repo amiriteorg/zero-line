@@ -2,7 +2,7 @@ import {measure} from './layout.js';
 
 // Sample horizontal spans inside the projected polygon, including holes.
 // This avoids putting an island group's name in the ocean at its centroid.
-function widestSpan(rings,box){
+export function widestSpan(rings,box){
   const [left,top,right,bottom]=box;
   let best;
   for(let y=top+10;y<bottom-10;y+=3){
