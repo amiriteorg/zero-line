@@ -1,0 +1,69 @@
+export function paint(ctx,frame,scale=1){
+  const {w,h,items,c}=frame;
+  ctx.setTransform(scale,0,0,scale,0,0);
+  ctx.globalAlpha=1;
+  ctx.fillStyle=c.page;
+  ctx.fillRect(0,0,w,h);
+  ctx.lineJoin='round';
+  ctx.textBaseline='middle';
+  let batch=null;
+  function flush(){
+    if(batch) ctx.fill();
+    batch=null;
+  }
+  for(const item of items){
+    const {type,x,y,r,size,fill,stroke,opacity=1}=item;
+    if(type==='dot'){
+      if(!batch||batch.fill!==fill||batch.opacity!==opacity){
+        flush();
+        batch=item;
+        ctx.globalAlpha=opacity;
+        ctx.fillStyle=fill;
+        ctx.beginPath();
+      }
+      ctx.moveTo(x+r,y);
+      ctx.arc(x,y,r,0,Math.PI*2);
+      continue;
+    }
+    flush();
+    ctx.globalAlpha=opacity;
+    if(type==='text'){
+      const {mono,align,label,weight=500,halo}=item;
+      ctx.font=weight+' '+size+'px '+(mono?'"Geist Mono",monospace':'"Host Grotesk",sans-serif');
+      ctx.textAlign=align==='middle'?'center':align;
+      if(halo){
+        ctx.lineWidth=halo;
+        ctx.strokeStyle=c.page;
+        ctx.strokeText(label,x,y);
+      }
+      ctx.fillStyle=fill;
+      ctx.fillText(label,x,y);
+    }else if(type==='rect'){
+      ctx.fillStyle=fill;
+      ctx.fillRect(x,y,item.width,item.height);
+    }else{
+      ctx.beginPath();
+      for(const [i,p] of item.points.entries()){
+        if(!i) ctx.moveTo(p[0],p[1]);
+        else if(p.length===6) ctx.bezierCurveTo(...p);
+        else ctx.lineTo(p[0],p[1]);
+      }
+      if(fill){
+        if(item.fade){
+          const gradient=ctx.createLinearGradient(...item.fade);
+          gradient.addColorStop(0,fill);
+          gradient.addColorStop(1,fill+'00');
+          ctx.fillStyle=gradient;
+        }else ctx.fillStyle=fill;
+        ctx.fill();
+      }
+      if(stroke){
+        ctx.lineWidth=size;
+        ctx.strokeStyle=stroke;
+        ctx.stroke();
+      }
+    }
+  }
+  flush();
+  ctx.globalAlpha=1;
+}

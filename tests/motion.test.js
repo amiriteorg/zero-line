@@ -37,3 +37,23 @@ test('matrix and annual flow tables conserve values without inventing categories
   assert.deepEqual(data.years,[2020,2021]);
   assert.deepEqual(data.links.map(l=>l.values),[[7,13],[9,0]]);
 });
+
+import {scene,spring,width} from '../src/motion/scene.js';
+import {vector} from '../src/motion/svg.js';
+import {tags} from '../scripts/proof/tools.mjs';
+test('critically damped growth and vector output retain shape, label, and value',()=>{
+  let last=0;
+  for(let i=0;i<=100;i++){
+    const u=spring(i/100);
+    assert.ok(u>=last&&u<=1);
+    last=u;
+  }
+  assert.equal(last,1);
+  const frame=scene(390,844,true);
+  frame.dot(25,75,5,frame.c.blue,1,{record:[4,21]});
+  frame.text('<Test>',60,75,14);
+  const svg=vector(frame);
+  assert.match(svg,/&lt;Test&gt;/);
+  assert.equal(tags(svg,'circle')[0]['data-record'],'[4,21]');
+  assert.ok(width('United Kingdom',12)>80);
+});
