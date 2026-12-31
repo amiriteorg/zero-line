@@ -4,11 +4,19 @@ import {color,width,wrap} from './scene.js';
 import {ticks} from './layout.js';
 import {grid,ink,page,short} from './axes.js';
 
+function selected(f){
+  const options=f.plan.project.options;
+  return f.data.fieldsFromRows?f.data.fields.find(col=>col.name===options.highlight)?.i:options.stackFocus;
+}
+
 function key(f,fields){
   const {c,phone}=f;
   const size=phone?11:13;
   let x=f.left;
-  for(const [j,col] of fields.entries()){
+  const focus=selected(f);
+  const limit=phone?10:16;
+  const shown=fields.length>limit?fields.slice(0,limit-1):fields;
+  for(const [j,col] of shown.entries()){
     const name=short(col.name,(f.right-f.left)*.48,size);
     const length=width(name,size)+32;
     if(x+length>f.right){
@@ -16,11 +24,20 @@ function key(f,fields){
       f.top+=23;
     }
     const options=f.plan.project.options;
-    const stroke=options.colors?.[col.i]||color(c,col.name,col.i,options.stackFocus);
-    f.line(x,f.top,x+12,f.top,stroke,3,!options.stackFocus||options.stackFocus===col.i?1:.35);
+    const custom=!f.data.fieldsFromRows&&options.colors?.[col.i];
+    const stroke=custom||color(c,col.name,col.i,focus);
+    f.line(x,f.top,x+12,f.top,stroke,3,!focus||focus===col.i?1:.35);
     f.text(name,x+17,f.top,size,c.ink);
     f.target(x+17,f.top,j,col.name,'',{span:length/2});
     x+=length;
+  }
+  if(shown.length<fields.length){
+    const more='+'+(fields.length-shown.length)+' more';
+    if(x+width(more,size)>f.right){
+      x=f.left;
+      f.top+=23;
+    }
+    f.text(more,x,f.top,size,c.quiet);
   }
   f.top+=34;
 }
@@ -46,8 +63,9 @@ export function columns(f){
   if(!single) key(f,fields);
   const rows=data.series;
   const annual=f.end&&!single;
-  const maxRows=annual?rows.length:stacked?Math.max(1,Math.floor((f.bottom-f.top)/37)):Math.max(2,Math.floor((f.right-f.left-54)/(phone?33:44)));
-  const base=page(f,rows.length,maxRows);
+  const maxRows=stacked?Math.max(1,Math.floor((f.bottom-f.top)/(annual?22:37))):
+    annual?rows.length:Math.max(2,Math.floor((f.right-f.left-54)/(phone?33:44)));
+  const base=stacked&&annual?Math.max(0,Math.floor(time)-maxRows+1):page(f,rows.length,maxRows);
   const visible=rows.slice(base,base+maxRows);
   const values=[];
   if(!single) for(const row of rows){
@@ -68,6 +86,7 @@ export function columns(f){
   const x=v=>mix(left,f.right,(v-scale.min)/(scale.max-scale.min));
   const origin=stacked?x(0):y(0);
   let hover;
+  const chosen=selected(f);
   for(const [k,row] of visible.entries()){
     const i=k+base;
     const center=(stacked?f.top:left)+slot*(k+.5);
@@ -91,8 +110,8 @@ export function columns(f){
       else pos+=value;
       const index=single?i:j;
       const field=fields[j];
-      const stroke=single?ink(f,i):plan.project.options.colors?.[field.i]||color(c,field.name,field.i,plan.project.options.stackFocus);
-      const chosen=plan.project.options.stackFocus;
+      const custom=!single&&!data.fieldsFromRows&&plan.project.options.colors?.[field.i];
+      const stroke=single?ink(f,i):custom||color(c,field.name,field.i,chosen);
       const full=f.state.focus==null?single||!chosen||chosen===field.i:f.state.focus===index;
       const band=clustered?length/parts.length:length;
       const u=center-length/2+(clustered?j*band:0);
@@ -119,7 +138,7 @@ export function columns(f){
       if(!single&&f.state.focus===index&&i===f.state.row) hover={name,label,px,py};
     }
   }
-  if(annual) ticks(f,data.years,i=>left+slot*(i+.5),String);
+  if(annual&&!stacked) ticks(f,data.years,i=>left+slot*(i+.5),String);
   if(hover){
     const {name,label,px,py}=hover;
     const s=short(name+'  '+label,f.right-left,phone?12:15);

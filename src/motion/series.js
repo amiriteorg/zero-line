@@ -62,7 +62,17 @@ export function ordinary({options,table}){
   const compare=['arrows','dots','grouped'].includes(kind);
   let data;
   if(kind==='scatter') data=coordinates(table,all);
-  else if(annual&&(list||['bars','map','vertical','table'].includes(kind)||compare&&wide)){
+  else if(annual&&wide&&['columns','clusters','stacked'].includes(kind)){
+    // The year headings are observations. Only names may form the parts
+    // of a total, even if measurements precede the year columns.
+    const {years,series,measure}=timeline;
+    const categories=series.map(({name},j)=>({name,i:j+1}));
+    const steps=years.map((year,k)=>{
+      const parts=series.map(s=>s.values[k]);
+      return {name:String(year),parts,values:[parts[0]]};
+    });
+    data={years,series:steps,measure,fields:categories,fieldsFromRows:true};
+  }else if(annual&&(list||['bars','map','vertical','table'].includes(kind)||compare)){
     data=timeline;
     if(!wide){
       const ids=fields.map(c=>c.name);
@@ -95,7 +105,7 @@ export function ordinary({options,table}){
   const percent=options.percent||data.measure.type==='percent'||data.measure.name.includes('%')||wide&&columns[2]?.name.includes('%');
   data.unit=data.measure.currency||data.measure.unit||(percent?'%':'');
   data.digits=Math.max(0,...(wide?all.filter(c=>year(c.name)):fields).map(c=>c.digits||0));
-  data.fields=fields;
+  data.fields??=fields;
   data.kind=kind;
   return data;
 }

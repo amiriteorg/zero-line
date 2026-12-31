@@ -1,4 +1,4 @@
-import {kinds,choices,isMotion,moving,seriesTable} from './motion/data.js';
+import {kinds,choices,isMotion,moving,seriesTable,year} from './motion/data.js';
 import {tableOptions} from './table-options.js';
 import {range} from './intervals.js';
 import {additionalNotes} from './annotations.js';
@@ -110,7 +110,8 @@ export function controls(project,update){
     summary.append(limit,' ',reader);
     panel.append(summary);
   }
-  if(['columns','stacked'].includes(o.kind)||o.kind==='clusters'&&moving(o)){
+  const wide=animatedSeries&&table.columns.some(c=>year(c.name));
+  if(!wide&&(['columns','stacked'].includes(o.kind)||o.kind==='clusters'&&moving(o))){
     choice('stackFocus','Highlight part',[[0,'All parts'],...series]);
   }
   if(o.kind==='stacked'){

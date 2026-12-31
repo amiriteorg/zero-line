@@ -132,14 +132,15 @@ export function studio({scene,plan,project,update,importData,switchLayout}){
     if(empty) warn(preview.textContent);
     $('#choose-highlight')?.remove();
     const plot=plan();
-    if(plot&&!['columns','clusters','stacked','lights','stream','flow'].includes(p.options.kind)){
+    if(plot&&(plot.data.fieldsFromRows||!['columns','clusters','stacked','lights','stream','flow'].includes(p.options.kind))){
       const wrapper=document.createElement('label');
       wrapper.id='choose-highlight';
       wrapper.textContent='Highlight';
       const select=document.createElement('select');
       select.id='highlight';
       select.append(new Option('Automatic',''));
-      for(const row of plot.data.series) select.append(new Option(row.name,row.name));
+      const names=plot.data.fieldsFromRows?plot.data.fields:plot.data.series;
+      for(const row of names) select.append(new Option(row.name,row.name));
       select.value=p.options.highlight||plot.data.series.find(row=>row.column===p.options.focus&&row.column!=null)?.name||'';
       select.onchange=()=>update('highlight',select.value);
       wrapper.append(select);
@@ -292,11 +293,12 @@ export function studio({scene,plan,project,update,importData,switchLayout}){
       caption.textContent=name;
       edit.append(caption,button('Highlight',()=>{
         close();
-        if(parts) update('stackFocus',f.data.fields[index].i);
+        if(parts&&!f.data.fieldsFromRows) update('stackFocus',f.data.fields[index].i);
         else update('highlight',name);
       }),button('Clear highlight',()=>{
         close();
-        update(parts?'stackFocus':'highlight',parts?0:'');
+        if(parts&&!f.data.fieldsFromRows) update('stackFocus',0);
+        else update('highlight','');
       }));
     }
     show(edit);

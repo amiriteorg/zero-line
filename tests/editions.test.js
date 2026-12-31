@@ -82,3 +82,26 @@ test('a chosen energy source stays prominent after the pointer leaves a stack',(
     assert.ok(parts.filter(r=>!chosen(r)).every(r=>+r.opacity<+hydro[0].opacity));
   }
 });
+
+test('years down the first column give comparisons a time control and original endpoints',()=>{
+  const text='Year,North,West\n2020,10,20\n2021,15,21\n2022,30,27';
+  for(const kind of ['arrows','dots','grouped']){
+    const plan=planFor(text,kind);
+    const middle=drawing(plan,1);
+    assert.deepEqual(tags(middle,'text','year').map(t=>t.text),['2021']);
+    assert.deepEqual(tags(middle,'text','value').map(t=>t.text).sort(),['15','21']);
+    assert.deepEqual(tags(drawing(plan,2),'text','value').map(t=>t.text).sort(),['27','30']);
+  }
+});
+
+test('year headings are time steps, never segments in a stacked total',()=>{
+  const text='Place,2020,2021,2022\nNorth,10,15,30\nWest,20,21,27';
+  for(const kind of ['columns','stacked','clusters']){
+    const plan=planFor(text,kind);
+    const middle=drawing(plan,1);
+    assert.equal(tags(middle,'rect','column').length,4);
+    assert.deepEqual(tags(middle,'text','year').map(t=>t.text),['2021']);
+    assert.equal(tags(drawing(plan,2),'rect','column').length,6);
+    assert.ok(tags(middle,'text').some(t=>t.text==='West'));
+  }
+});
