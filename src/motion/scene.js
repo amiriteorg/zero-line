@@ -101,8 +101,18 @@ function inside(rings,x,y){
 }
 
 export function selectPoint(targets,x,y,limit=36){
-  let best;
+  let best,vertex;
+  let snap=Math.min(limit,3);
   for(const t of targets){
+    // A rounded pointer coordinate near a vertex must not select the
+    // far endpoint of the following segment.
+    if(t.observation!=null){
+      const distance=Math.hypot(x-t.x,y-t.y);
+      if(distance<snap){
+        snap=distance;
+        vertex=t;
+      }
+    }
     if(t.rings&&inside(t.rings,x,y)) return t;
     let d=Math.hypot(Math.max(0,Math.abs(x-t.x)-(t.span||0)),Math.max(0,Math.abs(y-t.y)-(t.half||0)));
     if(t.segment){
@@ -116,7 +126,7 @@ export function selectPoint(targets,x,y,limit=36){
       best=t;
     }
   }
-  return best;
+  return vertex||best;
 }
 
 // Reserve each label's height before moving it toward its preferred centre.

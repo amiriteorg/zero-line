@@ -124,7 +124,7 @@ function lines(ctx){
       const last=rows.length-1;
       const step=yearStep(last,(right-left)/Math.max(1,last));
       for(let index=0;index<=last;index+=step){
-        text(x(index),bottom+21,rows[index][0],muted,'middle',12,'class="xtick"');
+        text(x(index),bottom+21,rows[index][0],muted,'middle',12,'class="xtick" font-family="Arial, Helvetica, sans-serif"');
       }
     }else if(axis.time){
       for(const tick of calendarTicks(axis,rows,x,x0,x0+cell-3)){

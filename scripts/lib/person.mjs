@@ -115,7 +115,9 @@ export async function openPage(b, { width = 1400, height = 1000, url, panels, pr
   /** Click something that saves a file, and take that file. */
   p.download = (what) => new Promise((res, rej) => {
     let guid = null, name = null;
-    const timer = setTimeout(async () => { off(); rej(new Error(`no file came from ${what}: ${await p.message()}`)); }, 15000);
+    // A cold browser can take longer than 15 s to deliver its first
+    // file under load. Still require the completion event and actual bytes.
+    const timer = setTimeout(async () => { off(); rej(new Error(`no file came from ${what}: ${await p.message()}`)); }, 90000);
     const off = b.on((m) => {
       if (m.method === 'Browser.downloadWillBegin' && !guid) { guid = m.params.guid; name = m.params.suggestedFilename; }
       if (m.method === 'Browser.downloadProgress' && m.params.guid === guid && m.params.state === 'completed') {

@@ -11,7 +11,7 @@ export function vector(frame,fonts='',transparent=false){
     const pos='x="'+round(x)+'" y="'+round(y)+'"';
     let meta=role?' class="'+role+'"':'';
     if(record) meta+=' data-record="'+esc(JSON.stringify(record))+'"';
-    if(opacity!==1) meta+=' opacity="'+round(opacity)+'"';
+    if(opacity!==1||role==='column') meta+=' opacity="'+round(opacity)+'"';
     if(type==='dot') return `<circle${meta} cx="${round(x)}" cy="${round(y)}" r="${round(r)}" fill="${fill}"/>`;
     if(type==='rect') return `<rect${meta} ${pos} width="${round(item.width)}" height="${round(item.height)}" fill="${fill}"/>`;
     if(type==='region'){

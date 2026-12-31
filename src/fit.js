@@ -20,7 +20,13 @@ export function previewFit(article,button){
     actual=!actual;
     refresh();
   };
-  new ResizeObserver(refresh).observe(toolbar);
+  // Updating zoom can change the observed toolbar's width in WebKit.
+  // Wait for the next layout pass before writing any size.
+  let pending;
+  new ResizeObserver(()=>{
+    cancelAnimationFrame(pending);
+    pending=requestAnimationFrame(refresh);
+  }).observe(toolbar);
   return ()=>{
     actual=false;
     refresh();
