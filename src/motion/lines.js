@@ -1,7 +1,7 @@
 import {at,mix} from './data.js';
 import {distribute,width,wrap} from './scene.js';
-import {grid,ink,page,short} from './axes.js';
-import {ticks} from './layout.js';
+import {grid,ink} from './axes.js';
+import {room,ticks} from './layout.js';
 
 function paths(f,i,x,y,base,small=false){
   const {data,c,end,time,focus,grow}=f;
@@ -48,16 +48,26 @@ function paths(f,i,x,y,base,small=false){
     f.target(...p,i,s.name,v,{time:end?j:undefined,segment});
   }
   flush();
-  if(amount==null) return;
-  const px=x(now),py=y(amount);
+  let last=Math.floor(now);
+  if(amount==null) while(last>=0&&s.values[last]==null) last--;
+  if(last<0) return;
+  const px=x(amount==null?last:now),py=y(amount??s.values[last]);
   if(grow>.1) f.dot(px,py,lit?4.7:2.4,stroke);
-  f.target(px,py,i,s.name,amount);
+  if(amount!=null) f.target(px,py,i,s.name,amount);
   return {i,name:s.name,value:f.format(amount),ideal:py,px,stroke,lit};
 }
 
 export function lines(f){
   const {c,data,plan,phone,grow}=f;
   const space=phone?Math.min(108,f.w*.29):Math.min(210,f.w*.22);
+  const gap=phone?7:9;
+  const labels=data.series.map((s,i)=>{
+    const lit=f.focus===i;
+    const size=lit?phone?14:18:phone?12:14;
+    const names=wrap(s.name,space-14,size);
+    return {size,names,height:names.length*(size+3)+(lit?21:0)};
+  });
+  room(f,labels.reduce((h,r)=>h+r.height+gap,0));
   f.right-=space;
   const {left,y}=grid(f,plan.scale);
   f.baseline=left;
@@ -68,22 +78,13 @@ export function lines(f){
   for(const i of order){
     const row=paths(f,i,x,position,y(0));
     if(!row) continue;
-    const size=row.lit?phone?14:18:phone?12:14;
-    const names=wrap(row.name,space-14,size);
-    const depth=names.length*(size+3)+(row.lit?21:0);
-    rows.push({...row,names,size,height:depth});
-  }
-  const gap=phone?7:9;
-  let height=rows.reduce((t,r)=>t+r.height+gap,0);
-  while(rows.length>1&&height>f.bottom-f.top){
-    const removed=rows.shift();
-    height-=removed.height+gap;
+    rows.push({...row,...labels[i]});
   }
   rows.sort((a,b)=>a.ideal-b.ideal);
   distribute(rows,f.top,f.bottom,gap);
   if(grow>.36) for(const row of rows){
     const {size,lit,stroke,px,ideal,i}=row;
-    const start=px+14;
+    const start=f.right+14;
     const top=row.y-row.height/2+size/2+1;
     f.line(px+3,ideal,start-4,row.y,stroke,1,.8);
     row.names.forEach((s,j)=>f.text(s,start,top+j*(size+3),size,lit?c.ink:c.quiet,'start',
@@ -97,10 +98,14 @@ export function lines(f){
 export function small(f){
   const {phone,c,data,plan,grow}=f;
   const cols=phone?2:Math.min(4,Math.max(2,Math.floor(f.w/245)));
-  const capacity=cols*Math.max(1,Math.floor((f.bottom-f.top-34)/117));
-  const first=page(f,data.series.length,capacity);
-  const count=Math.min(capacity,data.series.length-first);
+  const first=0;
+  const count=data.series.length;
+
   const span=(f.right-f.left)/cols;
+  const size=phone?13:16;
+  const names=data.series.map(r=>wrap(r.name,span-(phone?18:32),size));
+  const depth=(Math.max(...names.map(a=>a.length))-1)*(size+3);
+  room(f,Math.ceil(count/cols)*(130+depth));
   const h=(f.bottom-f.top)/Math.ceil(count/cols);
   for(let k=0;k<count;k++){
     const i=first+k;
@@ -109,11 +114,11 @@ export function small(f){
     const top=f.top+Math.floor(k/cols)*h;
     const bottom=top+h-19;
     const x=j=>mix(left,right,at(data.positions,j));
-    const y=v=>bottom-(v-plan.scale.min)/(plan.scale.max-plan.scale.min)*(h-70)*grow;
+    const y=v=>bottom-(v-plan.scale.min)/(plan.scale.max-plan.scale.min)*(h-70-depth)*grow;
     const row=paths(f,i,x,y,y(0),true);
     f.line(left,y(0),right,y(0),c.hair);
-    f.text(short(data.series[i].name,right-left,phone?13:16),left,top+8,phone?13:16,c.ink,'start',{weight:600,role:'name',record:[i]});
-    if(row) f.text(row.value,left,top+30,13,row.lit?c.blue:c.quiet,'start',{mono:true,role:'value'});
+    names[i].forEach((s,j)=>f.text(s,left,top+8+j*(size+3),size,c.ink,'start',{weight:600,role:'name',record:[i]}));
+    if(row) f.text(row.value,left,top+30+depth,13,row.lit?c.blue:c.quiet,'start',{mono:true,role:'value'});
     if(k>=count-cols){
       f.text(data.labels[0],left,bottom+39,11,c.quiet,'start',{mono:true});
       f.text(data.labels.at(-1),right,bottom+39,11,c.quiet,'end',{mono:true});

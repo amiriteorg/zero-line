@@ -1,8 +1,8 @@
 import {domain} from '../layout.js';
 import {at,clamp,mix} from './data.js';
 import {color,width,wrap} from './scene.js';
-import {ticks} from './layout.js';
-import {grid,ink,page,short} from './axes.js';
+import {room,ticks} from './layout.js';
+import {grid,ink,short} from './axes.js';
 
 function selected(f){
   const options=f.plan.project.options;
@@ -17,8 +17,8 @@ function key(f,fields){
   const limit=phone?10:16;
   const shown=fields.length>limit?fields.slice(0,limit-1):fields;
   for(const [j,col] of shown.entries()){
-    const name=short(col.name,(f.right-f.left)*.48,size);
-    const length=width(name,size)+32;
+    const names=wrap(col.name,f.right-f.left-32,size);
+    const length=Math.max(...names.map(name=>width(name,size)))+32;
     if(x+length>f.right){
       x=f.left;
       f.top+=23;
@@ -27,7 +27,8 @@ function key(f,fields){
     const custom=!f.data.fieldsFromRows&&options.colors?.[col.i];
     const stroke=custom||color(c,col.name,col.i,focus);
     f.line(x,f.top,x+12,f.top,stroke,3,!focus||focus===col.i?1:.35);
-    f.text(name,x+17,f.top,size,c.ink);
+    names.forEach((name,i)=>f.text(name,x+17,f.top+i*(size+4),size,c.ink));
+    f.top+=(names.length-1)*(size+4);
     f.target(x+17,f.top,j,col.name,'',{span:length/2});
     x+=length;
   }
@@ -42,16 +43,30 @@ function key(f,fields){
   f.top+=34;
 }
 
-function category(f,name,x,slot,i){
+function panels(f,rows,stacked,annual){
   const size=f.phone?11:13;
-  const rows=slot<80?2:1;
-  const lines=wrap(name,rows*slot-5,size);
-  const label=lines.length<=2?lines:[short(name,rows*slot-5,size)];
-  const half=Math.max(0,...label.map(s=>width(s,size)/2));
-  const center=clamp(x,f.pad+half,f.w-f.pad-half);
-  const base=f.bottom+19+(i%rows)*33;
-  if(rows===2) f.line(x,f.bottom,x,base-10,f.c.hair);
-  label.forEach((s,j)=>f.text(s,center,base+j*(size+3),size,f.c.ink,'middle',{role:'name',halo:3}));
+  const span=f.right-f.left;
+  const above=stacked&&f.phone;
+  const nameSpace=stacked&&!above?Math.min(span*.3,230):0;
+  const capacity=stacked||annual?rows.length:Math.max(2,Math.floor((span-68)/(f.phone?60:72)));
+  const count=Math.ceil(rows.length/capacity);
+  const available=f.bottom-f.top;
+  const pitch=stacked?Math.max(37,available/rows.length):Math.max(180,available);
+  const result=[];
+  let top=f.top;
+  for(let base=0;base<rows.length;base+=capacity){
+    const visible=rows.slice(base,base+capacity);
+    const space=stacked?nameSpace||span:(span-68)/visible.length;
+    const names=visible.map(r=>annual&&!stacked?[]:wrap(r.name,space-6,size));
+    const depth=Math.max(...names.map(a=>a.length))*(size+4);
+    const slot=above?pitch+depth:Math.max(pitch,depth+6);
+    const label=annual||stacked?0:depth+16;
+    const bottom=top+(stacked?slot*rows.length:count===1?Math.max(140,pitch-label):pitch);
+    result.push({top,bottom,visible,base,names,above,depth,nameSpace,size});
+    top=bottom+label+28;
+  }
+  room(f,top-f.top-28);
+  return result;
 }
 
 export function columns(f){
@@ -63,10 +78,6 @@ export function columns(f){
   if(!single) key(f,fields);
   const rows=data.series;
   const annual=f.end&&!single;
-  const maxRows=stacked?Math.max(1,Math.floor((f.bottom-f.top)/(annual?22:37))):
-    annual?rows.length:Math.max(2,Math.floor((f.right-f.left-54)/(phone?33:44)));
-  const base=stacked&&annual?Math.max(0,Math.floor(time)-maxRows+1):page(f,rows.length,maxRows);
-  const visible=rows.slice(base,base+maxRows);
   const values=[];
   if(!single) for(const row of rows){
     if(clustered) values.push(...row.parts);
@@ -76,27 +87,41 @@ export function columns(f){
     }
   }
   const scale=single?plan.scale:domain(values);
-  const cap=phone?55:82;
-  const leftName=stacked?Math.min(phone?109:192,Math.max(...visible.map(r=>width(r.name,phone?12:15)))+14):0;
-  if(!stacked&&!annual&&(f.right-f.left-cap)/visible.length<80) f.bottom-=39;
-  const {left,y}=stacked?{left:f.left+leftName}:grid(f,scale);
+  const sections=panels(f,rows,stacked,annual);
+  const start=f.top;
+  const floor=f.bottom;
+  for(const section of sections){
+    f.top=section.top;
+    f.bottom=section.bottom;
+    drawPanel(f,section,scale,annual);
+  }
+  f.top=start;
+  f.bottom=floor;
+  if(!annual&&!stacked) f.noBaseline=true;
+}
+
+function drawPanel(f,section,scale,annual){
+  const {data,c,grow,phone,time,plan}=f;
+  const {nameSpace,names,above,depth,visible,base,size}=section;
+  const stacked=data.kind==='stacked';
+  const single=data.kind==='vertical';
+  const clustered=data.kind==='clusters';
+  const fields=data.fields;
+  const {left,y}=stacked?{left:f.left+nameSpace}:grid(f,scale);
   if(!stacked) f.baseline=left;
   const slot=(stacked?f.bottom-f.top:f.right-left)/visible.length;
-  const length=Math.min(slot*(clustered?.91:.72),stacked?36:78);
+  const length=Math.min((slot-(above?depth:0))*(clustered?.91:.72),stacked?36:78);
   const x=v=>mix(left,f.right,(v-scale.min)/(scale.max-scale.min));
   const origin=stacked?x(0):y(0);
   let hover;
   const chosen=selected(f);
   for(const [k,row] of visible.entries()){
     const i=k+base;
-    const center=(stacked?f.top:left)+slot*(k+.5);
+    const center=(stacked?f.top:left)+slot*(k+.5)+(above?depth/2:0);
     const reveal=single||!f.end?1:clamp(time-i+1);
     const amount=v=>mix(origin,stacked?x(v):y(v),grow*reveal);
-    if(stacked){
-      f.text(short(row.name,leftName-10,phone?12:15),f.left,center,phone?12:15,c.ink,'start',{role:'name'});
-    }else if(!annual){
-      category(f,row.name,center,slot,k);
-    }
+    const yLabel=above?center-(slot+depth)/2+size/2+2:stacked?center-(names[k].length-1)*(size+4)/2:f.bottom+18;
+    names[k].forEach((s,j)=>f.text(s,stacked?f.left:center,yLabel+j*(size+4),size,c.ink,stacked?'start':'middle',{role:'name'}));
     if(!reveal) continue;
     const parts=single?[at(row.values,time)]:row.parts;
     const total=parts.reduce((s,v)=>s+Math.abs(v??0),0);

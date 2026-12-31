@@ -1,5 +1,5 @@
 import {language} from '../language.js';
-import {formatter} from '../numbers.js';
+import {formatter,precision} from '../numbers.js';
 import {wrap,width} from './scene.js';
 
 export const interpolation='Values between observations are interpolated during playback. Pausing selects the nearest observation.';
@@ -8,9 +8,9 @@ export function formatting(project,data){
   const local=formatter(project);
   const english=language(project)==='en';
   const digits=project.options.decimals??data.digits??data.measure?.digits??0;
-  function format(v,unit=data.unit,precision=digits){
+  function format(v,unit=data.unit,precision=digits,exact=false){
     if(!Number.isFinite(v)) return '—';
-    const places=project.options.decimals??precision;
+    const places=exact?precision:project.options.decimals??precision;
     const tiny=!!v&&!Number(v.toFixed(places));
     let s=local.number(v,places);
     if(tiny) s=(v>0?'<':'>-')+local.number(10**-places,places);
@@ -19,7 +19,8 @@ export function formatting(project,data){
     return unit?s+gap+unit:s;
   }
   const words=s=>String(s||'').replace(/(\d+(?:[.,]\d+)?)\s*%/g,(_,n)=>format(Number(n.replace(',','.')),'%'));
-  return {format,words};
+  const tick=(v,unit=data.unit)=>format(v,unit,precision(v),true);
+  return {format,words,tick};
 }
 
 // Find the narrowest measure that retains the original line count.

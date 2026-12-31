@@ -1,5 +1,5 @@
 import {mix,clamp} from './data.js';
-import {width} from './scene.js';
+import {width,wrap} from './scene.js';
 import {grid,numericLabels,position,short} from './axes.js';
 
 function point(s,time){
@@ -65,9 +65,9 @@ export function scatter(f){
   for(const p of largest.sort((a,b)=>Number(b.i===focus)-Number(a.i===focus))){
     if(labels.length>=(phone?6:11)) break;
     const lit=p.i===focus;
-    const name=short(p.name,(right-left)*.7,size);
-    const w=Math.max(width(name,size),lit?width(p.value,11,true):0);
-    const h=lit?37:18;
+    const names=wrap(p.name,(right-left)*.85,size);
+    const w=Math.max(...names.map(name=>width(name,size)),lit?width(p.value,11,true):0);
+    const h=(lit?37:18)+(names.length-1)*(size+4);
     const spots=[[p.x+p.r+5,p.y-h/2],[p.x-w-p.r-5,p.y-h/2],[p.x-w/2,p.y-p.r-h-3],[p.x-w/2,p.y+p.r+3]];
     let chosen;
     for(const [u,v] of spots){
@@ -80,7 +80,7 @@ export function scatter(f){
     if(!chosen&&!lit) continue;
     const [tx,ty]=chosen||[clamp(p.x-w/2,left,f.right-w),clamp(p.y-p.r-h-5,f.top,f.bottom-h)];
     labels.push({x:tx,y:ty,w,h});
-    f.text(name,tx,ty+9,size,lit?c.ink:c.quiet,'start',{halo:4,weight:lit?620:480,role:'name'});
-    if(lit) f.text(p.value,tx,ty+28,11,c.blue,'start',{mono:true,halo:4,role:'value'});
+    names.forEach((name,i)=>f.text(name,tx,ty+9+i*(size+4),size,lit?c.ink:c.quiet,'start',{halo:4,weight:lit?620:480,role:'name'}));
+    if(lit) f.text(p.value,tx,ty+h-9,11,c.blue,'start',{mono:true,halo:4,role:'value'});
   }
 }

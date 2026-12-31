@@ -92,5 +92,5 @@ export function zero(f){
     names.forEach((name,j)=>f.text(name,tx,base-(names.length-j)*line,size,c.ink,'middle',{weight:600,halo:4}));
     f.text(label,tx,base,14,c.blue,'middle',{mono:true,halo:4,role:'value'});
   }
-  ticks(f,plan.scale.ticks,i=>x(plan.scale.ticks[i]),v=>f.format(v));
+  ticks(f,plan.scale.ticks,i=>x(plan.scale.ticks[i]),v=>f.tick(v));
 }

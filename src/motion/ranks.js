@@ -1,6 +1,7 @@
 import {at,clamp,mix} from './data.js';
-import {width} from './scene.js';
-import {ink,numericLabels,page,position,short} from './axes.js';
+import {width,wrap} from './scene.js';
+import {room} from './layout.js';
+import {ink,numericLabels,position} from './axes.js';
 
 function rows(f){
   const {data,time,end}=f;
@@ -14,7 +15,7 @@ function rows(f){
   // Give an overtaking pair a short interval around their actual crossing.
   // Position is a pure function of the selected time, also when scrubbing back.
   const final=r=>data.series[r.i].values.at(-1)??r.v;
-  const sorted=ranked.sort((a,b)=>compare?final(b)-b.from-(final(a)-a.from):paired?final(b)-final(a):b.v-a.v);
+  const sorted=data.chronological?ranked:ranked.sort((a,b)=>compare?final(b)-b.from-(final(a)-a.from):paired?final(b)-final(a):b.v-a.v);
   for(const [k,row] of sorted.entries()) row.rank=k;
   if(end&&!compare&&!paired&&!Number.isInteger(time)&&ranked.length<=300){
     const j=Math.floor(time);
@@ -42,27 +43,32 @@ export function ranks(f){
   const change=['arrows','dots'].includes(data.kind);
   const list=rows(f);
   const size=phone?12:14;
-  const capacity=Math.max(1,Math.floor((f.bottom-f.top-6)/(pair?28:phone?20:19)));
-  const start=page(f,list.length,capacity);
-  const visible=list.slice(start,start+capacity);
+  const visible=list;
   if(!visible.length) return;
-  const pitch=Math.min(155,(f.bottom-f.top)/visible.length);
-  const labelSize=Math.min(phone?14:18,Math.max(size,Math.floor(pitch*.56)));
-  const names=Math.min((f.right-f.left)*.32,Math.max(...list.map(r=>width(r.name,labelSize)))+6);
-  const numbers=Math.max(...plan.scale.ticks.map(v=>width(f.format(v),size,true)))+10;
-  const left=f.left+names+12;
+  const labelSize=phone?13:visible.length>20?14:17;
+  const widest=Math.max(...data.series.map(r=>width(r.name,labelSize)))+6;
+  const numbers=Math.max(...plan.scale.ticks.map(v=>width(f.format(v),size,true)))+12;
+  const before=change||pair?numbers:0;
+  const above=f.w<=340||widest+numbers+before>(f.right-f.left)*.65;
+  const names=above?f.right-f.left:widest;
+  const lines=data.series.map(r=>wrap(r.name,names,labelSize));
+  const offset=above?Math.max(...lines.map(a=>a.length))*(labelSize+4)+5:0;
+  const minimum=offset+(pair?37:change?26:24);
+  room(f,minimum*visible.length+4);
+  const pitch=Math.min(Math.max(155,minimum),(f.bottom-f.top)/visible.length);
+  const left=f.left+(above?0:names+12)+before;
   const right=f.right-numbers-(change?9:0);
   const x=position(plan.scale,left,right);
   const zero=x(0);
-  const middle=i=>f.top+(i-start+.5)*pitch;
+  const middle=i=>f.top+(i+.5)*pitch+offset/2;
   const floor=f.bottom=f.top+pitch*visible.length;
-  const thick=Math.min(35,pitch*(pair?.23:.48));
-  for(const v of plan.scale.ticks) f.line(x(v),f.top,x(v),floor,v===0?c.quiet:c.hair);
+  const thick=Math.min(35,(pitch-offset)*(pair?.23:.48));
+  for(const v of plan.scale.ticks) f.line(x(v),f.top,x(v),floor,v===0?c.quiet:c.hair,1,1,{role:'grid'});
   const crowded=new Set();
   const drawn=[];
   for(const row of visible.slice().sort((a,b)=>Number(b.i===f.focus)-Number(a.i===f.focus))){
     const y=middle(row.rank);
-    if(drawn.some(other=>Math.abs(other-y)<labelSize+4)) crowded.add(row.i);
+    if(drawn.some(other=>Math.abs(other-y)<minimum-3)) crowded.add(row.i);
     else drawn.push(y);
   }
   for(const row of visible.slice().sort((a,b)=>Number(a.i===f.focus)-Number(b.i===f.focus))){
@@ -89,14 +95,16 @@ export function ranks(f){
     }
     f.target((zero+to)/2,y,i,name,v,{span:Math.abs(zero-to)/2,half:pitch*.4});
     if(crowded.has(i)) continue;
-    f.text(short(name,names,labelSize),f.left,y,labelSize,selected?c.ink:muted?c.quiet:c.ink,'start',{weight:selected?650:470,role:'name',record:[i]});
+    const labelY=above?y-(pitch+offset)/2+labelSize/2+3:y;
+    lines[i].forEach((line,j)=>f.text(line,f.left,labelY+j*(labelSize+4),labelSize,muted?c.quiet:c.ink,'start',
+      {weight:selected?650:470,role:'name',record:[i],halo:above?4:0}));
     const tip=!change&&!pair&&v>=0;
     f.text(f.format(v),tip?to+9:f.right,y,size,selected?c.blue:c.quiet,tip?'start':'end',{mono:true,role:'value',record:[i],halo:3});
-    f.target(f.left+names/2,y,i,name,v,{span:names/2,half:pitch*.35});
-    if((change||pair)&&selected&&Math.abs(to-first)>70){
+    f.target(f.left+names/2,labelY,i,name,v,{span:names/2,half:above?offset/2:pitch*.35});
+    if(change||pair){
       const label=f.format(from);
-      const half=width(label,11,true)/2;
-      if(first+2*half+10<to) f.text(label,first+8,y,11,c.ink,'start',{mono:true,halo:3});
+      const px=change&&first<=to?first-9:left-8;
+      f.text(label,px,y,size,c.quiet,'end',{mono:true,halo:3,role:'start-value'});
     }
   }
   numericLabels(f,plan.scale,left,right);

@@ -37,15 +37,18 @@ function coordinates(table,fields){
 function rowsAsSeries(table,fields,metric){
   const {rows}=table;
   const column=fields.find(c=>c.i===metric)||fields.at(-1);
-  const series=rows.map((r,j)=>({name:String(r[0]),values:[r[column.i]],row:j,parts:fields.map(c=>r[c.i])}));
-  return {years:[null],series,measure:column};
+  const axis=horizontal(table);
+  const name=j=>axis.dates?table.rawRows?.[j]?.[0]||axis.label(j):String(rows[j][0]);
+  const series=rows.map((r,j)=>({name:name(j),values:[r[column.i]],row:j,parts:fields.map(c=>r[c.i])}));
+  if(axis.time) series.sort((a,b)=>axis.at(a.row)-axis.at(b.row));
+  return {years:[null],series,measure:column,chronological:axis.time};
 }
 
 function lines(table,fields){
   const axis=horizontal(table);
   const order=table.rows.map((_,j)=>j).sort((a,b)=>axis.at(a)-axis.at(b));
   const series=fields.map(c=>({name:c.name,column:c.i,values:order.map(j=>table.rows[j][c.i])}));
-  return {years:[null],labels:order.map(axis.label),positions:order.map(axis.at),series,measure:fields[0]};
+  return {years:[null],labels:order.map(j=>axis.dates&&table.rawRows?.[j]?.[0]||axis.label(j)),positions:order.map(axis.at),series,measure:fields[0]};
 }
 
 export function ordinary({options,table}){

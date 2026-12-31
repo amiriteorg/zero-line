@@ -39,7 +39,27 @@ export function player(area,plan,night=true,previous){
   canvas.setAttribute('role','group');
   area.classList.add('moving');
   area.replaceChildren(canvas,status);
-  const ctx=canvas.getContext('2d');
+  const tiles=[canvas];
+  // Limit each backing store independently of the height of the article.
+  function paintChart(){
+    const limit=Math.floor(Math.min(8192/scale,12000000/(w*scale*scale)));
+    const count=Math.ceil(current.h/limit);
+    while(tiles.length>count) tiles.pop().remove();
+    for(let i=0;i<count;i++){
+      if(!tiles[i]){
+        const tile=document.createElement('canvas');
+        tile.setAttribute('aria-hidden','true');
+        tiles.at(-1).after(tile);
+        tiles.push(tile);
+      }
+      const tile=tiles[i];
+      const height=Math.min(limit,current.h-i*limit);
+      if(tile.width!==Math.round(w*scale)) tile.width=Math.round(w*scale);
+      if(tile.height!==Math.round(height*scale)) tile.height=Math.round(height*scale);
+      tile.style.height=height+'px';
+      paint(tile.getContext('2d'),current,scale,i*limit);
+    }
+  }
   const end=plan.data.years.length-1;
   const elements=new Map();
   const switching=previous&&previous.data.kind!==plan.data.kind;
@@ -97,7 +117,7 @@ export function player(area,plan,night=true,previous){
         if(target) current.dot(target.x,mix(current.bottom,target.y,state.grow),4,current.c.blue,1-state.grow);
       }
     }
-    paint(ctx,current,scale);
+    paintChart();
     if(leaving) return;
     for(const bounds of current.controls){
       const {id,x,y,width,height,label}=bounds;
@@ -181,7 +201,7 @@ export function player(area,plan,night=true,previous){
     if(state.grow<1) return;
     const box=canvas.getBoundingClientRect();
     const x=(event.clientX-box.left)*w/box.width;
-    const y=(event.clientY-box.top)*h/box.height;
+    const y=(event.clientY-box.top)*w/box.width;
     const hit=selectPoint(current.targets,x,y);
     if(hit?.time!=null&&!state.playing&&!settling){
       if(event.pointerType==='mouse') previewTime??=state.time;
@@ -191,13 +211,18 @@ export function player(area,plan,night=true,previous){
     state.row=hit?.row;
     if(changed||hit?.index!==state.focus||current.time!==state.time) select(hit?.index);
   }
-  canvas.onpointermove=canvas.onpointerdown=point;
-  canvas.onpointerleave=e=>{
+  function observePointer(e){
+    if(e.target.tagName==='CANVAS') point(e);
+  }
+  area.addEventListener('pointermove',observePointer);
+  area.addEventListener('pointerdown',observePointer);
+  function leave(e){
     if(e.pointerType==='mouse'&&state.focus!=null){
       endPreview();
       select(undefined);
     }
   };
+  area.addEventListener('pointerleave',leave);
   canvas.onkeydown=e=>{
     const key=e.key;
     if(key===' '||key==='Enter') action('play');
@@ -216,7 +241,7 @@ export function player(area,plan,night=true,previous){
     else return;
     e.preventDefault();
   };
-  const height=()=>area.hasAttribute('data-full')?Math.max(500,area.clientHeight):dimensions(w);
+  const height=()=>area.hasAttribute('data-full')?Math.max(320,area.clientHeight):dimensions(w);
   function resize(){
     w=Math.max(280,area.clientWidth);
     h=height();
@@ -270,6 +295,9 @@ export function player(area,plan,night=true,previous){
       size.disconnect();
       observer.disconnect();
       motion.removeEventListener('change',reduce);
+      area.removeEventListener('pointermove',observePointer);
+      area.removeEventListener('pointerdown',observePointer);
+      area.removeEventListener('pointerleave',leave);
       area.classList.remove('moving');
       area.replaceChildren();
     }

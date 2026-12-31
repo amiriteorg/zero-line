@@ -19,7 +19,7 @@ export function header(plan,w,h,state){
   const index=Math.floor(time);
   const between=!Number.isInteger(time);
   const when=data.years[index];
-  const {format,words}=formatting(project,data);
+  const {format,words,tick}=formatting(project,data);
   const title=words(project.title||data.kind);
   let y=phone?24:Math.round(h*.052);
   const room=w-2*pad;
@@ -42,16 +42,25 @@ export function header(plan,w,h,state){
   const source=[project.footnote,project.source?'Source: '+project.source:''].filter(Boolean).join('   ·   ');
   const credit=wrap(source,room,12);
   const footer=h-18-(credit.length-1)*16;
-  credit.forEach((s,i)=>text(s,pad,footer+16*i,12,c.quiet));
+  credit.forEach((s,i)=>text(s,pad,footer+16*i,12,c.quiet,'start',{role:'credit'}));
   const rail=(credit.length?footer-40:h-32);
   const bottom=rail-(data.kind==='lights'?94:65)+(!end&&data.kind!=='flow'?50:0);
   return Object.assign(f,{title,plan,data,phone,pad,left:pad,right:w-pad,top:y+(phone?28:40),
-    bottom,rail,time,end,grow,between,when,state,format,focus:state.focus??plan.focus});
+    bottom,rail,time,end,grow,between,when,state,format,tick,focus:state.focus??plan.focus});
+}
+
+export function room(f,height){
+  const extra=Math.max(0,Math.ceil(f.top+height-f.bottom));
+  if(!extra) return;
+  f.h+=extra;
+  f.bottom+=extra;
+  f.rail+=extra;
+  for(const item of f.items) if(item.role==='credit') item.y+=extra;
 }
 
 export function timeline(f){
   const {c,text,dot,line,pad,w,rail,time,end,phone,between,when,state}=f;
-  line(f.baseline??pad,f.bottom,w-pad,f.bottom,c.ink,1.15);
+  if(!f.noBaseline) line(f.baseline??pad,f.bottom,w-pad,f.bottom,c.ink,1.15);
   if(!end&&f.data.kind!=='flow') return;
   const playing=state.playing;
   const x=pad+17;
@@ -101,9 +110,11 @@ export function ticks(f,values,position,label){
     if(i!==last&&(i%step||last-i<step*.68)) continue;
     const s=label(values[i]);
     const half=width(s,12,true)*.5;
-    const x=clamp(position(i),f.pad+half,f.w-f.pad-half);
-    if(x-half<right+5) continue;
-    text(s,x,bottom+20,12,c.quiet,'middle',{mono:true,role:'tick'});
-    right=x+half;
+    const x=position(i);
+    const align=x-half<f.pad?'start':x+half>f.w-f.pad?'end':'middle';
+    const start=x-half*(align==='start'?0:align==='end'?2:1);
+    if(start<right+5) continue;
+    text(s,x,bottom+20,12,c.quiet,align,{mono:true,role:'tick'});
+    right=start+2*half;
   }
 }

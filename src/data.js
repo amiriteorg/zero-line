@@ -70,7 +70,7 @@ export function parseTable(original, { restore = false, locale: givenLocale, hea
       end--;
       continue;
     }
-    if (cells.length === 1 && (/^(note|source|kilde)\s*:/i.test(cells[0]) || !rows[end - 1]?.some(Boolean))) {
+    if (cells.length === 1 && (/^(note|source|kilde|quelle|fuente)\s*:/i.test(cells[0]) || !rows[end - 1]?.some(Boolean))) {
       end--;
       continue;
     }

@@ -45,10 +45,12 @@ export function domain(values){
   }
   const span=(high-low)||1;
   const base=10**Math.floor(Math.log10(span/4));
-  const step=[1,2,2.5,5,10].find(n=>n*base>=span/5)*base;
+  const whole=values.every(v=>!Number.isFinite(v)||Number.isInteger(v));
+  const steps=[1,2,2.5,5,10].map(n=>n*base);
+  const step=steps.find(n=>n>=span/5&&(!whole||Number.isInteger(n)))||1;
   const min=Math.floor(low/step)*step;
   const max=Math.ceil((low===high?1:high)/step)*step;
-  const ticks=Array.from({length:Math.round((max-min)/step)+1},(_,i)=>+(min+i*step).toPrecision(8));
+  const ticks=Array.from({length:Math.round((max-min)/step)+1},(_,i)=>+(min+i*step).toPrecision(14));
   return {min,max,ticks};
 }
 const sources=['Wind','Solar','Hydro','Bioenergy','Other renewables','Nuclear','Gas','Coal','Other fossil'];

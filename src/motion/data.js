@@ -34,9 +34,14 @@ export function apportion(parts){
   return counts;
 }
 
+export function categoryAxis(first){
+  return first.period==='monthName'||/^(month|weekday|day of week|quarter|age|age group|måned|ugedag|kvartal|alder|monat|wochentag|quartal|alter|mois|jour|trimestre|âge|mes|día|edad)$/i.test(first.name.trim());
+}
+
 export function seriesTable({rows,columns}){
   const fields=columns.map((_,i)=>i).filter(i=>i&&numeric(columns[i]));
   const wide=fields.filter(i=>year(columns[i].name)).sort((a,b)=>columns[a].name-columns[b].name);
+  if(categoryAxis(columns[0])) return;
   if(wide.length>=2&&!rows.every(r=>year(r[0]))){
     return {
       years:wide.map(i=>+columns[i].name),

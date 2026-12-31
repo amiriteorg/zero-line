@@ -79,6 +79,11 @@ function newProject(text, name = "Your data") {
   project = { format: "zero-line", version: 1, original: text, corrections: [], table, title: name, subtitle: "", source: "", options: {kind:"lines",percent:table.columns.some(c=>c.type==="percent")} };
   if(full) Object.assign(project.options,{live:true,night:dark});
   if(name==='Your data'){
+    const title=table.excluded.find(e=>e.kind==='title')?.cells.find(Boolean);
+    const source=table.excluded.find(e=>e.kind==='note'&&e.cells.some(c=>/^(source|kilde|quelle|fuente)\s*:/i.test(c)))?.cells.find(Boolean);
+    if(title) project.title=title;
+    if(source) project.source=source.replace(/^[^:]+:\s*/,'');
+    if(title||source) project.captions={title:!!title,source:!!source};
     const [kind,why]=suggestion(table);
     project.options.kind=chosen||kind;
     if(chosen) project.options.manual=true;
@@ -140,6 +145,13 @@ function layout(value){
 }
 const desk=studio({
   update,importData,
+  removeCaptions(){
+    remember();
+    if(project.captions.title) project.title='Your data';
+    if(project.captions.source) project.source='';
+    delete project.captions;
+    render();
+  },
   scene:()=>active?.current,
   plan:()=>active?.plan,
   project:()=>project,

@@ -1,9 +1,10 @@
+import {categoryAxis} from './motion/data.js';
 import {horizontal} from './time.js';
 
 export const numericField=c=>c.type==='number'||c.type==='percent';
 
 export function across(table){
-  return table.columns.length>2&&table.columns[0].type==='text'&&
+  return table.columns.length>2&&
     table.columns.slice(1).every(c=>/^\d{4}$/.test(c.name)&&numericField(c));
 }
 
@@ -15,6 +16,7 @@ function unit(c){
 }
 
 export function suggestion(table){
+  if(categoryAxis(table.columns[0])&&across(table)) return ['lines','One line per year, in row order.'];
   if(horizontal(table).time) return ['lines','Lines show change across years or dates.'];
   if(across(table)) return ['arrows','Arrows compare the first and last year. Swap to see all years as lines.'];
   const fields=table.columns.slice(1).filter(numericField);

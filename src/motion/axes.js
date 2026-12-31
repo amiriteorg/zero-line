@@ -21,7 +21,7 @@ export function position(scale,a,b){
 
 export function grid(f,scale,right=f.right){
   const size=f.phone?11:12;
-  const format=v=>f.format(v,f.data.unit);
+  const format=v=>f.tick(v,f.data.unit);
   const left=f.left+Math.max(...scale.ticks.map(v=>width(format(v),size,true)))+10;
   const y=position(scale,f.bottom,f.top);
   for(const v of scale.ticks){
@@ -52,11 +52,13 @@ export function numericLabels(f,scale,left,right){
   let edge=f.pad;
   const size=f.phone?11:12;
   for(const value of scale.ticks){
-    const s=f.format(value,f.data.unit);
+    const s=f.tick(value,f.data.unit);
     const half=width(s,size,true)/2;
-    const center=clamp(x(value),left+half,right-half);
-    if(center-half<edge) continue;
-    f.text(s,center,f.bottom+21,size,f.c.quiet,'middle',{mono:true,role:'axis'});
-    edge=center+half+7;
+    const center=x(value);
+    const align=center-half<f.pad?'start':center+half>f.w-f.pad?'end':'middle';
+    const start=center-(align==='end'?2:align==='middle'?1:0)*half;
+    if(start<edge) continue;
+    f.text(s,center,f.bottom+21,size,f.c.quiet,align,{mono:true,role:'axis'});
+    edge=start+2*half+7;
   }
 }

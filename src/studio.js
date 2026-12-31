@@ -16,6 +16,7 @@ function suggestions(project){
   const first=suggestion(table)[0];
   const ideas=time?['lines',time.series.length>1?'bars':'area','small','vertical']:
     fields===2?['grouped','dots','arrows','scatter']:fields>2?['clusters','stacked','scatter']:['bars','vertical','table'];
+  if(table.rows.length>60&&!time) ideas.unshift('table');
   if(time?.series.length>10) ideas.unshift('climb','zero','bars');
   if(time?.series.length===1) ideas.splice(2,0,'columns');
   if(project.example==='denmark-by-source.csv') ideas.unshift('stream','columns','lights');
@@ -41,12 +42,12 @@ function miniature(plan){
   const ctx=canvas.getContext('2d');
   const original=document.createElement('canvas');
   original.width=f.w;
-  original.height=f.h;
+  original.height=Math.min(1200,f.h);
   f.items=f.items.filter(item=>!['title','year'].includes(item.role)&&
     (item.type!=='text'||item.y>=f.top-12&&item.y<f.rail-8));
   paint(original.getContext('2d'),f);
   const top=Math.max(0,f.top-15);
-  ctx.drawImage(original,0,top,680,f.bottom+26-top,0,0,680,340);
+  ctx.drawImage(original,0,top,680,Math.min(original.height,f.bottom+26)-top,0,0,680,340);
   return canvas;
 }
 
@@ -66,13 +67,14 @@ function button(text,action){
   return el;
 }
 
-export function studio({scene,plan,project,update,importData,switchLayout}){
+export function studio({scene,plan,project,update,importData,switchLayout,removeCaptions}){
   let panel,trigger,timer;
   const edit=$('#edit-mark');
   const preview=$('#preview');
   const cards=$('#previews');
   function close(focus=false){
     if(!panel) return;
+    if(panel===cards) document.body.style.removeProperty('--tray');
     if(panel.classList.contains('tool')) panel.hidden=true;
     else panel.classList.remove('open');
     trigger?.setAttribute('aria-expanded','false');
@@ -130,6 +132,7 @@ export function studio({scene,plan,project,update,importData,switchLayout}){
     for(const el of document.querySelectorAll('[data-run]')) el.disabled=$('#'+el.dataset.run).disabled;
     $('#quick-export').disabled=empty;
     if(empty) warn(preview.textContent);
+    if(panel===cards) suggest(p);
     $('#choose-highlight')?.remove();
     const plot=plan();
     if(plot&&(plot.data.fieldsFromRows||!['columns','clusters','stacked','lights','stream','flow'].includes(p.options.kind))){
@@ -222,24 +225,64 @@ export function studio({scene,plan,project,update,importData,switchLayout}){
     update('kind',kind);
     if(project().title==='Your data') headline(innerWidth*.04,70);
   }
+  function reserve(){
+    if(panel===cards) document.body.style.setProperty('--tray',Math.ceil(cards.getBoundingClientRect().height+8)+'px');
+  }
+  new ResizeObserver(reserve).observe(cards);
+  function importReview(p){
+    const line=document.createElement('div');
+    line.id='import-review';
+    line.setAttribute('role','status');
+    const t=p.table;
+    const gaps=[];
+    for(const [j,row] of t.rows.entries()){
+      for(const [i,value] of row.entries()){
+        if(i&&value==null&&numericField(t.columns[i])) gaps.push(t.columns[i].name+' ('+row[0]+')');
+      }
+    }
+    if(gaps.length){
+      line.append(gaps.length+(gaps.length===1?' cell':' cells')+' left out. '+gaps.slice(0,4).join(', ')+(gaps.length>4?' and '+(gaps.length-4)+' more':'')+'. ');
+    }
+    if(p.captions){
+      const what=['title','source'].filter(key=>p.captions[key]).join(' and ');
+      line.append('Used the '+what+' from your table. ');
+      const undo=button('Remove '+what,removeCaptions);
+      undo.id='remove-captions';
+      line.append(undo);
+    }
+    const report=$('#import-report');
+    for(const item of report.childNodes){
+      if(item.nodeName==='BUTTON'){
+        line.append(button(item.textContent,()=>item.click()));
+      }else if(/converted to | uses |No headings detected/.test(item.textContent)){
+        line.append(item.textContent);
+      }
+    }
+    if(t.hasHeadings===false) line.append(button($('#headings').textContent,()=>$('#headings').click()));
+    if(t.rows.length>60&&!seriesTable(t)) line.append('For a long list, try a searchable table. ');
+    return line;
+  }
   function suggest(p){
     close();
     $('#clipboard').value='';
-    cards.replaceChildren();
+    const choices=document.createElement('div');
+    choices.id='choices';
+    cards.replaceChildren(importReview(p),choices);
     for(const plan of suggestions(p)){
       const kind=plan.data.kind;
       const option=button(label(kind),()=>choose(kind));
       option.dataset.chart=kind;
       option.prepend(miniature(plan));
-      cards.append(option);
+      choices.append(option);
     }
-    if(!cards.children.length){
+    if(!choices.children.length){
       $('#show-data').click();
       warn('Choose a numeric column for the chart.');
       return;
     }
     show(cards);
-    cards.firstChild.focus({preventScroll:true});
+    reserve();
+    choices.firstChild.focus({preventScroll:true});
   }
   $('#show-types').onclick=e=>{
     if(!show(edit,e.currentTarget)) return;
@@ -257,7 +300,7 @@ export function studio({scene,plan,project,update,importData,switchLayout}){
   preview.addEventListener('click',event=>{
     if(!editor()||event.target.tagName!=='CANVAS') return;
     const f=scene();
-    const box=event.target.getBoundingClientRect();
+    const box=preview.querySelector('canvas').getBoundingClientRect();
     const x=event.clientX-box.left,y=event.clientY-box.top;
     const text=textAt(f,x,y);
     if(text?.role==='title'){

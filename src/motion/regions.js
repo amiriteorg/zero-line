@@ -86,7 +86,7 @@ export function regions(f){
   for(const [i,fill] of colors.entries()){
     const x=phone?f.left+i*(right-f.left)/5:infoX;
     const y=phone?keyY:keyY+i*33;
-    const label=(i===0?'<':'≥')+f.format(limits[Math.max(0,i-1)]);
+    const label=(i===0?'<':'≥')+f.tick(limits[Math.max(0,i-1)]);
     f.rect(x,y,phone?(right-f.left)/5-2:22,phone?6:13,fill);
     f.text(label,phone?x:x+33,phone?y+21:y+7,phone?11:14,c.quiet,'start',{mono:true});
   }

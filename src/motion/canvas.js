@@ -8,9 +8,9 @@ function trace(path,points){
   }
 }
 
-export function paint(ctx,frame,scale=1){
+export function paint(ctx,frame,scale=1,dy=0){
   const {w,h,items,c}=frame;
-  ctx.setTransform(scale,0,0,scale,0,0);
+  ctx.setTransform(scale,0,0,scale,0,-dy*scale);
   ctx.globalAlpha=1;
   ctx.fillStyle=c.page;
   ctx.fillRect(0,0,w,h);

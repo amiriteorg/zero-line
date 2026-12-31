@@ -12,9 +12,10 @@ body.studio{
 .studio header,.studio .stage>.row{display:none}
 .studio main,.studio .stage{display:block;margin:0;padding:0;border:0;height:auto;overflow:visible}
 .studio #preview{
-  margin:0;width:100%;height:calc(100dvh - var(--bar) - var(--desk));min-height:500px;
+  margin:0;width:100%;height:calc(100dvh - var(--bar) - var(--desk) - var(--tray,0px));min-height:320px;
   background:var(--paper);box-shadow:none;
 }
+.studio #preview.moving{overflow:auto}
 .studio #preview:not(.moving){display:grid;place-items:center;padding:24px;color:var(--muted)}
 .studio #studio-bar,.studio #desk{
   display:flex;align-items:center;padding:0 var(--inset);gap:10px;
@@ -28,7 +29,7 @@ body.studio{
   content:'';width:26px;height:12px;border-bottom:1.5px solid currentColor;margin:0 10px 6px 0;
   background:radial-gradient(circle at 70% calc(100% - 4px),var(--accent) 4px,transparent 4.5px);
 }
-.studio #desk{height:var(--desk);border-top:1px solid var(--border)}
+.studio #desk{margin-top:var(--tray,0px);height:var(--desk);border-top:1px solid var(--border)}
 .studio :is(#studio-bar,#desk) button{
   background:transparent;border-color:transparent;padding:8px 11px;color:var(--muted);
   white-space:nowrap;letter-spacing:-.15px;
@@ -67,9 +68,12 @@ body.studio{
 .studio #clipboard{font:13px/1.45 "Geist Mono",monospace}
 .studio #previews:not([hidden]){
   left:50%;transform:translateX(-50%);bottom:var(--desk);padding:12px;
-  display:flex;gap:12px;width:min(900px,96vw);
+  width:min(900px,96vw);
 }
-.studio #previews button{
+.studio #choices{display:flex;gap:12px}
+.studio #import-review:not(:empty){font-size:14px;color:var(--ink);margin-bottom:8px;max-height:14dvh;overflow:auto}
+.studio #import-review button{display:inline;padding:2px 6px;margin:0 6px 0 0;color:var(--accent);min-height:30px}
+.studio #choices button{
   min-width:0;flex:1;margin:0;padding:6px 6px 10px;text-align:left;
   color:var(--ink);font-weight:610;background:var(--paper);
 }
@@ -86,8 +90,9 @@ body.studio{
   .studio :is(#studio-bar,#desk) button{font-size:13px;padding:6px}
   .studio #desk #paste-start{font-size:15px;margin-left:0}
   .studio #desk #show-types{max-width:20vw}
-  .studio #previews{gap:4px;padding:6px}
-  .studio #previews button{font-size:13px;padding:3px 3px 8px;overflow-wrap:anywhere}
+  .studio #previews:not([hidden]){padding:6px}
+  .studio #choices{gap:4px}
+  .studio #choices button{font-size:13px;padding:3px 3px 8px;overflow-wrap:anywhere}
   .studio #data-panel{left:0;right:0}
 }
 @media(max-width:370px){
