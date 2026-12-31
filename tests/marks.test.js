@@ -28,3 +28,12 @@ test('named energy sources keep distinct colours in each view and each simulatio
     }
   }
 });
+test('negative labels sit outside the negative end',()=>{
+  const table=parseTable('City,Change\nHill,-12.75\nPark,8');
+  for(const w of [320,600,900]){
+    const svg=draw({table,options:{kind:'bars'}},w);
+    const label=tags(svg,'text','amount')[1];
+    assert.equal(label['text-anchor'],'end');
+    assert.ok(+label.x<+tags(svg,'rect','bar')[1].x);
+  }
+});

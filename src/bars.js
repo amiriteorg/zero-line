@@ -62,8 +62,10 @@ export function bars(ctx){
   }
   const combined=stack||o.kind==='columns';
   const above=w<460||names>w*.32;
-  const left=pad+(above?0:names+14);
-  const end=w-pad-(combined?0:Math.max(...data.flatMap(d=>d.values.map((v,i)=>measure(value(v,single?metric:i+1)))))+10);
+  const gutter=negative=>combined?0:Math.max(0,...data.flatMap(d=>d.values.map((v,i)=>
+    Number.isFinite(v)&&(v<0)===negative?measure(value(v,single?metric:i+1))+10:0)));
+  const left=pad+(above?0:names+14)+gutter(true);
+  const end=w-pad-gutter(false);
   const x=v=>left+(end-left)*(v-min)/(max-min);
   const direct=items.map(([name],i)=>stack&&x(data[0]?.values[i])-x(0)>measure(name)+8);
   const keys=items.filter((_,i)=>!direct[i]);
@@ -135,7 +137,7 @@ export function bars(ctx){
           text(center,at+13,label,foreground,'middle',12,'class="part"');
         }
       }
-      if(!combined) text(Math.max(x(0),x(v))+6,at+(grouped?11:13),value(v,single?metric:i+1),ink,'start',12,'class="amount"');
+      if(!combined) text(x(v)+(v<0?-6:6),at+(grouped?11:13),value(v,single?metric:i+1),ink,v<0?'end':'start',12,'class="amount"');
     });
     if(above) line(x(0),y,x(0),y+groupHeight,muted,'class="zero"');
     y+=groupHeight+16+(above?16:0);
