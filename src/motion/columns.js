@@ -18,7 +18,7 @@ function selected(f){
 
 function key(f,fields){
   const {c,phone}=f;
-  const size=phone?11:13;
+  const size=phone&&!f.state.inset?11:13;
   let x=f.left;
   const focus=selected(f);
   const limit=phone?10:16;
@@ -51,7 +51,7 @@ function key(f,fields){
 }
 
 function panels(f,rows,stacked,annual){
-  const size=f.phone?11:13;
+  const size=f.phone&&!f.state.inset?11:13;
   const span=f.right-f.left;
   const above=stacked&&f.phone;
   const nameSpace=stacked&&!above?Math.min(span*.3,230):0;

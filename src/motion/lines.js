@@ -70,10 +70,10 @@ export function lines(f){
   const limit=phone?Math.min(94,f.w*.29-14):Math.min(196,f.w*.22-14);
   const space=14+Math.max(amount,Math.min(limit,widest));
   const annotate=guides(f);
-  const gap=phone?7:9;
+  const gap=phone?(f.state.inset&&data.series.length>5?3:7):9;
   const labels=data.series.map((s,i)=>{
     const lit=f.focus===i;
-    const size=lit?phone?14:18:phone?12:14;
+    const size=lit?phone?14:18:phone?(f.state.inset?13:12):14;
     const names=wrap(s.name,space-14,size);
     return {size,names,height:names.length*(size+3)+(lit?21:0)};
   });

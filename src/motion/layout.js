@@ -29,7 +29,7 @@ export function header(plan,w,h,state){
     text(s,pad,y+titleSize*.5,titleSize,c.ink,'start',{weight:590,role:'title'});
     y+=Math.ceil(titleSize*1.14);
   }
-  y+=10;
+  if(!state.inset) y+=10;
   const size=phone?14:16;
   const notes=[state.story?'':words(project.subtitle)];
   if(data.independent) notes.push(scaleNote+'.');
@@ -51,10 +51,10 @@ export function header(plan,w,h,state){
   if(footerYear) text(when,w-pad,h-20,18,c.ink,'end',{mono:true,role:'year'});
   const footer=h-18-(credit.length-1)*16;
   credit.forEach((s,i)=>text(s,pad,footer+16*i,12,c.quiet,'start',{role:'credit'}));
-  const rail=(credit.length?footer-40:h-32-(state.inset?.bottom||0));
+  const rail=state.inset?h-state.inset.bottom-20:credit.length?footer-40:h-32;
   const controls=!state.still&&(end||data.kind==='flow');
   const bottom=rail-(data.kind==='lights'?94:65)+(controls?0:50);
-  return Object.assign(f,{title,plan,data,phone,side,pad,left:pad,right:w-pad,top:y+(phone?28:40),
+  return Object.assign(f,{title,plan,data,phone,side,pad,left:pad,right:w-pad,top:y+(state.inset?18:phone?28:40),
     bottom,rail,time,end,grow,between,when,state,format,tick,focus:state.focus??plan.focus});
 }
 

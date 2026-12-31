@@ -20,7 +20,7 @@ export function scatter(f){
   const {plan,data,c,time,grow,phone}=f;
   const radius=data.series.length>=5?phone?10:15:phone?13:24;
   const a=data.xy[0],b=data.xy[1];
-  const size=phone?12:14;
+  const size=phone?(f.state.inset?13:12):14;
   f.top+=26;
   f.bottom-=30;
   const right=f.right-radius;

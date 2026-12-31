@@ -90,7 +90,7 @@ export function stream(f){
     }
     if(y(lo)-y(hi)<1) continue;
     const label=mode>.5&&mode<1.5?f.format(value/at(data.totals,time)*100,'%',1):f.format(value);
-    const size=phone?12:14;
+    const size=phone?(f.state.inset?13:12):14;
     const lines=wrap(name,limit-16,size);
     const separate=phone||width(name,size)+width(label,13,true)>limit-32;
     const depth=lines.length*(size+3)+(separate?17:0);

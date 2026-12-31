@@ -113,7 +113,7 @@ export function regions(f){
   if(grow<.85||plan.project.options.mapNames===false) return;
   for(const {index,name,x,y,span} of shapes){
     if(!span||!Number.isFinite(current[index])) continue;
-    const size=phone?11:13;
+    const size=phone&&!f.state.inset?11:13;
     const half=width(name,size)/2+4;
     const py=mix(f.bottom,y,grow);
     if(span<half||x-half<left-edge||x+half>right+edge||py>bottom-11) continue;

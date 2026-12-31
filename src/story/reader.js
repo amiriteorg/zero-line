@@ -1,6 +1,6 @@
 import {prepare,frame} from '../motion/frame.js';
 import {paint} from '../motion/canvas.js';
-import {transition} from './transition.js';
+import {passage,selectedTime,timeAt,yearText} from './transition.js';
 import {clamp} from '../motion/data.js';
 import {formatter} from '../numbers.js';
 
@@ -52,15 +52,21 @@ function chapter(pages,project,night){
   if(project.footnote) element(credit,'div','',project.footnote);
   if(project.source) element(credit,'div','','Source: '+project.source);
   const years=plan.data.years;
-  const selected=years.indexOf(project.moment?.year);
-  const time=selected<0?years.length-1:selected;
+  const time=selectedTime(plan);
   const state={story:true,night,time,mode:project.moment?.mode||0,still:true};
-  let w,h,scale,last,base;
-  function draw(strength){
-    if(last===strength) return;
-    last=strength;
-    const scene=frame(plan,w,h,{...state,...transition(strength)});
-    base=scene.bottom;
+  let w,h,scale,last,stamp;
+  function draw(position=time,opacity=1){
+    const key=position+' '+opacity;
+    if(last===key) return stamp;
+    last=key;
+    const scene=frame(plan,w,h,{...state,time:position});
+    stamp=yearText(years,position,scene.items.some(t=>t.role==='value'));
+    // Keep only one set of words visible while the marks dissolve.
+    const words=clamp(2*opacity-1);
+    intro.style.opacity=credit.style.opacity=String(words);
+    if(opacity<1){
+      for(const t of scene.items) if(t.type==='text') t.opacity=words/opacity;
+    }
     // Long charts stay at reading size and scroll as part of the article.
     const limit=Math.max(1,Math.floor(Math.min(8192/scale,12000000/(w*scale*scale))));
     const count=Math.ceil(scene.h/limit);
@@ -71,8 +77,18 @@ function chapter(pages,project,night){
       if(canvas.width!==Math.round(w*scale)) canvas.width=Math.round(w*scale);
       if(canvas.height!==Math.round(height*scale)) canvas.height=Math.round(height*scale);
       canvas.style.height=height+'px';
-      paint(canvas.getContext('2d'),scene,scale,i*limit);
+      const ctx=canvas.getContext('2d');
+      paint(ctx,scene,scale,i*limit);
+      if(opacity<1){
+        ctx.save();
+        ctx.resetTransform();
+        ctx.globalCompositeOperation='destination-in';
+        ctx.globalAlpha=opacity;
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.restore();
+      }
     }
+    return stamp;
   }
   function size(height){
     w=figure.clientWidth;
@@ -82,12 +98,9 @@ function chapter(pages,project,night){
     h=Math.max(min,Math.floor(free));
     scale=Math.min(3,window.devicePixelRatio||1);
     last=null;
-    draw(1);
+    draw();
   }
-  function baseline(){
-    return figure.offsetTop+base;
-  }
-  return {section,leaf,draw,size,baseline,year:years[time],project};
+  return {section,leaf,intro,draw,size,plan,time,year:years[time],project};
 }
 
 // Offsets are measured in the scroll container, including any extra space
@@ -97,7 +110,6 @@ export function mount(root,charts){
   root.classList.toggle('paper',!night);
   root.innerHTML=`<div class="bar meterbar"><span class="counter"></span><div class="marks" aria-hidden="true"></div><span class="year"></span></div>
     <div class="pages" tabindex="0" role="region" aria-label="Scroll through the story"></div>
-    <div class="bridge" hidden><i></i></div>
     <nav class="bar moves" aria-label="Story"><button class="back" aria-label="Previous step">←</button>
     <button class="data">View data</button><button class="next"></button></nav>
     <div class="spoken" aria-live="polite"></div><dialog aria-label="Chart data"></dialog>`;
@@ -106,9 +118,9 @@ export function mount(root,charts){
   const next=get('.next');
   const back=get('.back');
   const dialog=get('dialog');
-  const bridge=get('.bridge');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const cards=charts.map(step=>chapter(pages,step,night));
+  const paths=cards.map((card,i)=>passage(cards[i-1],card));
   const marks=charts.map(()=>element(get('.marks'),'i',''));
   const last=cards.length-1;
   let current=-1,height=0,width=0,pending=0,stills=false,disposed=false;
@@ -138,30 +150,28 @@ export function mount(root,charts){
     const active=cards[index];
     fraction=active.extra?clamp((y-active.start)/active.extra):0;
     announce(index);
-    bridge.hidden=true;
-    if(stills) return;
-    // Leave room to read at each end. Collapse towards the shared zero
-    // line, then grow the incoming chart. No clock or queued transitions.
-    const t=clamp((distance-.04)/.92);
-    const strength=Math.abs(t*2-1);
+    if(stills){
+      get('.year').textContent=active.year??'';
+      return;
+    }
+    const path=paths[i+1];
+    // Fade unlike pictures in place. Once a line chart appears, trace its
+    // history. Matching charts use the entire drag to travel between years.
+    const blend=path?.fade?clamp((distance-.2)/.6):0;
+    const progress=path?.travel?distance:clamp((distance-.5)*2);
+    const moving=path&&(path.travel||path.from!==path.to);
+    const position=moving?timeAt(path,progress):null;
+    const snapped=position!=null&&Math.abs(position-Math.round(position))<.02?Math.round(position):position;
     for(const [j,card] of cards.entries()){
-      const visible=j===index;
-      card.section.inert=!visible;
-      card.leaf.style.visibility=visible?'visible':'hidden';
-      if(!visible) continue;
+      const opacity=path?.fade?(j===i?1-blend:j===i+1?blend:0):Number(j===index);
+      card.section.inert=j!==index;
+      card.leaf.style.visibility=opacity?'visible':'hidden';
+      if(!opacity) continue;
       const shift=j===i?distance*height:(distance-1)*height;
       card.leaf.style.transform='translateY('+shift+'px)';
-      card.leaf.style.opacity=String(clamp(strength*3));
-      card.draw(strength);
-    }
-    if(strength<.5){
-      bridge.hidden=false;
-      const from=cards[i].base-cards[i].extra;
-      const to=cards[i+1].base;
-      const y=from+(to-from)*clamp((t-.36)/.28);
-      bridge.style.top=pages.offsetTop+clamp(y,30,height-30)+'px';
-      bridge.style.opacity=String(1-strength*2);
-      bridge.firstChild.style.left=(12+76*t)+'%';
+      const playing=moving&&(path.travel||j===i+1);
+      const label=card.draw(playing?snapped:card.time,opacity);
+      if(path?.fade?j===(blend<.5?i:i+1):j===index) get('.year').textContent=label;
     }
   }
   function resize(force=false){
@@ -173,13 +183,23 @@ export function mount(root,charts){
     height=pages.clientHeight;
     stills=motion.matches;
     root.classList.toggle('stills',stills);
+    for(const card of cards) card.intro.style.minHeight='';
+    for(let i=0;i<cards.length;){
+      let j=i+1;
+      while(paths[j]?.travel) j++;
+      const group=cards.slice(i,j);
+      if(group.length>1){
+        const depth=Math.max(...group.map(card=>card.intro.getBoundingClientRect().height));
+        for(const card of group) card.intro.style.minHeight=depth+'px';
+      }
+      i=j;
+    }
     for(const card of cards){
       card.section.inert=false;
       card.leaf.removeAttribute('style');
       card.size(height);
     }
     for(const card of cards){
-      card.base=card.baseline();
       card.start=card.section.offsetTop;
       card.extra=Math.max(0,card.section.offsetHeight-height);
     }

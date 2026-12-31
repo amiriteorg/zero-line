@@ -21,16 +21,16 @@ async function ready(p){
 }
 async function record(p,title,w,h,story=false){
   const base=folder+title;
-  const count=story?900:300;
+  const count=story?1110:300;
   await p.choose('#film-size',w+' × '+h);
   await ready(p);
   console.log(title,await p.text('#film-status'));
   save(base+'-editor.png',await p.screenshot());
-  for(const [name,n] of [['first',0],['middle',count/2],['last',count-1]]){
+  for(const [name,n] of [['first',0],['middle',story?555:120],['last',count-1]]){
     await p.eval('document.querySelector("#film-frame").focus()');
     if(name==='middle'){
       const box=await p.rect('#film-frame');
-      await p.point([box.left+box.width/2,box.top+box.height/2]);
+      await p.point([box.left+box.width*n/count,box.top+box.height/2]);
     }
     if(name==='last') await p.key('End');
     let position=+await p.value('#film-frame');

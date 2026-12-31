@@ -1,5 +1,6 @@
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
+import {passage,printSize,startTime} from './film-motion.mjs';
 import {parsePDF} from '../lib/pdfparse.mjs';
 import {tags} from './tools.mjs';
 import {stories,source} from './story-examples.mjs';
@@ -61,7 +62,7 @@ export function inspect({check,base,movie,w,h,count,table,words,story}){
   check(s.width===w&&s.height===h&&s.codec_name===(movie.endsWith('.mp4')?'h264':'vp8'),'decoded dimensions and codec',w+' × '+h+' '+s.codec_name);
   check(s.avg_frame_rate==='30/1'&&+s.nb_read_frames===count&&+meta.format.duration===count/30&&
     meta.frames.every((f,i)=>Math.abs(+f.pts_time-i/30)<.00051),'frame count, duration and every timestamp',s.nb_read_frames+' frames, '+meta.format.duration+' s');
-  const indices=story?[0,450,899]:[0,135,150,165,299];
+  const indices=story?[0,555,1109]:[0,75,120,165,299];
   const data=ffmpeg(movie,'-vf',select(indices),'-fps_mode','passthrough',...rgb);
   const bytes=w*h*3;
   check(data.length===bytes*indices.length,'decoded every selected frame');
@@ -74,10 +75,11 @@ export function inspect({check,base,movie,w,h,count,table,words,story}){
     const svg=readFileSync(base+'-'+name+'.svg','utf8');
     const text=tags(svg,'text').map(t=>t.text).join(' ');
     const labels=story?[excerpts[i].title,excerpts[i].sentence,source]:words;
-    if(n===135||n===165){
+    if(n===75||n===165){
       check(actualChange(pixels,data.subarray((i-1)*bytes,i*bytes)), 'moving bar in frame '+n+' differs from the preceding sample');
     }else check(labels.every(s=>text.includes(s))&&!svg.includes('<image'),'vector headline, sentence and source at '+name);
-    if(n===0||n===count/2||n===count-1){
+    if(n===0||n===(story?555:120)||n===count-1){
+      printSize(check,svg,w>h?844:390);
       const mae=difference(pixels,base+'-'+name+'.png');
       check(mae<4,name+' decoded picture vs saved still, mean error out of 255',mae.toFixed(3));
     }
@@ -89,7 +91,9 @@ export function inspect({check,base,movie,w,h,count,table,words,story}){
   }
   const [page]=parsePDF(readFileSync(base+'-middle.pdf'));
   check(page.texts.length>6&&page.paths.length>2&&Math.abs(page.width/page.height-w/h)<.001,'middle frame PDF contains letters and paths');
-  const shots=story?[0,292,308,450,592,608,899]:indices;
+  if(story) passage(check,base,movie,w,h);
+  else startTime(check,movie,w,readFileSync(base+'-first.svg','utf8'));
+  const shots=story?[0,249,375,555,717,837,1109]:indices;
   const bw=w>h?420:story?208:290;
   ffmpeg(movie,'-vf',select(shots)+',scale='+bw+':-2,tile='+shots.length+'x1:padding=3:color=gray','-frames:v','1',base+'-sheet.png');
 }
