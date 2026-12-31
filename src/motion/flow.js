@@ -81,17 +81,20 @@ export function flow(f){
   }
   for(const [side,list] of [left,right].entries()){
     const x=side?x1:x0;
+    let last=-Infinity;
     for(const node of list.rows){
       const i=side?count+node.i:node.i;
       const lit=selected===i||data.links.some((l,j)=>values[j]&&active(l,j)&&(side?l.to:l.from)===node.i);
       const ink=side?c.ink:color(c,node.name,node.i,f.focus);
       const value=(side?rightTotals:leftTotals)[node.i];
       f.rect(x-(side?0:4),Y(node.lo),4,node.extent*grow,ink,lit?1:.33,{role:side?'to':'from',record:[node.i,value]});
-      if(grow>.8){
+      const center=Y(node.y);
+      if(grow>.12&&center-node.height/2>last+3&&center+node.height/2<=bottom+.01){
+        last=center+node.height/2;
         const tx=x+(side?11:-11);
-        const first=node.y-(node.lines.length-1)*(size+2)/2;
+        const first=center-(node.lines.length-1)*(size+2)/2;
         node.lines.forEach((s,j)=>f.text(s,tx,first+j*(size+2),size,lit?c.ink:c.quiet,side?'start':'end',{weight:560}));
-        f.target(tx,node.y,i,node.name,value,{half:node.height/2});
+        f.target(tx,center,i,node.name,value,{half:node.height/2});
         f.target(x,Y(node.ideal),i,node.name,value,{half:node.extent*grow/2});
       }
     }

@@ -41,7 +41,8 @@ async function drawings(){
     await size(p,w,h);
     await p.eval('stage.timings('+w+','+h+')');
     await p.waitFor('window.stats!=null',30000);
-    const {fps,mean,p95,max}=await p.eval('window.stats');
+    const {fps,mean,p95,max,slow}=await p.eval('window.stats');
+    if(slow.length) console.log('Slow frames',JSON.stringify(slow));
     const detail=fps.toFixed(2)+' fps, mean '+mean.toFixed(2)+' ms, p95 '+p95.toFixed(2)+' ms, max '+max.toFixed(2)+' ms';
     check(w===390?max<8:Math.round(fps)>=60,w+' × '+h+' frame budget',detail);
   }
@@ -91,8 +92,9 @@ async function editor(){
       const rect=await r.rect(range);
       const at=t=>[rect.left+rect.width*t,rect.top+rect.height/2];
       await r.drag(at(.45),at(.23));
+      await sleep(360);
       const picked=+await r.value(range);
-      check(picked>=4&&picked<=7,name+' drag to the first quarter',String(picked));
+      check(Number.isInteger(picked)&&picked>=4&&picked<=7,name+' drag to the first quarter',String(picked));
     }
     await r.click(play);
     await sleep(600);
@@ -100,7 +102,9 @@ async function editor(){
     const interpolated=i===4||await r.eval(year+'.getAttribute("aria-valuetext").includes("interpolated")');
     await r.click(play);
     const paused=await r.eval('document.querySelector("[data-motion=play]").getAttribute("aria-label")==="Play"');
-    check(playing&&paused&&interpolated,name+' play, labelled interpolation and pause');
+    await sleep(360);
+    const settled=i===4||await r.eval('Number.isInteger(+'+year+'.value)&&!'+year+'.getAttribute("aria-valuetext").includes("interpolated")');
+    check(settled&&playing&&paused&&interpolated&&html.includes('Values between observations are interpolated'),name+' play, labelled interpolation and pause');
     if(i===2){
       await r.click('[data-motion=mode1]');
       await sleep(700);

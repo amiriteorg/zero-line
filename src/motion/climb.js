@@ -65,9 +65,10 @@ export function climb(f){
       if(i===focus) active={x:x(time),y:py,name:s.name,value:current};
     }
   }
+  const docked=active&&!phone&&grow>.98&&!f.state.playing&&time===f.end&&width(active.name,16)<f.w-f.pad-f.right-18;
   let last=-Infinity;
   for(const {name,y} of names.sort((a,b)=>a.y-b.y)){
-    if(y-last<19) continue;
+    if(y-last<19||docked&&y>active.y-28&&y<active.y+31) continue;
     f.line(f.right+2,y,f.right+11,y,c.quiet,1,.6);
     f.text(name,f.right+16,y,13,c.quiet);
     last=y;
@@ -82,7 +83,10 @@ export function climb(f){
   if(active&&grow>.4){
     f.dot(active.x,active.y,9,c.blue,.32);
     f.dot(active.x,active.y,4,c.ink);
-    callout(f,active.x,active.y,active.name,active.value);
+    if(docked){
+      f.text(active.name,f.right+16,active.y-10,16,c.ink,'start',{weight:640});
+      f.text(f.format(active.value),f.right+16,active.y+11,14,c.blue,'start',{mono:true,role:'value'});
+    }else callout(f,active.x,active.y,active.name,active.value);
   }
   ticks(f,data.years,x,String);
 }

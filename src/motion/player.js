@@ -10,8 +10,15 @@ function control(area,id,action){
   if(range){
     el.type='range';
     el.min=0;
-    el.step=1;
-    el.oninput=()=>action(id,+el.value);
+    el.step='any';
+    el.oninput=()=>action('seek',+el.value);
+    el.onchange=()=>action('settle');
+    el.onkeydown=e=>{
+      if(!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key)) return;
+      e.preventDefault();
+      const direction=['ArrowLeft','ArrowDown'].includes(e.key)?-1:1;
+      action(id,Math.round(+el.value)+direction);
+    };
   }else{
     el.type='button';
     el.onclick=()=>action(id);
@@ -45,7 +52,7 @@ export function player(area,plan,night=true,previous){
   const from=carry&&prior.targets.find(t=>t.index===prior.focus&&t.time==null);
   const delay=from ? .69 : prior ? .42 : 0;
   const state={night,phase:0,mode:0,playing:false,grow:motion.matches||same?1:0,time:end};
-  if(sameData) state.time=Math.min(end,previous.time);
+  if(sameData) state.time=Math.min(end,Math.round(previous.time));
   if(same){
     state.phase=previous.state.phase;
     state.mode=Math.round(previous.state.mode);
@@ -58,7 +65,14 @@ export function player(area,plan,night=true,previous){
   const description=plan.project.options.description||plan.project.title;
   canvas.setAttribute('aria-label',description+'. Up and down select a name. Left and right change the year. Space plays or pauses.');
   let current,w,h,scale,request,visible=false,disposed=false;
-  let introStart,last,transition;
+  let introStart,last,transition,settling;
+  function settle(){
+    state.playing=false;
+    const to=Math.round(state.time);
+    settling=null;
+    if(motion.matches||state.time===to) state.time=to;
+    else settling={from:state.time,to,start:performance.now()};
+  }
   function draw(){
     const elapsed=last==null||introStart==null?0:(last-introStart)/1000;
     const leaving=prior&&!motion.matches&&elapsed<.42&&state.grow<1;
@@ -83,7 +97,7 @@ export function player(area,plan,night=true,previous){
       if(el.getAttribute('aria-label')!==label) el.setAttribute('aria-label',label);
       if(id==='year'){
         el.max=end;
-        el.value=Math.round(state.time);
+        el.value=state.time;
         el.setAttribute('aria-valuetext',current.when+(current.between?' interpolated':''));
       }else if(id.startsWith('mode')) el.setAttribute('aria-pressed',String(+id.at(-1)===Math.round(state.mode)));
     }
@@ -104,6 +118,11 @@ export function player(area,plan,night=true,previous){
       state.mode=mix(transition.from,transition.to,progress);
       if(progress===1) transition=null;
     }
+    if(settling){
+      const progress=spring((now-settling.start)/320);
+      state.time=mix(settling.from,settling.to,progress);
+      if(progress===1) settling=null;
+    }
     if(state.playing){
       state.phase+=dt*.32;
       if(end){
@@ -112,15 +131,19 @@ export function player(area,plan,night=true,previous){
       }
     }
     draw();
-    if(state.grow<1||state.playing||transition) schedule();
+    if(state.grow<1||state.playing||transition||settling) schedule();
   }
   function action(id,value){
     state.grow=1;
-    if(id==='year'){
+    if(id==='settle') settle();
+    else if(id==='year'||id==='seek'){
+      settling=null;
       state.playing=false;
       state.time=clamp(value,0,end);
     }else if(id==='play'){
-      state.playing=!state.playing;
+      settling=null;
+      if(state.playing) settle();
+      else state.playing=true;
       if(state.playing&&state.time===end) state.time=0;
       last=performance.now();
     }else{
@@ -142,7 +165,7 @@ export function player(area,plan,night=true,previous){
     const x=(event.clientX-box.left)*w/box.width;
     const y=(event.clientY-box.top)*h/box.height;
     const hit=selectPoint(current.targets,x,y);
-    if(hit?.time!=null&&!state.playing) state.time=hit.time;
+    if(hit?.time!=null&&!state.playing&&!settling) state.time=hit.time;
     if(hit?.index!==state.focus||current.time!==state.time) select(hit?.index);
   }
   canvas.onpointermove=canvas.onpointerdown=point;
@@ -174,7 +197,7 @@ export function player(area,plan,night=true,previous){
   function reduce(){
     if(motion.matches){
       state.grow=1;
-      state.playing=false;
+      settle();
       if(transition) state.mode=transition.to;
       transition=null;
       draw();
@@ -205,7 +228,7 @@ export function player(area,plan,night=true,previous){
   return {
     get current(){return current;},
     still(){
-      return frame(plan,w,h,{...state,grow:1,playing:false});
+      return frame(plan,w,h,{...state,time:Math.round(state.time),grow:1,playing:false});
     },
     destroy(){
       disposed=true;

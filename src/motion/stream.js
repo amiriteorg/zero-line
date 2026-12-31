@@ -88,6 +88,7 @@ export function stream(f){
       const half=(y(layer.lo)-y(layer.hi))/2;
       if(half>0) f.target(x(j),y(layer.lo)-half,i,name,layer.value,{time:j,half});
     }
+    if(y(lo)-y(hi)<1) continue;
     const label=mode>.5&&mode<1.5?f.format(value/at(data.totals,time)*100,'%',1):f.format(value);
     const size=phone?12:14;
     const lines=wrap(name,limit-16,size);
@@ -105,16 +106,16 @@ export function stream(f){
   distribute(list,f.top,bottom,gap);
   for(const row of list){
     const {ink,i,size,label,lines,separate}=row;
-    const start=f.right+13;
+    const start=x(time)+13;
     const top=row.y-row.depth/2+size/2+1;
     const active=selected==null||i===selected;
     const foreground=active?c.ink:c.quiet;
-    f.line(x(time),row.ideal,f.right+6,row.y,ink,1,active?.65:.18);
+    f.line(x(time),row.ideal,start-7,row.y,ink,1,active?.65:.18);
     f.dot(x(time),row.ideal,active?3:2,ink);
     f.line(start-5,row.y-6,start-5,row.y+6,ink,2.5);
-    lines.forEach((s,j)=>f.text(s,start,top+j*(size+3),size,foreground,'start',{weight:570}));
-    f.text(label,separate?start:f.w-f.pad,separate?row.y+row.depth/2-8:row.y,
-      phone?11:13,active?c.ink:c.quiet,separate?'start':'end',{mono:true,role:'value'});
+    lines.forEach((s,j)=>f.text(s,start,top+j*(size+3),size,foreground,'start',{weight:570,halo:4}));
+    f.text(label,separate?start:x(time)+limit,separate?row.y+row.depth/2-8:row.y,
+      phone?11:13,active?c.ink:c.quiet,separate?'start':'end',{mono:true,role:'value',halo:4});
     f.target(start,row.y,i,data.series[i].name,label);
   }
   ticks(f,data.years,x,String);

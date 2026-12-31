@@ -1,3 +1,4 @@
+import {interpolation} from './motion/format.js';
 import {isMotion} from './motion/data.js';
 import {language} from './language.js';
 import {formatter,convention} from './numbers.js';
@@ -14,7 +15,7 @@ function alternative(data){
     const value=typeof v==='number'?format.value(v,j):v??'—';
     return '<td>'+esc(value)+'</td>';
   }).join('')+'</tr>').join('');
-  return `<div class="alternative"><p>${esc(options.description)}</p><table><caption>${esc(title)}</caption><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table></div>`;
+  return `<div class="alternative"><p>${esc(options.description)}</p><table><caption>${esc(title)}${isMotion(options.kind)?' '+interpolation:''}</caption><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 export function publication(project,features){
@@ -29,6 +30,6 @@ export function publication(project,features){
   const fallback=moving?'<noscript><style>.zero-line .alternative{position:static;width:auto;height:auto;clip-path:none;overflow:auto}</style></noscript>':
     options.kind==='table'?readerTable(project,false):draw(project,600,false,{features});
   const embed=`<figure class="zero-line"><style>${css}</style><div class="image">${fallback}</div>${alternative(data)}<script type="application/json">${json}</script><script>${script}</script></figure>`;
-  const html=`<!doctype html><html lang="${language(project)}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'"><title>${esc(title)}</title><body style="margin:0">${embed}</body></html>`;
+  const html=`<!doctype html><html lang="${language(project)}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'"><title>${esc(title)}</title>${moving?'<meta name="description" content="'+esc([options.description||title,interpolation].join(' '))+'">':''}<body style="margin:0">${embed}</body></html>`;
   return {embed,html};
 }

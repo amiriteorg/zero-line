@@ -76,14 +76,16 @@ export function inspect(svg){
 }
 
 export function timings(w,h){
-  const work=[],times=[];
+  const work=[],times=[],samples=[];
   let i=0;
   window.stats=null;
   function tick(now){
     const start=performance.now();
     window.stage.show(i%5,w,h,true,(i%31)/31,i%3,1,i/60);
     if(i>=10){
-      work.push(performance.now()-start);
+      const ms=performance.now()-start;
+      work.push(ms);
+      samples.push({frame:i,chart:window.stage.view.scene.data.kind,ms,mode:i%3,time:i%31});
       times.push(now);
     }
     if(++i<71){
@@ -92,7 +94,7 @@ export function timings(w,h){
     }
     const fps=60000/(times.at(-1)-times[0]);
     const sorted=work.slice().sort((a,b)=>a-b);
-    window.stats={fps,p95:sorted[Math.floor(sorted.length*.95)],max:sorted.at(-1),
+    window.stats={fps,slow:samples.filter(s=>s.ms>=8),p95:sorted[Math.floor(sorted.length*.95)],max:sorted.at(-1),
       mean:work.reduce((a,b)=>a+b)/work.length};
   }
   requestAnimationFrame(tick);

@@ -1,3 +1,4 @@
+import {formatting,headline} from './format.js';
 import {clamp,mix} from './data.js';
 import {scene,width,wrap,fraction} from './scene.js';
 
@@ -17,34 +18,26 @@ export function header(plan,w,h,state){
   const grow=state.grow??1;
   const index=Math.floor(time);
   const between=!Number.isInteger(time);
-  const when=between?data.years[index]+'–'+data.years[index+1]:data.years[index];
-  const title=project.title||data.kind;
+  const when=data.years[index];
+  const {format,words}=formatting(project,data);
+  const title=words(project.title||data.kind);
   let y=phone?24:Math.round(h*.052);
   const room=w-2*pad;
-  for(const s of wrap(title,phone?room:Math.min(room*.74,760),titleSize)){
+  for(const s of headline(title,phone?room:Math.min(room*.74,760),titleSize)){
     text(s,pad,y+titleSize*.5,titleSize,c.ink,'start',{weight:590,role:'title'});
     y+=Math.ceil(titleSize*1.14);
   }
   y+=10;
   const size=phone?14:16;
-  const notes=[project.subtitle];
+  const notes=[words(project.subtitle)];
   if(data.kind==='lights') notes.push('Each light is 0.1%. Moving lights show net change.');
   for(const s of wrap(notes.filter(Boolean).join(' '),phone?room:Math.min(room*.72,710),size)){
     text(s,pad,y+size*.5,size,c.quiet,'start',{weight:440});
     y+=size+5;
   }
-  const format=(v,unit=data.unit,precision=2)=>{
-    if(!Number.isFinite(v)) return '—';
-    const number=Number(v.toFixed(precision));
-    let s=Math.abs(v)>=1e8?v.toExponential(2):String(number);
-    if(v!==0&&!number) s=(v>0?'<':'>-')+(10**-precision).toFixed(precision);
-    if(project.options.numbers&&project.options.numbers!=='en') s=s.replace('.',',');
-    return /^[$£€¥₹]$/.test(unit)?unit+s:s+(unit?' '+unit:'');
-  };
   if(!phone&&when){
-    const size=between?Math.min(33,w*.024):Math.min(68,w*.051);
+    const size=Math.min(68,w*.051);
     text(when,w-pad,h*.052+titleSize*.6,size,c.ink,'end',{mono:true,weight:400,role:'year'});
-    if(between) text('Interpolated',w-pad,h*.052+titleSize*.6+size*.55+16,13,c.quiet,'end');
   }
   const source=[project.footnote,project.source?'Source: '+project.source:''].filter(Boolean).join('   ·   ');
   const credit=wrap(source,room,12);
@@ -81,8 +74,7 @@ export function timeline(f){
   dot(thumb,rail,7.5,c.ink);
   f.control('year',a-8,rail-22,b-a+16,44,'Year');
   if(phone){
-    text(when,w-pad,rail,between?12:15,c.ink,'end',{mono:true,role:'year'});
-    if(between) text('Interpolated',w-pad,rail-17,11,c.quiet,'end');
+    text(when,w-pad,rail,18,c.ink,'end',{mono:true,role:'year'});
   }
 }
 
@@ -95,9 +87,8 @@ export function callout(f,x,y,name,value,top=f.top){
   const height=lines.length*(size+3)+30;
   const left=clamp(x+box+12<f.right?x+12:x-box-12,pad,f.right-box);
   const start=clamp(y-height+6,top-12,f.bottom-height-4);
-  f.rect(left,start,box,height,c.page);
-  lines.forEach((s,i)=>f.text(s,left+10,start+size*.5+5+i*(size+3),size,c.ink,'start',{weight:600}));
-  f.text(number,left+10,start+height-13,14,c.blue,'start',{mono:true,role:'value'});
+  lines.forEach((s,i)=>f.text(s,left+10,start+size*.5+5+i*(size+3),size,c.ink,'start',{weight:600,halo:5}));
+  f.text(number,left+10,start+height-13,14,c.blue,'start',{mono:true,role:'value',halo:5});
 }
 
 export function ticks(f,values,position,label){

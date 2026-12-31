@@ -65,7 +65,7 @@ test('ridges fill the plot and tiny shares stay legible',()=>{
   const climb=frame(prepare(examples[0]),390,844);
   assert.ok(Math.min(...climb.targets.map(t=>t.y))<climb.top+(climb.bottom-climb.top)*.15);
   const lights=frame(prepare(examples[3]),390,844);
-  assert.ok(lights.items.some(it=>it.label==='<0.1 %'));
+  assert.ok(lights.items.some(it=>it.label==='<0.1%'));
 });
 
 test('moving lights and countries keep distinct positions and identities',()=>{
@@ -98,4 +98,29 @@ test('scrubbing, switching scales and resizing reuse only matching contours',()=
     const fresh=vector(frame(prepare(stream),w,h,state));
     assert.equal(stored,fresh);
   }
+});
+
+test('playback keeps the last reached year, precision and percent convention',()=>{
+  const plan=prepare(examples[0]);
+  for(const time of [0,.5,20.8,25]){
+    const f=frame(plan,1280,800,{time,playing:true});
+    const year=f.items.find(m=>m.role==='year');
+    assert.equal(year.label,String(2000+Math.floor(time)));
+    assert.ok(year.size>60);
+    assert.match(f.items.find(m=>m.role==='value').label,/^\d+\.\d%$/);
+    assert.equal(f.items.filter(m=>m.type==='rect'&&m.width>12).length,0);
+  }
+  const danish=prepare({...examples[0],options:{...examples[0].options,language:'da',numbers:'da'}});
+  assert.equal(frame(danish,390,844).format(71),'71,0 %');
+});
+
+test('balanced phone title and moving labels stay with the data',()=>{
+  const zero=frame(prepare(examples[1]),390,844);
+  assert.ok(zero.items.filter(m=>m.role==='title').every(m=>m.label.includes(' ')));
+  const flow=prepare(examples[4]);
+  const name=grow=>frame(flow,390,844,{grow}).items.find(m=>m.label==='Denmark');
+  assert.ok(name(.85).y>name(1).y+30);
+  const stream=frame(prepare(examples[2]),1280,800,{time:3});
+  assert.ok(stream.items.find(m=>m.label==='Wind').x<500);
+  assert.ok(!stream.items.some(m=>m.label==='Other renewables'));
 });
