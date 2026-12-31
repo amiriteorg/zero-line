@@ -1,5 +1,6 @@
 import {escapeHTML as esc} from './data.js';
 
+import {horizontal} from './time.js';
 import {convention} from './numbers.js';
 import {mapControls} from './geography.js';
 export function controls(project,update){
@@ -50,7 +51,8 @@ export function controls(project,update){
   panel.replaceChildren();
   panel.parentNode.hidden=!['lines','area'].includes(o.kind);
   if(panel.parentNode.hidden) return;
-  const terms=table.rows.map((r,i)=>[i,r[0]]);
+  const axis=horizontal(table);
+  const terms=table.rows.map((_,i)=>[i,axis.label(i)]);
   choice('noteSeries','Line',table.columns.slice(1).map((c,j)=>[j+1,c.name]));
   choice('anchor','At',terms);
   field('note','Note');

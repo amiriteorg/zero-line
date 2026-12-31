@@ -1,5 +1,6 @@
 import {escapeHTML as esc} from './data.js';
 import {domain,palette,measure,wrap,round} from './layout.js';
+import {horizontal,calendarTicks} from './time.js';
 import {formatter} from './numbers.js';
 import {bars} from './bars.js';
 import {changes,scatter} from './comparison.js';
@@ -60,11 +61,13 @@ function lines(ctx){
   const below=!small&&w<285;
   const room=below?20:small?22:Math.min(w*.49,stacked?widest+14:labelWidth);
   const axisWidth=Math.max(...ticks.map(t=>measure(number(t)+unit)))+6;
-  const category=columns[0].type==='text';
+  const axis=horizontal(ctx.project.table);
+  const category=!axis.time&&columns[0].type==='text';
   const slot=(cell-room-axisWidth)/Math.max(1,rows.length-1);
   const indexed=category&&rows.some(r=>measure(r[0])+10>Math.min(slot,2*room,2*axisWidth));
   const height=small?125:Math.max(w<450?285:345,series.length*(stacked?40:20));
   let foot=0;
+  let tickDepth=0;
   const panels=small?series.map(s=>[s]):[series];
   panels.forEach((group,n)=>{
     const x0=pad+cell*(n%cols);
@@ -72,7 +75,7 @@ function lines(ctx){
     const left=x0+axisWidth;
     const right=x0+cell-room;
     const bottom=y0+height;
-    const x=j=>left+(right-left)*j/Math.max(1,rows.length-1);
+    const x=j=>left+(right-left)*axis.at(j);
     const y=v=>bottom-height*(v-min)/(max-min);
     const handle=id=>`tabindex="0" data-move="${id}" class="${id}"`;
     if(!small&&o.band){
@@ -83,14 +86,21 @@ function lines(ctx){
     for(const v of ticks){
       if(small && v!==min && v!==max) continue;
       line(left,y(v),right,y(v),v===0?muted:grid,'class="grid"');
-      text(left-6,y(v)+4,number(v)+unit,muted,'end',12,'class="ytick"');
+      text(left-6,y(v)+4,number(v)+unit,muted,'end',12,`class="ytick" data-tick="${v}"`);
     }
     const count=Math.max(1,Math.floor((right-left)/Math.max(52,measure(rows[0]?.[0])+10)));
     const years=rows.every((r,i)=>Number.isInteger(r[0])&&r[0]===rows[0][0]+i);
     const stride=category?Math.max(1,Math.ceil(24/Math.max(1,slot))):Math.max(1,Math.ceil((rows.length-1)/count));
     const interval=years?(count>=5?5:10):stride;
-    for(let index=0;index<rows.length;index+=interval){
-      text(x(index),bottom+21,indexed?index+1:rows[index][0],muted,'middle',12,'class="xtick"');
+    if(axis.time&&!years){
+      for(const tick of calendarTicks(axis,rows,x,x0,x0+cell-3)){
+        text(tick.center,bottom+21+tick.y,tick.value,muted,'middle',12,'class="xtick"');
+        tickDepth=Math.max(tickDepth,tick.y);
+      }
+    }else{
+      for(let index=0;index<rows.length;index+=interval){
+        text(x(index),bottom+21,indexed?index+1:rows[index][0],muted,'middle',12,'class="xtick"');
+      }
     }
     if(!small&&Number.isFinite(o.reference)){
       line(left,y(o.reference),right,y(o.reference),muted,'class="reference" stroke-width="2" stroke-dasharray="6 3"');
@@ -132,14 +142,14 @@ function lines(ctx){
           line(left+24,y0-16,px,py,muted,'class="leader"');
           add(`<circle cx="${px}" cy="${py}" r="4" fill="${ctx.ink}"/>`);
         }
-        note.forEach((s,j)=>text(pad,(compact?bottom+49:top)+19*j,s,ctx.ink,'start',13,compact?'':handle('note')));
+        note.forEach((s,j)=>text(pad,(compact?bottom+49+tickDepth:top)+19*j,s,ctx.ink,'start',13,compact?'':handle('note')));
       }
     }
     labels.sort((a,b)=>a.at-b.at);
     if(below){
       for(const l of labels){
         for(const s of wrap(l.name+' '+l.value,w-pad*2)){
-          text(pad,bottom+45+foot,s,l.c);
+          text(pad,bottom+45+tickDepth+foot,s,l.c);
           foot+=19;
         }
       }
@@ -156,7 +166,7 @@ function lines(ctx){
       if(stacked) text(right+13,yy+16,l.value,l.c,'start',12,`class="value" data-series="${l.i}"`);
     }
   });
-  let last=top+extra+foot+Math.ceil(panels.length/cols)*(height+72)-(small?22:46);
+  let last=top+extra+tickDepth+foot+Math.ceil(panels.length/cols)*(height+72)-(small?22:46);
   if(indexed) rows.forEach((row,i)=>{
     for(const s of wrap((i+1)+'. '+row[0],w-2*pad)){
       last+=19;

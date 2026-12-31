@@ -1,3 +1,4 @@
+import {horizontal} from './time.js';
 import {measure,wrap,round,domain} from './layout.js';
 
 export function key(ctx,items){
@@ -29,10 +30,11 @@ export function bars(ctx){
   const grouped=o.kind==='grouped';
   const single=o.kind==='bars'||o.kind==='vertical';
   const metric=o.metric||columns.length-1;
-  const data=rows.map(row=>{
+  const axis=horizontal(ctx.project.table);
+  const data=rows.map((row,index)=>{
     const values=single?[row[metric]]:row.slice(1,grouped?3:undefined);
     const sum=values.reduce((s,v)=>Number.isFinite(v)?s+Math.abs(v):s,0);
-    return {name:row[0],values:values.map(v=>!Number.isFinite(v)?null:stack&&sum?v*100/sum:v)};
+    return {name:axis.label(index),values:values.map(v=>!Number.isFinite(v)?null:stack&&sum?v*100/sum:v)};
   });
   if(o.kind==='bars') data.sort((a,b)=>(b.values[0]??-Infinity)-(a.values[0]??-Infinity));
   const totals=data.flatMap(({values})=>grouped?values:[
@@ -82,7 +84,7 @@ export function bars(ctx){
       });
       const length=measure(name);
       const center=Math.min(x,w-pad-length/2);
-      const showYear=Number.isInteger(name)&&name>=1000&&name<=9999;
+      const showYear=axis.years;
       const interval=step*5>=length+8?5:10;
       if((!showYear||name%interval===0)&&center-length/2>previous+7){
         text(center,bottom+20,name,muted,'middle');

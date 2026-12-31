@@ -1,3 +1,4 @@
+import {horizontal} from './time.js';
 export function dragNotes(root,getProject,update){
   let start;
   function move(el,dx,dy,key=false){
@@ -5,11 +6,13 @@ export function dragNotes(root,getProject,update){
     const id=el.dataset.move;
     const grid=root.querySelector('.grid');
     const last=table.rows.length-1;
-    const step=(grid.x2.baseVal.value-grid.x1.baseVal.value)/last;
-    const delta=key?(dx||-dy):Math.round(dx/step);
+    const axis=horizontal(table);
+    const startIndex=id==='band'?o.band[0]:o.anchor||0;
+    const fraction=axis.at(startIndex)+dx/(grid.x2.baseVal.value-grid.x1.baseVal.value);
+    const delta=key?(dx||-dy):axis.nearest(fraction)-startIndex;
     if(id==='reference'){
       const [a,b]=root.querySelectorAll('.ytick');
-      const scale=(parseFloat(b.textContent)-parseFloat(a.textContent))/(+b.getAttribute('y')-a.getAttribute('y'));
+      const scale=(b.dataset.tick-a.dataset.tick)/(+b.getAttribute('y')-a.getAttribute('y'));
       update(id,o.reference+(key?delta:Math.round(dy*scale)));
     }else if(id==='band'){
       const shift=Math.max(-o.band[0],Math.min(delta,last-o.band[1]));
