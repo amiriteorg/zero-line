@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs';
 import {after,before,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {startBrowser,openPage} from '../scripts/lib/person.mjs';
+import {readProject} from '../src/project.js';
 import {file} from '../scripts/proof/tools.mjs';
 
 let browser,p;
@@ -99,6 +100,15 @@ test('explain numeric units and rejected cells',async()=>{
   await paste('Item,Cost\nTaxi,$12.50\nSleep,unknown');
   assert.match(await p.text('#import-report'),/Cost.*number.*\$/);
   assert.match(await p.text('#import-report'),/row 3.*unknown/);
+});
+test('transposing clears obsolete note targets and saves a readable project',async()=>{
+  await p.click('#start-again');
+  await p.click('#annotations summary');
+  await p.choose('#anchor','2025');
+  await p.type('#note','Last year');
+  await p.click('#transpose');
+  const saved=readProject(await file(p,'save-project'));
+  assert.ok(!saved.options.note);
 });
 test('fold either panel and see a full 900 px preview',async()=>{
   await p.click('#start-again');

@@ -248,6 +248,10 @@ $("#restore-excluded").onclick = () => {
 $("#transpose").onclick = () => {
   remember();
   project.table = transpose(project.table);
+  const dependent=['focus','metric','colors','matches','anchor','note','noteSeries','from','to','band','shade'];
+  const hadNote=project.options.note||project.options.band;
+  for(const key of dependent) delete project.options[key];
+  if(hadNote) message('Rows and columns swapped. Notes and marked dates were removed. Undo restores them.');
   project.corrections.push({ operation: "transpose" });
   render();
 };
