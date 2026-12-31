@@ -1,5 +1,5 @@
-import {horizontal} from './time.js';
-import {formatter,measures} from './numbers.js';
+import {draft} from './descriptions.js';
+export {draft};
 import {seriesColors} from './layout.js';
 
 const rgb=hex=>hex.slice(1).match(/../g).map(s=>parseInt(s,16)/255);
@@ -29,15 +29,6 @@ function risks(a,b,custom){
     const x=simulate(a,green),y=simulate(b,green);
     return Math.hypot(...x.map((v,i)=>v-y[i]))<35;
   });
-}
-
-function draft(project){
-  const {rows}=project.table;
-  const last=rows.at(-1);
-  const ranked=measures(project).lines.map(c=>[last[c.i],c.name,c.i]).filter(([v])=>Number.isFinite(v)).sort((a,b)=>b[0]-a[0]);
-  if(!ranked.length||!['lines','area','small'].includes(project.options.kind)) return project.title+' — '+rows.length+' rows.';
-  const [value,name,index]=ranked[0];
-  return name+' has the most in '+horizontal(project.table,project.options.language).label(rows.length-1)+', '+formatter(project).value(value,index);
 }
 
 export function audit(project,update){

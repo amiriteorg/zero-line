@@ -24,3 +24,15 @@ test('leading zero, postal and telephone identifiers keep their spelling',()=>{
   }
   assert.equal(parseTable('Year,Value\n2023,1\n2024,2').columns[0].type,'number');
 });
+test('natural summaries follow the language, skip gaps and cover starts, ends and extremes',()=>{
+  for(const [code,high,low] of [['en','Highest','Lowest'],['da','Højest','Lavest'],['de','Höchstwert','Tiefstwert'],['fr','Maximum','Minimum'],['es','Máximo','Mínimo']]){
+    const line=project('Year,Load\n2019,3\n2020,\n2021,8\n2022,1\n2023,5','lines',code);
+    const description=audit.draft(line);
+    for(const word of ['Load','2019','2023','2021','2022','3','8','1','5',high,low]) assert.ok(description.includes(word),description);
+    const bars=audit.draft(project('Town,Sales\nHill,19\nPort,3\nCity,8','bars',code));
+    for(const word of ['Hill','19','Port','3',high,low]) assert.ok(bars.includes(word),bars);
+    const leader=audit.draft(project('Year,A,B\n2020,4,5\n2021,6,9','lines',code));
+    assert.match(leader,/B.*2021.*9/);
+  }
+  assert.doesNotMatch(audit.draft(project('Town,N\nPort,4','table')),/1 rows/);
+});
