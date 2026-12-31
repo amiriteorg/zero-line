@@ -91,3 +91,21 @@ test('the annotation leader stays near its target',()=>{
     assert.ok(Math.abs(leader.x1-leader.x2)<12&&Math.abs(leader.y1-leader.y2)<150);
   }
 });
+test('scatter labels clear the fitted line and the horizontal axis spells out its unit',async()=>{
+  process.env.ZERO_LINE_SANDBOX='require';
+  const browser=await launch();
+  try{
+    const p=await browser.newPage();
+    const data=project(readFileSync('examples/carbon.csv','utf8'),'scatter');
+    data.options.trend=true;
+    for(const w of [320,600,900]){
+      const svg=draw(data,w);
+      const trend=tags(svg,'line','trend')[0];
+      const y=x=>+trend.y1+(x-trend.x1)*(trend.y2-trend.y1)/(trend.x2-trend.x1);
+      const names=(await boxes(p,svg)).filter(t=>t.cls==='country');
+      assert.ok(names.length>=5);
+      assert.ok(names.every(n=>Math.max(y(n.x),y(n.right))<n.y||Math.min(y(n.x),y(n.right))>n.bottom));
+      assert.match(svg,/Wind and solar.*percent/i);
+    }
+  }finally{await browser.close()}
+});

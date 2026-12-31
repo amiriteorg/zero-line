@@ -72,7 +72,8 @@ export function scatter(ctx){
   const x=v=>left+(v-dx.min)*(right-left)/(dx.max-dx.min);
   const y=v=>bottom-(v-dy.min)*(bottom-start)/(dy.max-dy.min);
   text(pad,top,columns[2]?.name,muted);
-  text(right,bottom+52,columns[1]?.name,muted,'end');
+  const title=columns[1]?.name.replace('%','percent');
+  text(right,bottom+52,title,muted,'end');
   for(const v of dx.ticks) text(x(v),bottom+31,number(v),muted,'middle',12,'class="xtick"');
   for(const v of dy.ticks){
     line(left,y(v),right,y(v));
@@ -80,6 +81,7 @@ export function scatter(ctx){
   }
   const predict=regression(data);
   if(o.trend&&predict) line(left,y(predict(dx.min)),right,y(predict(dx.max)),ink,'class="trend" stroke-dasharray="6 4"');
+  const trendY=px=>y(predict(dx.min+(px-left)*(dx.max-dx.min)/(right-left)));
   const circles=data.map(([name,a,b,z])=>({
     name,x:x(a),y:y(b),r:z==null?4:radius*Math.sqrt(Math.max(0,z)/(data[0][3]||1))
   }));
@@ -94,10 +96,13 @@ export function scatter(ctx){
     for(const [a,b] of anchors){
       const l=c.x+a,r=l+len,t=c.y+b-10,d=t+20;
       if(l<left-3||r>w-pad||t<start-12||d>bottom+14) continue;
+      if(o.trend&&predict&&Math.min(trendY(l),trendY(r))<=d&&Math.max(trendY(l),trendY(r))>=t) continue;
       if(taken.some(box=>l<=box.r&&r>=box.l&&t<=box.d&&d>=box.t)) continue;
       if(circles.some(q=>q.x+q.r+2>=l&&q.x-q.r-2<=r&&q.y+q.r+2>=t&&q.y-q.r-2<=d)) continue;
       taken.push({l,r,t,d});
-      text(l,t+14,c.name,ink,'start',12,'class="country"');
+      const anchor=a===-len/2?'middle':a<0?'end':'start';
+      const tx=anchor==='middle'?c.x:anchor==='end'?r:l;
+      text(tx,t+14,c.name,ink,anchor,12,'class="country"');
       break;
     }
   }
