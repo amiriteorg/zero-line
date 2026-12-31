@@ -149,10 +149,12 @@ function lines(ctx){
           add(`<circle cx="${px}" cy="${py}" r="10" fill="${ctx.ink}"/>`);
           text(px,py+4,'1',ctx.bg,'middle',12,handle('note'));
         }else{
-          line(left+24,y0-16,px,py,muted,'class="leader"');
+          line(px,y0-12,px,py,muted,'class="leader"');
           add(`<circle cx="${px}" cy="${py}" r="4" fill="${ctx.ink}"/>`);
         }
-        note.forEach((s,j)=>text(pad,(compact?bottom+49+tickDepth:top)+19*j,s,ctx.ink,'start',13,compact?'':handle('note')));
+        const longest=Math.max(...note.map(s=>measure(s,13)));
+        const start=compact?pad:Math.max(pad,Math.min(w-pad-longest,px-longest/2));
+        note.forEach((s,j)=>text(start,(compact?bottom+49+tickDepth:top)+19*j,s,ctx.ink,'start',13,compact?'':handle('note')));
       }
     }
     labels.sort((a,b)=>a.at-b.at);

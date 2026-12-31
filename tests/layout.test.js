@@ -83,3 +83,11 @@ test('bar names sit closer to their own bar, without a zero line through them',(
   assert.ok(names.every(n=>axes.every(a=>+a.y1>+n.y||+a.y2<n.y-12)));
   assert.equal(tags(svg,'rect','swatch').length,0);
 });
+test('the annotation leader stays near its target',()=>{
+  const data=project(readFileSync('examples/wind-and-solar-by-year.csv','utf8'),'lines');
+  Object.assign(data.options,{anchor:15,note:'More than half from wind and sun'});
+  for(const w of [600,900]){
+    const leader=tags(draw(data,w),'line','leader')[0];
+    assert.ok(Math.abs(leader.x1-leader.x2)<12&&Math.abs(leader.y1-leader.y2)<150);
+  }
+});
