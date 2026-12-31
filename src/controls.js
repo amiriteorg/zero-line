@@ -1,5 +1,6 @@
 import {escapeHTML as esc} from './data.js';
 
+import {mapControls} from './geography.js';
 export function controls(project,update){
   const {options:o,table}=project;
   let panel=document.querySelector('#chart-options');
@@ -41,6 +42,7 @@ export function controls(project,update){
     panel.append(note);
   }
   if(o.kind==='scatter') toggle('trend','Show trend line');
+  if(o.kind==='map') mapControls(panel,project,update,choice,field);
   if(o.kind!=='table') toggle('percent','Show percentages');
   panel=document.querySelector('#annotation-fields');
   panel.replaceChildren();

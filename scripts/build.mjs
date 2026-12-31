@@ -1,7 +1,10 @@
 import { build } from 'esbuild';
 import { readFile, mkdir, writeFile, readdir } from 'node:fs/promises';
 const examples = Object.fromEntries(await Promise.all((await readdir('examples')).filter(f=>f.endsWith('.csv')).map(async f=>[f,await readFile('examples/'+f,'utf8')])));
-const result = await build({entryPoints:['src/app.js'],bundle:true,write:false,format:'iife',minify:true,target:'es2022',define:{EXAMPLES:JSON.stringify(examples)}});
+const borders=async scale=>JSON.parse(await readFile('maps/countries-'+scale+'m.geojson','utf8')).features;
+const europe=(await borders(50)).filter(f=>f.properties.CONTINENT==='Europe'||['CYP','TUR'].includes(f.properties.ADM0_A3));
+const world=await borders(110);
+const result = await build({entryPoints:['src/app.js'],bundle:true,write:false,format:'iife',minify:true,target:'es2022',define:{BORDERS:JSON.stringify({europe,world}),EXAMPLES:JSON.stringify(examples)}});
 const css = await readFile('src/style.css','utf8');
 const body = await readFile('src/shell.html','utf8');
 await mkdir('dist',{recursive:true});

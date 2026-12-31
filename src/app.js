@@ -1,6 +1,8 @@
 import { parseTable, transpose, validate, escapeHTML as esc } from "./data.js";
 import {dragNotes} from './notes.js';
 import {readerTable,listenTable} from './table.js';
+import {listenMap} from './map.js';
+import {borders} from './geography.js';
 import {grid} from './grid.js';
 import {controls} from './controls.js';
 import {draw} from './draw.js';
@@ -52,18 +54,20 @@ $('#theme').onclick=()=>{
   renderPreview();
 };
 function picture(){
-  return draw(project,width,dark);
+  return draw(project,width,dark,{features:borders(project.options)});
 }
 function renderPreview(){
   const table=project.options.kind==='table';
   $('#svg').hidden=table;
   $('#preview').innerHTML=table?readerTable(project,dark):picture();
+  if(project.options.kind==='map') listenMap($('#preview'));
   if(table) listenTable($('#preview'));
 }
 function update(key,value){
   remember();
   const o=project.options;
   o[key]=value;
+  if(key==="geo") o.region="custom";
   if(key==='band') [o.from,o.to]=value;
   if(o.shade){
     o.from??=0;
@@ -112,6 +116,11 @@ function example(name) {
     project.title='Wind, sun and carbon in 40 countries';
     project.subtitle='Electricity in 2025 and how the share of wind and solar has changed';
     project.options.kind='table';
+  }
+  if(name==='map-of-europe.csv'){
+    project.title='Wind and solar in Europe';
+    project.subtitle='Share of electricity generated in 2025, %';
+    Object.assign(project.options,{kind:'map',percent:true});
   }
   project.example = name;
   $("#example").value = name;
