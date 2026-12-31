@@ -80,7 +80,8 @@ function lines(ctx){
       text(x(index),bottom+21,rows[index][0],muted,'middle',12,'class="xtick"');
     }
     if(!small&&Number.isFinite(o.reference)){
-      line(left,y(o.reference),right,y(o.reference),muted,handle('reference')+' stroke-width="2" stroke-dasharray="6 3"');
+      line(left,y(o.reference),right,y(o.reference),muted,'class="reference" stroke-width="2" stroke-dasharray="6 3"');
+      add(`<rect ${handle('reference')} x="${left}" y="${y(o.reference)-6}" width="${right-left}" height="12" fill="transparent"/>`);
     }
     const labels=[];
     for(const {i,name} of group){
