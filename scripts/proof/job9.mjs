@@ -27,6 +27,9 @@ await proof(9,'Accessibility',async({p,check,out,shot,gallery})=>{
   await p.click('#draft');
   await p.choose('#focus','All lines');
   await p.click('#colour-settings summary');
+  await p.type('#color-1','#bc3434');
+  await p.type('#color-2','#368842');
+  check(contrast('#bc3434','#368842')>1.2&&/Denmark and Germany.*red-blind and green-blind/.test(await p.text('#review')),'perceptually close red and green with different luminance are flagged by name');
   await p.type('#color-1','#ff0000');
   await p.type('#color-2','#009400');
   const problem=await p.text('#review');

@@ -49,6 +49,11 @@ async function checkArticle(p,b,check,out,saved,html){
     check(!issues.length&&await p.eval('document.documentElement.scrollWidth===innerWidth'),w+' px, all ten examples fill their column with no clipping or sideways scroll',issues.join(','));
     await shot('article-'+w);
   }
+  const denmark='figure:last-of-type [data-region="Denmark"]';
+  const region=await p.rect(denmark);
+  await p.point([region.left+region.width*.26,region.top+region.height*.48]);
+  const legend=await p.text('figure:last-of-type .map-readout');
+  check(legend?.includes('Denmark, 71.0'),'pointing to the article map reports Denmark and its measured share',legend);
   await p.goto(saved);
   await p.waitFor("document.querySelector('figure[data-ready]')");
   const r=await p.rect('svg');
@@ -77,7 +82,9 @@ async function checkArticle(p,b,check,out,saved,html){
     const dark=html.replace('<figure class="zero-line"','<figure style="color-scheme:dark" class="zero-line"');
     await p.goto(pathToFileURL(out('dark.html',dark)).href);
   }
-  await p.waitFor(`document.querySelector('svg rect')?.getAttribute('fill')==='#0b0b0d'`);
+  await p.waitFor("document.querySelector('figure[data-ready]')");
+  await sleep(350);
+  check(await p.eval("document.querySelector('svg rect')?.getAttribute('fill')==='#0b0b0d'"),'the downloaded article responds to dark mode');
   check(await p.eval(`new Set([...document.querySelectorAll('.series')].map(e=>e.getAttribute('stroke'))).size>1&&document.querySelectorAll('.name').length===8`),'dark chart keeps the highlight and all eight direct labels');
   await shot('dark');
   // Use a separate page for the deliberate browser policy violation.

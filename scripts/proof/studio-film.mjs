@@ -5,25 +5,41 @@ import {once} from 'node:events';
 import {mkdirSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {startBrowser,openPage,sleep} from '../lib/person.mjs';
+import {tags} from './tools.mjs';
+import {parsePDF} from '../lib/pdfparse.mjs';
 import {save} from '../lib/node-io.mjs';
 
 const folder=process.argv[2]||'out/editions-chrome';
 mkdirSync(folder,{recursive:true});
-const data=`Year,North,West,Central,East,South,Coast
-2019,14,24,31,20,19,12
-2020,18,26,29,25,20,13
-2021,22,25,27,24,18,16
-2022,26,24,25,27,19,20
-2023,33,26,28,21,17,18
-2024,36,29,25,24,19,22
-2025,44,28,33,23,21,24`;
-const title='North moved from fifth to first';
+const title='Bicycle sales doubled in six years';
+const data=title+`\nYear,City bikes,Cargo bikes
+2019,120,21
+2020,144,
+2021,139,46
+2022,195,53
+2023,206,
+2024,228,76
+2025,240,92
+Source: Cycle survey`;
+const note='New cycle route';
 const b=await startBrowser();
 const output=folder+'/editor.mp4';
 const fps=12;
 let frames=0;
 try{
   const p=await openPage(b,{width:1280,height:800});
+  // Use a rehearsal to read point coordinates from the actual download.
+  // This keeps measuring clicks and their download notices out of the film.
+  await p.click('#paste-start');
+  await p.type('#clipboard',data);
+  await p.click('#use-clipboard');
+  await p.click('[data-chart=lines]');
+  await sleep(1450);
+  await p.click('#quick-export');
+  const svg=new TextDecoder().decode((await p.download('#exports [data-run=svg]')).bytes);
+  await p.click('#start-again');
+  await p.goto(await p.eval('location.href'));
+  await p.waitFor("document.querySelector('#preview canvas')");
   const proc=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate',String(fps),'-c:v','png','-i','-',
     '-vf','fps=30','-c:v','libx264','-preset','veryfast','-threads','3','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart',output],
     {stdio:['pipe','ignore','inherit']});
@@ -41,7 +57,7 @@ try{
   }
   let x=40,y=750;
   async function move(selector){
-    const r=await p.rect(selector);
+    const r=typeof selector==='string'?await p.rect(selector):selector;
     const toX=r.left+r.width/2,toY=r.top+r.height/2;
     const steps=Math.max(4,Math.min(10,Math.ceil(Math.hypot(x-toX,y-toY)/110)));
     for(let i=1;i<=steps;i++){
@@ -72,22 +88,38 @@ try{
     await hold(11);
     await click('#use-clipboard');
     await hold(17);
-    await click('[data-chart=bars]');
-    await hold(10);
-    for(const word of title.split(/(?<= )/)){
+    await click('[data-chart=lines]');
+    await hold(18);
+    const plot=await p.rect('#preview canvas');
+    const target=(x,y)=>({left:plot.left+Number(x),top:plot.top+Number(y),width:0,height:0});
+    const line=tags(svg,'path','series').find(t=>t['data-record']==='[0]');
+    const path=line.d.match(/-?[\d.]+/g).map(Number);
+    await move(target(path[6],path[7]));
+    await p.point([x,y]);
+    await hold(6);
+    await click('text=Add a note');
+    for(const word of note.split(/(?<= )/)){
       await p.send('Input.insertText',{text:word});
-      await hold(3);
+      await hold(4);
     }
-    await hold(5);
-    await click('#edit-mark button');
-    await hold(10);
-    await click('[data-motion=play]');
-    await hold(24);
-    if(await p.eval('document.querySelector("[data-motion=play]").getAttribute("aria-label")==="Pause"')) await click('[data-motion=play]');
-    await hold(10);
-    const range=await p.rect('[data-motion=year]');
-    await p.point([range.left+range.width-5,range.top+range.height/2]);
-    await hold(11);
+    await click('text=Save note');
+    await hold(14);
+    const ticks=tags(svg,'text','tick');
+    const a=ticks.find(t=>t.text==='2021'),z=ticks.find(t=>t.text==='2024');
+    await move(target(a.x,a.y));
+    await p.send('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',clickCount:1});
+    await move(target(z.x,z.y));
+    await p.send('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',clickCount:1});
+    await hold(15);
+    await click('#quick-export');
+    await hold(9);
+    const pdfButton='#exports [data-run=pdf]';
+    await move(pdfButton);
+    const pdf=await p.download(pdfButton);
+    const [pagePDF]=parsePDF(pdf.bytes);
+    if(!pagePDF.texts.some(t=>t.text.includes(note))||!pagePDF.paths.some(path=>path.points.length===7)) throw Error('Missing PDF marks');
+    save(folder+'/exported.pdf',pdf.bytes);
+    await hold(12);
     await click('#quick-export');
     await hold(8);
     const choice='#exports [data-run=html]';
@@ -99,6 +131,8 @@ try{
     await page.front();
     await page.waitFor('document.querySelector("figure[data-ready] canvas")');
     if(await page.eval('document.title')!==title||page.errors.length||p.errors.length||p.outside().length||page.outside().length) throw Error('Check the exported article');
+    const settings=await page.eval('JSON.parse(document.querySelector("script[type=\\"application/json\\"]").textContent).options');
+    if(settings.note!==note||settings.anchor!==3||settings.band?.join()!=='2,5') throw Error('Check the exported note and range');
     await hold(23);
   }finally{
     proc.stdin.end();

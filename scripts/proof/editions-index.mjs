@@ -21,7 +21,7 @@ const entries=editions.map(({options:{kind}},index)=>{
   return '<section id="'+kind+'"><h2>'+name+' <a href="#top">↑</a></h2>'+figures.join('')+'</section>';
 });
 const film=existsSync(folder+'/editor.mp4')&&existsSync(folder+'/exported.html')?
-  '<p><a href="editor.mp4">Watch the editor</a> · <a href="exported.html">Open the exported chart</a></p>':'';
+  '<p><a href="editor.mp4">Watch the editor</a> · <a href="exported.html">Open the exported chart</a> · <a href="exported.pdf">Read the PDF</a></p>':'';
 writeFileSync(folder+'/index.html',`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zero Line · Chart studies</title><style>
 body{background:#1b1b1e;color:#f1f0ec;font:15px/1.5 system-ui;margin:auto;max-width:1800px;padding:3vw}
