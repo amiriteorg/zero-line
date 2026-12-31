@@ -65,3 +65,12 @@ test('browser text bounds on difficult tables at three widths',async()=>{
     assert.equal(issues.length,0,issues.join('\n'));
   }finally{await browser.close()}
 });
+test('narrow lines reserve more than half the width for data and only show one number',()=>{
+  const data=project(readFileSync('examples/wind-and-solar-by-year.csv','utf8'),'lines');
+  Object.assign(data.options,{focus:1,percent:true});
+  const svg=draw(data,320);
+  const axis=tags(svg,'line','grid')[0];
+  assert.ok(axis.x2-axis.x1>160);
+  assert.equal(tags(svg,'text','name').length,8);
+  assert.equal(tags(svg,'text').filter(t=>t.text.includes(' %')&&t.class!=='ytick').length,1);
+});

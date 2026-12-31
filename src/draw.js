@@ -58,8 +58,10 @@ function lines(ctx){
   const widest=Math.max(0,...series.map(s=>measure(s.name)));
   const labelWidth=Math.max(0,...series.map(s=>measure(s.name+' '+value(rows.at(-1)[s.i],s.i))))+14;
   const stacked=labelWidth>w*.37;
+  const concise=w<400&&series.length>1;
+  const endRoom=concise?Math.floor(w*.30):Math.min(w*.49,stacked?widest+14:labelWidth);
   const below=!small&&w<285;
-  const room=below?20:small?22:Math.min(w*.49,stacked?widest+14:labelWidth);
+  const room=below?20:small?22:endRoom;
   const axisWidth=Math.max(...ticks.map(t=>measure(number(t)+unit)))+6;
   const axis=horizontal(ctx.project.table);
   const category=!axis.time&&columns[0].type==='text';
@@ -170,8 +172,12 @@ function lines(ctx){
       next=yy+gap;
       line(l.end,l.at,right+10,yy,l.c);
       const attr=`class="name" data-series="${l.i}"`;
-      text(right+13,yy+(stacked?-3:4),stacked?l.name:l.name+' '+l.value,l.c,'start',12,attr);
-      if(stacked) text(right+13,yy+16,l.value,l.c,'start',12,`class="value" data-series="${l.i}"`);
+      const showValue=!concise||o.focus===l.i;
+      const lines=stacked||concise?wrap(l.name,endRoom-12):[l.name+' '+l.value];
+      const separate=(stacked||concise)&&showValue;
+      const base=yy+4-(lines.length-1+Number(separate))*9;
+      lines.forEach((s,i)=>text(right+11,base+i*18,s,l.c,'start',12,i?'':attr));
+      if(separate) text(right+11,base+lines.length*18,l.value,l.c,'start',12,`class="value" data-series="${l.i}"`);
     }
   });
   let last=top+extra+tickDepth+foot+Math.ceil(panels.length/cols)*(height+72)-(small?22:46);
