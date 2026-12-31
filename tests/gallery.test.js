@@ -6,6 +6,7 @@ test('gallery contains nine standalone exports with checked headlines',()=>{
   const text=readFileSync('examples/gallery.html','utf8');
   const charts=[...text.matchAll(/<script type="application\/json">(.+?)<\/script>/g)].map(m=>JSON.parse(m[1]));
   assert.equal(charts.length,9);
+  assert.equal(charts[3].table.columns[charts[3].options.stackFocus].name,'Hydro');
   assert.ok(charts.every(c=>c.options.description&&c.source.includes('Ember')));
   const rows=charts.map(c=>c.table.rows);
   const claims=[

@@ -55,3 +55,12 @@ test('money ticks match their series in lines, columns and scatter',()=>{
     assert.ok(tags(svg,'text','ytick').every(t=>t.text.includes('$')),kind);
   }
 });
+test('stack highlight uses one strong colour with legible neutral comparisons',()=>{
+  const p=project('Country,Hydro,Other\nNorth,70,30\nSouth,30,70','stacked');
+  p.options.stackFocus=1;
+  for(const dark of [true,false]){
+    const [main,other]=tags(draw(p,600,dark),'rect','bar');
+    assert.match(other.fill,/^#(..)\1\1$/);
+    assert.doesNotMatch(main.fill,/^#(..)\1\1$/);
+  }
+});

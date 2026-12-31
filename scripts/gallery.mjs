@@ -57,6 +57,7 @@ try{
   const water=csv('mix-2025').map(r=>[r[0],r[3],(100-r[3]).toFixed(1)]).sort((a,b)=>b[1]-a[1]);
   assert.deepEqual(water[0].slice(0,2),['Norway','89.9']);
   await paste(['Country','Hydro','All other sources'],water,'Stacked bars');
+  await p.choose('#stackFocus','Hydro');
   await finish('Norway got nine tenths of its power from water',
     'Hydropower as a share of electricity generation in 2025',
     'Hydropower supplied 89.9% of electricity in Norway and 40% in Sweden. All six other countries were below 12%.');

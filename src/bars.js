@@ -1,3 +1,5 @@
+import {contrast} from './audit.js';
+import {palette} from './layout.js';
 import {orderedLabels} from './calendar.js';
 import {numericField} from './suggest.js';
 import {horizontal,yearStep} from './time.js';
@@ -26,7 +28,12 @@ export function bars(ctx){
   const clusters=o.kind==='clusters';
   let vertical=clusters||['columns','vertical'].includes(o.kind);
   const stack=o.kind==='stacked';
-  const colors=ctx.colors.map((c,i)=>o.colors?.[i+1]||c);
+  const focus=(stack||o.kind==='columns')&&o.stackFocus;
+  const colors=ctx.colors.map((c,i)=>{
+    if(!focus) return o.colors?.[i+1]||c;
+    if(i+1===focus) return o.colors?.[i+1]||palette(ctx.dark)[0];
+    return ctx.dark?'#ababab':'#696969';
+  });
   const pairs=o.kind==='grouped';
   const grouped=pairs||clusters;
   const single=o.kind==='bars'||o.kind==='vertical';
@@ -135,7 +142,7 @@ export function bars(ctx){
         if(!index&&direct[i]) text(center,top-(above?24:8),items[i][0],ink,'middle',12,'class="key"');
         const label=number(v,1)+' %';
         if(Math.abs(x(start+v)-x(start))>measure(label)+8){
-          const foreground=ctx.dark?'#000000':'#ffffff';
+          const foreground=contrast(colors[i],'#000000')>=4.5?'#000000':'#ffffff';
           text(center,at+13,label,foreground,'middle',12,'class="part"');
         }
       }

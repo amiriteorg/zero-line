@@ -87,6 +87,9 @@ export function controls(project,update){
     summary.append(limit,' ',reader);
     panel.append(summary);
   }
+  if(['columns','stacked'].includes(o.kind)){
+    choice('stackFocus','Highlight part',[[0,'All parts'],...series]);
+  }
   if(o.kind==='stacked'){
     const note=document.createElement('p');
     note.textContent='Each row is scaled to 100 % to account for rounding. Missing entries get no width.';
