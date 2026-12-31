@@ -81,6 +81,11 @@ headline to edit it again. The first step sets the story’s theme.
 
 **Preview story** opens the same reader as **Save story HTML**. Scroll,
 swipe, press the left or right arrow key, or use the buttons below the chart.
+Between two steps with the same chart and table, scroll forward or back
+to move through the years. The dots follow straight lines between observations.
+“Interpolated” marks a value calculated between two years. A change of table
+or chart type fades from one chart to the next.
+
 **View data** opens the current chart’s description and values. With reduced
 motion on, the reader shows the finished charts in order. Story files run
 offline with JavaScript enabled.
@@ -97,10 +102,10 @@ slider to inspect any frame. The arrow keys move one frame at a time.
 when it is ready. If MP4 is unavailable, the editor tries WebM. You can
 save the selected frame as a PNG, SVG or PDF even without a video encoder.
 
-A single chart plays through its years. A story shows the year you chose
-for each step. Each step lasts at least ten seconds, allowing one second
-for the transition and three words per second for the headline and sentence.
-Longer text adds time. The film always runs at 30 frames per second.
+A chart with a timeline starts moving after one second and holds the last
+year for three seconds. A story draws the lines up to the year you picked,
+then pauses for the headline and sentence. Allow three words per second,
+with a minimum pause of two seconds. Films run at 30 frames per second.
 If the chart needs more room, try a taller frame or fewer rows.
 
 ## Preparing the chart
@@ -154,7 +159,7 @@ reversed limits interrupt the shading. Zero Line draws limits you provide.
 Use it on another project in the same browser. Project files carry their
 active settings. **Footnote** puts a separate method note above the source.
 
-Open `examples/gallery.html` to see nine article exports together. Run
+Open `examples/gallery.html` to read how wind overtook coal in Denmark and see nine charts. Run
 `node scripts/gallery.mjs` to rebuild it from the supplied data and check
 the headlines, layout and phone view in an offline browser.
 
@@ -221,6 +226,11 @@ Ember examples. The proof saves editable projects, HTML and pictures under
 scrolling in Chrome, navigation, rotation and reduced motion. For the latter
 it uses Chrome’s media override and a local copy with the preference set in
 Firefox and WebKit.
+
+Run `node scripts/proof/story-time.mjs` after the story proof to check that
+scrolling moves through the years in both directions. Run
+`node scripts/proof/greenland.mjs` to make a story comparing Greenland and
+Brazil on a Mercator map and on a globe using public domain Natural Earth borders.
 
 After the story proof, run `node scripts/proof/film.mjs` with the same
 browser. It uses FFmpeg and ffprobe to decode downloads, measure values
