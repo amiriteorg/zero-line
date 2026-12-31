@@ -45,7 +45,10 @@ export function readerTable(project,dark){
       }
       if(history&&i===3&&Number.isFinite(v)){
         const shade=98-73*Math.sqrt(Math.max(0,v)/maximum);
-        style=`style="background:hsl(209 45% ${shade}%);color:${shade<54?'#fff':'#000'}"`;
+        // Interpolate RGB directly so contrast uses the exact rendered colour.
+        const rgb=[18,64,100].map(v=>Math.round(v+(255-v)*(shade-25)/76));
+        const light=rgb.reduce((sum,c,j)=>sum+[.2126,.7152,.0722][j]*((c/255+.055)/1.055)**2.4,0);
+        style=`style="background:rgb(${rgb.join(',')});color:${light<.179?'#fff':'#000'}"`;
         content=value(v,i,'');
       }
       return `<td data-col="${i}" data-value="${esc(v)}" ${style}>${content}</td>`;
@@ -59,7 +62,7 @@ export function readerTable(project,dark){
     <div role="status"></div><div class="scroll" tabindex="0" aria-label="Data">
     <table><thead><tr>${heading}${trend}</tr></thead><tbody>${body.join('')}</tbody></table></div>
     <div class="row"><button class="prev">Previous</button><button class="next">Next</button></div>
-    <p>Source: ${esc(project.source)}</p></div>`;
+    ${project.source?'<p>Source: '+esc(project.source)+'</p>':''}</div>`;
 }
 
 export function listenTable(root){

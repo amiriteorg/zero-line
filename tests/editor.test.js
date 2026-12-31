@@ -115,6 +115,29 @@ test('long input names fit, and many lines invite a single highlight',async()=>{
   await p.click('#single-focus');
   assert.equal(await p.value('#focus'),'1');
 });
+test('all reader table charts fit at 600 px with readable contrast',async()=>{
+  await p.click('#start-again');
+  await p.click('[data-width="600"]');
+  await p.choose('#example','All countries');
+  await p.click('.all');
+  const results=await p.eval(`(()=>{
+    const box=document.querySelector('.reader .scroll');
+    const light=s=>.05+s.match(/\\d+/g).slice(0,3).reduce((sum,v,i)=>{
+      const x=v/255;
+      return sum+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+    },0);
+    const ratios=[...box.querySelectorAll('td[data-col="3"]')].map(e=>{
+      const s=getComputedStyle(e);
+      const ratio=light(s.color)/light(s.backgroundColor);
+      return Math.max(ratio,1/ratio);
+    });
+    return [box.scrollWidth-box.clientWidth,Math.min(...ratios)];
+  })()`);
+  assert.equal(results[0],0);
+  assert.ok(results[1]>=4.5,results.join());
+  await p.type('#source','');
+  assert.ok(!(await p.text('.reader')).includes('Source:'));
+});
 test('phone header keeps project controls in one menu',async()=>{
   await p.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   assert.ok(await p.eval("document.querySelector('header').offsetHeight<70&&!document.querySelector('#save-project').offsetWidth"));
