@@ -9,28 +9,21 @@ const root=figure.querySelector('.image');
 const project=JSON.parse(script.previousElementSibling.textContent);
 const {kind}=project.options;
 const scheme=matchMedia('(prefers-color-scheme: dark)');
-const resize=document.createElement('button');
-resize.textContent='Larger text';
-resize.className='resize';
-resize.setAttribute('aria-pressed','false');
-let large=false;
-if(['lines','area'].includes(kind)) figure.append(resize);
-resize.onclick=()=>{
-  large=!large;
-  resize.setAttribute('aria-pressed',String(large));
-  resize.textContent=large?'Standard text':'Larger text';
-  render();
-};
-let width;
+// A rem-sized probe also catches text-only zoom and browser preferences.
+const probe=document.createElement('span');
+probe.style.cssText='position:absolute;width:1rem;height:0;visibility:hidden';
+figure.append(probe);
+let width,scale;
 function render(){
   width=figure.clientWidth;
+  scale=Math.max(1,probe.getBoundingClientRect().width/16);
   if(!width) return;
   const dark=scheme.matches||getComputedStyle(figure).colorScheme==='dark';
   if(kind==='table'){
     root.innerHTML=readerTable(project,dark);
     listenTable(root);
   }else{
-    const factor=large?2:1;
+    const factor=scale;
     root.innerHTML=draw(project,width/factor,dark,{features:project.features});
     const svg=root.querySelector('svg');
     svg.setAttribute('width',width);
@@ -40,8 +33,10 @@ function render(){
   }
   figure.dataset.ready='true';
 }
-new ResizeObserver(()=>{
-  if(figure.clientWidth!==width) requestAnimationFrame(render);
-}).observe(figure);
+const watcher=new ResizeObserver(()=>{
+  if(figure.clientWidth!==width||Math.max(1,probe.getBoundingClientRect().width/16)!==scale) requestAnimationFrame(render);
+});
+watcher.observe(figure);
+watcher.observe(probe);
 scheme.addEventListener('change',render);
 render();

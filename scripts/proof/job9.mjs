@@ -63,7 +63,8 @@ await proof(9,'Accessibility',async({p,check,out,shot,gallery})=>{
   await p.key('ArrowRight');
   const read=await p.text('.reading');
   check(read.includes('2001')&&read.includes('Denmark 11.5 %')&&await p.eval("document.querySelector('.reading').getAttribute('aria-live')==='polite'"),'arrow announces next year and values');
-  await p.click('.resize');
+  check(await p.eval("!document.querySelector('.resize')"),'no chart-specific text size control');
+  await p.eval("document.documentElement.style.fontSize='200%'");
   for(const w of [320,600,900]){
     await size(p,w,1200);
     await sleep(250);
