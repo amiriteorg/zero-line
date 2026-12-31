@@ -57,3 +57,33 @@ test('critically damped growth and vector output retain shape, label, and value'
   assert.equal(tags(svg,'circle')[0]['data-record'],'[4,21]');
   assert.ok(width('United Kingdom',12)>80);
 });
+
+import {prepare,frame} from '../src/motion/frame.js';
+import {examples} from '../scripts/proof/motion-examples.mjs';
+
+test('ridges fill the plot and tiny shares stay legible',()=>{
+  const climb=frame(prepare(examples[0]),390,844);
+  assert.ok(Math.min(...climb.targets.map(t=>t.y))<climb.top+(climb.bottom-climb.top)*.15);
+  const lights=frame(prepare(examples[3]),390,844);
+  assert.ok(lights.items.some(it=>it.label==='<0.1 %'));
+});
+
+test('moving lights and countries keep distinct positions and identities',()=>{
+  for(const [index,role] of [[1,'country'],[3,'light']]){
+    const plan=prepare(examples[index]);
+    for(const [w,h] of [[390,844],[1280,800]]){
+      for(let j=0;j<=100;j++){
+        const f=frame(plan,w,h,{time:j/4});
+        const points=f.items.filter(m=>m.role===role).sort((a,b)=>a.x-b.x);
+        const count=index===3?1000:plan.data.series.filter(s=>s.values[Math.floor(j/4)]!==null&&s.values[Math.ceil(j/4)]!==null).length;
+        assert.equal(new Set(points.map(m=>m.record[0])).size,count);
+        for(const [k,p] of points.entries()){
+          for(let l=k+1;l<count&&points[l].x-p.x<2*p.r;l++){
+            const q=points[l];
+            assert.ok(Math.hypot(p.x-q.x,p.y-q.y)>=p.r+q.r-1e-6,role+' '+j+' '+w);
+          }
+        }
+      }
+    }
+  }
+});
