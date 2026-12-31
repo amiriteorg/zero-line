@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import {after,before,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {startBrowser,openPage} from '../scripts/lib/person.mjs';
@@ -83,6 +84,8 @@ test('suggestions explain the first column and respect explicit choices',async()
   }
   await p.choose('#kind','Connected dots');
   await paste('Name,Past,Now\nA,3,7\nB,2,1');
+  assert.equal(await p.value('#kind'),'dots');
+  await paste(readFileSync('examples/ten-years.csv','utf8'));
   assert.equal(await p.value('#kind'),'dots');
 });
 test('ambiguous slash dates can be swapped with one click',async()=>{

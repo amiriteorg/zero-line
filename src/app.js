@@ -70,7 +70,10 @@ function importData(text) {
   try {
     const normal=s=>s.trim().replaceAll('\r\n','\n');
     const sample=Object.keys(examples).find(name=>normal(examples[name])===normal(text));
-    if(sample) example(sample,text);
+    if(sample){
+      const chosen=project?.options.manual&&project.options.kind;
+      example(sample,text,chosen);
+    }
     else{
       newProject(text);
       $('#example').selectedIndex=-1;
@@ -184,7 +187,7 @@ function render() {
   $("#undo").disabled = !history.length;
 }
 $("#example").innerHTML = Object.keys(examples).map((k) => '<option value="' + k + '">' + esc(titles[k] || k) + "</option>").join("");
-function example(name,text=examples[name]) {
+function example(name,text=examples[name],chosen) {
   newProject(text,titles[name]);
   project.source = "Ember, CC BY 4.0";
   project.subtitle = name === "wind-and-solar-by-year.csv" ? "Share of electricity from wind and solar, 2000–2025" : "";
@@ -213,6 +216,7 @@ function example(name,text=examples[name]) {
     project.subtitle='Share of electricity generated in 2025, %';
     Object.assign(project.options,{kind:'map',percent:true});
   }
+  if(chosen) Object.assign(project.options,{kind:chosen,manual:true});
   project.example = name;
   $("#example").value = name;
   $("#paste-data").value = "";
