@@ -8,14 +8,20 @@ import {inspectLines} from './inspect.js';
 import {audit} from './audit.js';
 import {png,pdf} from './pictures.js';
 import {readProject} from './project.js';
+import {recover,keep} from './recovery.js';
 import {grid} from './grid.js';
 import {controls} from './controls.js';
 import {draw} from './draw.js';
 const $ = (s) => document.querySelector(s);
 const examples = EXAMPLES;
 const titles = { "wind-and-solar-by-year.csv": "Wind and solar over time", "ten-years.csv": "A decade of change", "mix-2025.csv": "Europe’s electricity mix", "denmark-by-source.csv": "Denmark by source", "carbon.csv": "Electricity and carbon", "all-countries.csv": "All countries", "map-of-europe.csv": "Europe on a map", "from-a-danish-spreadsheet.csv": "A Danish spreadsheet" };
+const future=[];
 let project, history = [], width = innerWidth<600?320:600;
+function snapshot(){
+  return {...project,view:{width,dark}};
+}
 function remember() {
+  future.length=0;
   $("#undo").disabled=false;
   history.push(JSON.stringify(project));
   if (history.length > 100) history.shift();
@@ -84,6 +90,8 @@ function renderPreview(){
   if(['lines','area'].includes(project.options.kind)) inspectLines($('#preview'),project);
   if($('#embed').open) snippet();
   if(table) listenTable($('#preview'));
+  $('#redo').disabled=!future.length;
+  keep(snapshot());
 }
 function update(key,value){
   remember();
@@ -136,6 +144,7 @@ $('#embed').ontoggle=()=>{
 };
 $('#snippet').onfocus=e=>e.target.select();
 function render() {
+  $('#example').value=project.example||'';
   grid(project,remember,render);
   renderChart();
   $("#chart-title").value = project.title;
@@ -215,11 +224,22 @@ $("#transpose").onclick = () => {
 };
 $("#undo").onclick = () => {
   if (history.length) {
+    future.push(JSON.stringify(project));
     project = JSON.parse(history.pop());
     render();
   }
 };
-$("#save-project").onclick = () => save("zero-line.json", JSON.stringify({...project,view:{width,dark}}, null, 2), "application/json");
+$('#redo').onclick=()=>{
+  if(!future.length) return;
+  history.push(JSON.stringify(project));
+  project=JSON.parse(future.pop());
+  render();
+};
+$('#start-again').onclick=()=>{
+  example('wind-and-solar-by-year.csv');
+  message('Started again. Undo restores the previous chart.');
+};
+$("#save-project").onclick = () => save("zero-line.json", JSON.stringify(snapshot(), null, 2), "application/json");
 $("#open-project").onclick = () => $("#project-file").click();
 $("#project-file").onchange = async (e) => {
   try {
@@ -229,15 +249,7 @@ $("#project-file").onchange = async (e) => {
     const p=readProject(await file.text());
     if(p.options.kind!=='table') draw(p,width,dark,{features:borders(p.options)});
     remember();
-    if([320,600,900].includes(p.view?.width)){
-      width=p.view.width;
-      $('#preview').style.width=width+'px';
-      document.querySelectorAll('[data-width]').forEach(btn=>btn.setAttribute('aria-pressed',String(+btn.dataset.width===width)));
-      dark=!!p.view.dark;
-      theme();
-    }
-    project = p;
-    render();
+    openProject(p);
     message("Project opened.");
   } catch (e2) {
     message("Could not open this project. " + e2.message);
@@ -255,8 +267,21 @@ document.querySelectorAll("[data-width]").forEach((btn) => btn.onclick = () => {
   document.querySelectorAll("[data-width]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
   renderPreview();
 });
-example("wind-and-solar-by-year.csv");
-if(width===320) $('[data-width="320"]').click();
-history = [];
-$("#undo").disabled = true;
+function openProject(p){
+  if([320,600,900].includes(p.view?.width)){
+    width=p.view.width;
+    dark=!!p.view.dark;
+    theme();
+  }
+  $('#preview').style.width=width+'px';
+  document.querySelectorAll('[data-width]').forEach(btn=>btn.setAttribute('aria-pressed',String(+btn.dataset.width===width)));
+  project=p;
+  render();
+}
+const saved=recover();
+if(saved) openProject(saved);
+else{
+  example('wind-and-solar-by-year.csv');
+  if(width===320) $('[data-width="320"]').click();
+}
 document.body.classList.add("ready");

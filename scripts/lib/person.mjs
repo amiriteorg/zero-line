@@ -40,14 +40,14 @@ const find = (what) => (what.startsWith('text=')
   ? `[...document.querySelectorAll('button, summary')].find((x) => x.offsetParent && x.textContent.trim().startsWith(${JSON.stringify(what.slice(5))}))`
   : `document.querySelector(${JSON.stringify(what)})`);
 
-export async function openPage(b, { width = 1400, height = 1000 } = {}) {
+export async function openPage(b, { width = 1400, height = 1000, url } = {}) {
   const p = await b.newPage();
   p.errors = [];
   b.on((m) => { if (m.sessionId === p.sessionId && m.method === 'Runtime.exceptionThrown') p.errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); });
   await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 });
   await p.send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
-  await p.goto(pathToFileURL(resolve('dist/index.html')).href);
-  await p.waitFor("document.body.classList.contains('ready')");
+  await p.goto(url||pathToFileURL(resolve('dist/index.html')).href);
+  if(!url) await p.waitFor("document.body.classList.contains('ready')");
   await sleep(300);
 
   // BiDi and WKWebView have no native file drag command. Dispatch the same

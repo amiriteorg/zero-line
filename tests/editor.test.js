@@ -42,3 +42,31 @@ test('a map with no matches explains why it cannot be exported',async()=>{
   await p.type('[data-cell="0:0"]','Denmark');
   assert.ok(await p.eval("!document.querySelector('#svg').disabled"));
 });
+test('reload restores work, redo replays undo, start again resets it',async()=>{
+  await p.type('#chart-title','Keep the current project');
+  await p.goto(await p.eval('location.href'));
+  await p.waitFor("document.body.classList.contains('ready')");
+  assert.equal(await p.value('#chart-title'),'Keep the current project');
+  await p.type('#chart-title','A revision');
+  await p.click('#undo');
+  assert.equal(await p.value('#chart-title'),'Keep the current project');
+  await p.click('#redo');
+  assert.equal(await p.value('#chart-title'),'A revision');
+  await p.click('#start-again');
+  assert.notEqual(await p.value('#chart-title'),'A revision');
+  await p.goto(await p.eval('location.href'));
+  await p.waitFor("document.body.classList.contains('ready')");
+  assert.notEqual(await p.value('#chart-title'),'A revision');
+});
+test('refused storage gives a warning and cancels beforeunload',async()=>{
+  await p.eval("window.originalSet=Storage.prototype.setItem");
+  await p.eval("Storage.prototype.setItem=()=>{throw Error('refused')}");
+  await p.type('#chart-title','Needs a file');
+  assert.ok(await p.eval("!window.dispatchEvent(new Event('beforeunload',{cancelable:true}))"));
+  assert.match(await p.text('#storage-status'),/Save project/);
+  await p.eval("Storage.prototype.setItem=window.originalSet");
+  await p.click('#start-again');
+});
+test('redo exists for an edited title',async()=>{
+  assert.ok(await p.eval("!!document.querySelector('#redo')"));
+});

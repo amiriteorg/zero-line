@@ -1,7 +1,7 @@
 import {pathToFileURL} from 'node:url';
 import {proof,csv,size,file} from './tools.mjs';
-import {sleep} from '../lib/person.mjs';
-await proof(8,'Standalone and embedded charts',async({p,b,check,out,shot})=>{
+import {sleep,startBrowser,openPage} from '../lib/person.mjs';
+await proof(8,'Standalone and embedded charts',async({p,check,out})=>{
   const html=await file(p,'html');
   const bytes=Buffer.byteLength(html);
   check(bytes<=150000&&!/https?:\/\/(?!www.w3.org\/2000\/svg)|localStorage|sessionStorage|document\.cookie|indexedDB/.test(html),'single file at most 150 kB, no outside addresses or storage APIs',bytes+' bytes');
@@ -17,7 +17,18 @@ await proof(8,'Standalone and embedded charts',async({p,b,check,out,shot})=>{
     charts.push(await p.value('#snippet'));
   }
   const article='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}article{max-width:900px;margin:auto}figure{margin-bottom:20px}</style><article>'+charts.join('')+'</article>';
-  await p.goto(pathToFileURL(out('article.html',article)).href);
+  // Check in a new reader profile with none of the writer's recovery data.
+  const b=await startBrowser();
+  try{
+    const url=pathToFileURL(out('article.html',article)).href;
+    const reader=await openPage(b,{url});
+    await checkArticle(reader,b,check,out,saved,html);
+    check(!reader.errors.length&&!reader.outside().length,'reader had no errors or external requests',reader.errors.join('; '));
+  }finally{await b.close()}
+});
+
+async function checkArticle(p,b,check,out,saved,html){
+  const shot=async name=>out(name+'.png',await p.screenshot());
   await p.waitFor("document.querySelectorAll('figure[data-ready]').length===10");
   for(const w of [320,768,1280]){
     await size(p,w,900);
@@ -73,4 +84,4 @@ await proof(8,'Standalone and embedded charts',async({p,b,check,out,shot})=>{
   const blocked=html.replace("script-src 'unsafe-inline'", "script-src 'none'");
   const inert=await b.newPage(pathToFileURL(out('no-script.html',blocked)).href);
   check(!inert.requests.some(r=>/^https?:/.test(r.url))&&await inert.eval(`!document.querySelector('figure').dataset.ready&&document.querySelectorAll('svg .series').length===8&&document.querySelector('svg').textContent.includes('Denmark leads')&&document.querySelector('svg').textContent.includes('Ember')`),'scripts blocked, picture, title and source remain');
-});
+}

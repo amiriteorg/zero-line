@@ -1,5 +1,5 @@
-<header><h1>Zero Line</h1><button id="undo">Undo</button><button id="theme">Dark mode</button>
-<button id="open-project">Open project</button><button id="save-project">Save project</button>
+<header><h1>Zero Line</h1><button id="undo">Undo</button><button id="redo">Redo</button><button id="theme">Dark mode</button>
+<button id="start-again">Start again</button><button id="open-project">Open project</button><button id="save-project">Save project</button>
 <input id="project-file" type="file" accept=".json,.zeroline" hidden></header>
 <main>
 <section class="data-pane">
@@ -9,6 +9,7 @@
 <textarea id="paste-data" aria-label="Paste data" placeholder="Paste cells here or drop a CSV file"></textarea>
 <div class="row"><button id="import-data" class="primary">Use this data</button>
 <label class="file">Open CSV / TSV<input id="data-file" type="file" accept=".csv,.tsv,.txt"></label></div></details>
+<p id="storage-status" role="status"></p>
 <p id="message" role="status" hidden></p>
 <p id="import-report" role="status"></p><button id="restore-excluded" hidden>Bring back title and note</button>
 <button id="transpose">Swap rows and columns</button>
