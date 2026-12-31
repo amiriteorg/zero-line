@@ -1,4 +1,4 @@
-import { parseTable, transpose, validate, escapeHTML as esc } from "./data.js";
+import { parseTable, transpose, escapeHTML as esc } from "./data.js";
 import {dragNotes} from './notes.js';
 import {readerTable,listenTable} from './table.js';
 import {listenMap,match} from './map.js';
@@ -10,6 +10,7 @@ import {png,pdf} from './pictures.js';
 import {readProject} from './project.js';
 import {recover,keep} from './recovery.js';
 import {grid} from './grid.js';
+import {restoreExcluded} from './removal.js';
 import {controls} from './controls.js';
 import {draw} from './draw.js';
 const $ = (s) => document.querySelector(s);
@@ -237,13 +238,7 @@ document.addEventListener("drop", (e) => {
 });
 $("#restore-excluded").onclick = () => {
   remember();
-  const corrected = project.corrections;
-  const restored = parseTable(project.original, { restore: true });
-  for (const c of corrected) {
-    const ri = restored.rowNumbers.indexOf(c.sourceRow);
-    if (ri >= 0) restored.rawRows[ri][c.column] = c.after;
-  }
-  project.table = validate(restored);
+  restoreExcluded(project);
   render();
 };
 $("#transpose").onclick = () => {

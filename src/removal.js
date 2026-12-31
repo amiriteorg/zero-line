@@ -1,0 +1,68 @@
+import {validate} from './data.js';
+
+// Keep an annotation attached to its observation, or drop it with its target.
+function moveRows(o,position){
+  const anchor=position(o.anchor??0);
+  if(anchor<0){
+    delete o.anchor;
+    delete o.note;
+  }else if(o.note||o.anchor!==undefined) o.anchor=anchor;
+  if(o.band?.some(i=>position(i)<0)){
+    delete o.band;
+    delete o.shade;
+  }else if(o.band) o.band=o.band.map(position);
+  for(const key of ['from','to']){
+    if(o[key]===undefined) continue;
+    const at=position(o[key]);
+    if(at<0) delete o[key];
+    else o[key]=at;
+  }
+}
+
+function removeColumn(table,o,index){
+  table.columns.splice(index,1);
+  for(const row of table.rawRows) row.splice(index,1);
+  const position=i=>i>index?i-1:i;
+  if((o.noteSeries??1)===index) delete o.note;
+  for(const key of ['focus','metric','noteSeries']){
+    if(o[key]===index) delete o[key];
+    else if(o[key]!==undefined) o[key]=position(o[key]);
+  }
+  if(o.colors){
+    const colors={};
+    for(const [key,c] of Object.entries(o.colors)){
+      if(+key!==index&&position(+key)>0) colors[position(+key)]=c;
+    }
+    o.colors=colors;
+  }
+  if(index===0) delete o.matches;
+}
+
+export function remove(project,what,index){
+  const {table,options:o}=project;
+  if(what==='row'){
+    if(table.rawRows.length<=1) return;
+    if(o.matches) delete o.matches[table.rows[index][0]];
+    table.rawRows.splice(index,1);
+    table.rowNumbers.splice(index,1);
+    moveRows(o,i=>i===index?-1:i>index?i-1:i);
+  }else{
+    if(table.columns.length<=2) return;
+    removeColumn(table,o,index);
+  }
+  project.table=validate(table);
+  project.corrections.push({operation:'remove-'+what,index});
+}
+
+export function restoreExcluded(project){
+  const t=project.table;
+  const before=[...t.rowNumbers];
+  const rows=t.rawRows.map((cells,i)=>({line:before[i],cells}));
+  rows.push(...t.excluded);
+  rows.sort((a,b)=>a.line-b.line);
+  t.rowNumbers=rows.map(r=>r.line);
+  t.rawRows=rows.map(r=>t.columns.map((_,c)=>r.cells[c]??''));
+  t.restored=true;
+  moveRows(project.options,i=>t.rowNumbers.indexOf(before[i]));
+  project.table=validate(t);
+}

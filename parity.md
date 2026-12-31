@@ -14,8 +14,8 @@ tracking and dual axes. **Does not apply** covers index material, advice,
 accounts, plans and team administration. These counts describe the supplied
 index, not a percentage of either product.
 
-- **can** 102
-- **partly** 94
+- **can** 104
+- **partly** 92
 - **cannot** 253
 - **does not apply** 189
 
@@ -24,7 +24,7 @@ index, not a percentage of either product.
 Rank reflects how often the work recurs and how easily a mistake can change
 what a reader sees. The order records the assessment before this round of additions.
 
-1. Remove rows and columns before publication. A spreadsheet can include private fields or totals that would be counted twice.
+1. **Delivered.** Remove rows and columns before publication. A spreadsheet can include private fields or totals that would be counted twice.
 2. Group columns on a common zero line. Compare several surveys or years without combining their values into a stack.
 3. Calculate changes and shares from existing columns. Avoid copying formulas between sheets.
 4. Save a reusable publication theme. Repeat the same type and colours across a series.
@@ -260,8 +260,8 @@ what a reader sees. The order records the assessment before this round of additi
 | 219 | Modifying your data | can | Correct cells and retain the original (`scripts/proof/job1.mjs`) |
 | 220 | Changing your data | can | Correct cells and retain the original (`scripts/proof/job1.mjs`) |
 | 221 | How & where to change your data in Datawrapper | can | Correct cells and retain the original (`scripts/proof/job1.mjs`) |
-| 222 | Changing, correcting & deleting data | partly | Cell edits only, no row or column removal |
-| 223 | How to change, correct & delete data in step 2 | partly | Cell edits only, no row or column removal |
+| 222 | Changing, correcting & deleting data | can | Edit cells or remove rows and columns before publication (`scripts/proof/job1.mjs`) |
+| 223 | How to change, correct & delete data in step 2 | can | Edit cells or remove rows and columns before publication (`scripts/proof/job1.mjs`) |
 | 224 | Transposing a dataset | can | Swap rows and columns (`scripts/proof/job1.mjs`) |
 | 225 | How (and why) to transpose a dataset | can | Swap rows and columns (`scripts/proof/job1.mjs`) |
 | 226 | Calculating in added columns | cannot | No calculated fields |

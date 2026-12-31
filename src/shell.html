@@ -16,6 +16,11 @@
 <p id="message" role="status" hidden></p>
 <p id="import-report" role="status"></p><button id="restore-excluded" hidden>Bring back title and note</button>
 <button id="transpose">Swap rows and columns</button>
+<details id="remove-data"><summary>Remove rows or columns</summary>
+<p>Removed data stays in your project file. Check the title, notes and description before publishing.</p>
+<label>Row<select id="row-to-remove"></select></label><button id="remove-row">Remove row</button>
+<label>Column<select id="column-to-remove"></select></label><button id="remove-column">Remove column</button>
+</details>
 <div class="grid-wrap" tabindex="0" aria-label="Edit data"><table id="data-grid"></table></div>
 </section>
 <section class="stage">

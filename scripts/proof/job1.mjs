@@ -44,6 +44,22 @@ try {
   await paste(csv);
   save('out/job1/danish-table.json',(await p.download('#save-project')).bytes);
   save('out/job1/danish-table.png',await p.screenshot());
+  const original='Town,Archived,Vote\nHill,Private,26\nDiscarded,Secret,19\nPort,Draft,72';
+  await paste(original);
+  await p.click('#remove-data summary');
+  await p.choose('#row-to-remove','3 · Discarded');
+  await p.click('#remove-row');
+  await p.choose('#column-to-remove','Archived');
+  await p.click('#remove-column');
+  const removed=await project();
+  t.check(removed.original===original&&removed.table.columns.map(c=>c.name).join()==='Town,Vote'&&
+    JSON.stringify(removed.table.rows)==='[["Hill",26],["Port",72]]','remove one row and one column while retaining the original in the project');
+  const article=new TextDecoder().decode((await p.download('#html')).bytes);
+  t.check(!/Archived|Private|Discarded|Secret|Draft/.test(article)&&article.includes('Hill')&&article.includes('Port'),'removed fields stay out of the reader HTML and its accessible table');
+  await p.click('#undo');
+  t.check((await project()).table.rows[0][1]==='Private','undo restores the removed column');
+  await p.click('#redo');
+  t.check((await project()).table.rows[0].length===2,'redo removes it again');
   t.check(p.errors.length === 0 && p.outside().length === 0,'no page errors or external requests',p.errors.join('; '));
 } finally { await b.close(); }
 t.done();

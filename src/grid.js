@@ -1,3 +1,4 @@
+import {remove} from './removal.js';
 import {measure} from './layout.js';
 import {escapeHTML as esc,correctCell,validate} from './data.js';
 
@@ -20,6 +21,20 @@ function gridCell(table,r,c){
 export function grid(project,remember,render){
   const t=project.table;
   document.querySelector('#row-count').textContent=t.rows.length+' rows · '+t.columns.length+' columns';
+  function removal(what,labels,required){
+    const select=document.querySelector('#'+what+'-to-remove');
+    const button=document.querySelector('#remove-'+what);
+    select.replaceChildren();
+    for(const label of labels) select.add(new Option(label));
+    button.disabled=select.disabled=labels.length<=required;
+    button.onclick=()=>{
+      remember();
+      remove(project,what,select.selectedIndex);
+      render();
+    };
+  }
+  removal('row',t.rawRows.map((r,i)=>t.rowNumbers[i]+' · '+r[0]),1);
+  removal('column',t.columns.map(c=>c.name),2);
   const table=t;
   const headings=t.columns.map(c=>`<th scope="col">${esc(c.name)}<span class="type-tag">${esc(c.type)}</span></th>`);
   const body=t.rows.map((row,r)=>{
