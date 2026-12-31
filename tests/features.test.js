@@ -25,3 +25,10 @@ test('publication theme controls font and focus colour',()=>{
   assert.match(svg,/Times New Roman/);
   assert.equal(tags(svg,'polyline','series')[0].stroke,'#943210');
 });
+test('two notes on the same measurement remain separate',()=>{
+  const p=sample({anchor:1,note:'First event',notes:[{anchor:1,noteSeries:1,note:'Second event'}]});
+  const svg=draw(p,320);
+  assert.match(svg,/1. First event/);
+  assert.match(svg,/2. Second event/);
+  assert.equal(new Set(tags(svg,'text','note').map(t=>t.x)).size,2);
+});

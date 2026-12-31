@@ -1,3 +1,4 @@
+import {additionalNotes} from './annotations.js';
 import {languages,language} from './language.js';
 import {numericField} from './suggest.js';
 import {escapeHTML as esc} from './data.js';
@@ -92,6 +93,7 @@ export function controls(project,update){
   if(series.length) choice('noteSeries','Line',series);
   choice('anchor','At',terms);
   field('note','Note');
+  additionalNotes(panel,o,series,terms,update);
   field('reference','Comparison value',true);
   toggle('shade','Mark a stretch');
   if(o.shade){

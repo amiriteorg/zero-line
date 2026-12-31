@@ -3,6 +3,7 @@ import {validate} from './data.js';
 
 // Keep an annotation attached to its observation, or drop it with its target.
 function moveRows(o,position){
+  if(o.notes) o.notes=o.notes.map(n=>({...n,anchor:position(n.anchor)})).filter(n=>n.anchor>=0);
   const anchor=position(o.anchor??0);
   if(anchor<0){
     delete o.anchor;
@@ -24,6 +25,7 @@ function removeColumn(table,o,index){
   table.columns.splice(index,1);
   for(const row of table.rawRows) row.splice(index,1);
   const position=i=>i>index?i-1:i;
+  if(o.notes) o.notes=o.notes.filter(n=>n.noteSeries!==index).map(n=>({...n,noteSeries:position(n.noteSeries)}));
   if((o.noteSeries??1)===index) delete o.note;
   for(const key of ['focus','metric','noteSeries']){
     if(o[key]===index) delete o[key];

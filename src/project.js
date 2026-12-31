@@ -37,6 +37,7 @@ export function readProject(raw){
   if(o.theme&&(typeof o.theme.serif!=='boolean'||!/^#[a-f0-9]{6}$/i.test(o.theme.accent))) throw Error('Invalid theme.');
   if([o.language,p.table.language].some(code=>code!==undefined&&!languages.some(([key])=>code===key))||
      o.measureType!==undefined&&!['number','percent'].includes(o.measureType)||
+     o.notes&&(!Array.isArray(o.notes)||o.notes.some(n=>!n||!string(n.note)||!row(n.anchor)||!column(n.noteSeries)))||
      flags.some(key=>o[key]!==undefined&&typeof o[key]!=='boolean')||
      ['anchor','from','to'].some(key=>o[key]!==undefined&&!row(o[key]))||
      ['focus','metric','noteSeries'].some(key=>o[key]!==undefined&&!column(o[key]))||

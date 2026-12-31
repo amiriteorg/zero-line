@@ -1,3 +1,4 @@
+import {annotations} from './annotations.js';
 import {labels,language} from './language.js';
 import {escapeHTML as esc} from './data.js';
 import {domain,seriesColors,measure,wrap,round} from './layout.js';
@@ -55,8 +56,10 @@ function lines(ctx){
   const series=measures(ctx.project).lines.filter(s=>rows.some(r=>Number.isFinite(r[s.i])));
   const {min,max,ticks}=domain(rows.flatMap(r=>series.map(s=>r[s.i])).concat(o.reference));
   const compact=w<500;
-  const note=!small&&o.note?wrap((compact?'1. ':'')+o.note,w-2*pad,13):[];
-  const extra=note.length*19+(note.length?10:0);
+  const axis=horizontal(ctx.project.table,o.language);
+  const multiple=annotations(ctx,axis,series);
+  const note=!multiple&&!small&&o.note?wrap((compact?'1. ':'')+o.note,w-2*pad,13):[];
+  const extra=multiple?.total??note.length*19+(note.length?10:0);
   const cols=small?Math.min(series.length||1,Math.max(1,Math.floor(w/200))):1;
   const cell=(w-pad*2)/cols;
   const widest=Math.max(0,...series.map(s=>measure(s.name)));
@@ -67,7 +70,6 @@ function lines(ctx){
   const below=!small&&w<285;
   const room=below?20:small?22:endRoom;
   const axisWidth=Math.max(...ticks.map(t=>measure(number(t)+unit)))+6;
-  const axis=horizontal(ctx.project.table,o.language);
   const category=!axis.time&&columns[0].type==='text';
   const slot=(cell-room-axisWidth)/Math.max(1,rows.length-1);
   const indexed=category&&rows.some(r=>measure(r[0])+10>Math.min(slot,2*room,2*axisWidth));
@@ -93,7 +95,7 @@ function lines(ctx){
   const panels=small?series.map(s=>[s]):[series];
   panels.forEach((group,n)=>{
     const x0=pad+cell*(n%cols);
-    const y0=top+(compact?0:extra)+Math.floor(n/cols)*panelHeight+heading;
+    const y0=top+(multiple?.above??(compact?0:extra))+Math.floor(n/cols)*panelHeight+heading;
     const left=x0+axisWidth;
     const right=x0+cell-room;
     const bottom=y0+height;
@@ -159,6 +161,7 @@ function lines(ctx){
         labels.push({...item,c,end,at,value:value(rows.at(-1)[i],i)});
       }
     }
+    multiple?.paint(x,y,y0,bottom+tickDepth);
     if(note.length){
       const idx=o.anchor??0;
       const at=rows[idx]?.[o.noteSeries||series[0]?.i];

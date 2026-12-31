@@ -143,6 +143,7 @@ function update(key,value){
     delete o.focus;
     delete o.noteSeries;
     delete o.note;
+    delete o.notes;
     delete o.reference;
   }
   if(key==="geo") o.region="custom";
@@ -270,7 +271,7 @@ function swap(asLines){
   remember();
   project.table = transpose(project.table);
   if(asLines) project.options.kind="lines";
-  const dependent=['focus','metric','colors','matches','anchor','note','noteSeries','from','to','band','shade'];
+  const dependent=['focus','metric','colors','matches','anchor','note','notes','noteSeries','from','to','band','shade'];
   const hadNote=project.options.note||project.options.band;
   for(const key of dependent) delete project.options[key];
   if(hadNote) message('Rows and columns swapped. Notes and marked dates were removed. Undo restores them.');

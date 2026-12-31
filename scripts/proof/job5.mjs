@@ -56,4 +56,24 @@ await proof(5,'Notes and guides',async({p,shot,gallery,check})=>{
       check(await get(id)===before,id+' undo after '+mode);
     }
   }
+  await p.click('#add-note');
+  await p.choose('#anchor-2','2016');
+  await p.type('#note-2','Second event');
+  await p.click('#add-note');
+  await p.choose('#anchor-3','2016');
+  await p.type('#note-3','Same year');
+  for(const w of [320,600,900]){
+    await width(p,w);
+    const svg=await file(p);
+    const labels=await boxes(p,svg);
+    const grid=tags(svg,'line','grid');
+    const top=+grid.at(-1).y1,bottom=+grid[0].y1;
+    const words=labels.filter(t=>t.cls==='annotation');
+    const ids=labels.filter(t=>t.cls==='note');
+    check(ids.length===3&&ids.every(t=>t.bottom<top)&&ids.map(t=>t.label).sort().join()==='1,2,3'&&
+      words.some(t=>t.label.includes('Second event'))&&words.some(t=>t.label.includes('Same year'))&&
+      words.every(t=>w===320?t.y>bottom:t.bottom<top)&&!collisions(labels,w,+tags(svg,'svg')[0].height).length,
+      w+' px, three distinct notes clear the data and each other, even at a shared date');
+  }
+  await gallery('several');
 });
