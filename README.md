@@ -1,8 +1,12 @@
 # Zero Line
 
 Make a chart, table or map for an article. The editor runs in one local HTML
-file. It needs no server, account or network. It writes no browser storage.
-Save a project before closing the page.
+file. It needs no server, account or network. The editor keeps one current
+project in this browser when local storage is available. Reopen the same
+file to resume. **Start again** loads the initial example. Use **Save project**
+for a durable copy, especially on shared computers or in private browsing.
+If storage is unavailable, the page warns you and requests a browser prompt
+before leaving. The published reader files use no storage.
 
 ## Getting started
 
@@ -17,22 +21,29 @@ it offline. The editor includes the examples and map borders.
 
 1. Choose an example or paste CSV, semicolon-separated or tab-separated data.
    Choose **Use this data**. You can also open a table or drop it on the page.
-   Click a cell to edit it. **Undo** takes back a change.
+   Click a cell to edit it. **Remove rows or columns** leaves them out of
+   publications. **Undo** and **Redo** work during the current session.
 2. Choose a chart type. The first column holds the years or names. For a line
    chart, put each series in its own column. For paired bars, arrows or dots,
-   give the two values in time order. For scatter plots, give the horizontal
+   give the two values in time order. **Grouped columns** compares several
+   values for each category. Crowded category labels switch the drawing to
+   horizontal bars. For scatter plots, give the horizontal
    value, vertical value and optional circle area in that order.
 3. Check how the chart reads at 320, 600 and 900 pixels. The preview scrolls
-   within its column when the drawing needs more space. Give it a title, a
+   inside its column. **Hide data** and **Hide settings** give it more room. Give it a title, a
    source and a description. Check the suggested description against the data.
 4. For lines, open **Notes and guides**. Pick a line and year, then write the
    note. Drag a note or marked stretch horizontally to move it between years.
    Drag the comparison line vertically to change the value. Each also takes
    the arrow keys when focused.
 5. **Save project** downloads the original text, typed values, corrections,
-   chart settings and preview size. **Open project** restores them.
+   chart settings and preview size. **Open project** restores them. On phones,
+   open **Menu** to access these actions. The preview starts at 320 pixels.
 
-Danish decimal commas and thousands separators are detected from the table.
+The report identifies column types, currency units and invalid values.
+For ambiguous slash dates or groups of three digits after a dot, use the
+report to change the reading. **Numbers written as** sets the punctuation
+for the chart and exports independently of the input.
 Percentages use percentage points. For example, 71.0 % is stored as 71.
 Empty cells are missing. Invalid values are marked with their original row.
 A title and source note outside a table can be restored with one click.
@@ -46,7 +57,8 @@ blocked. Interactive line charts show the values for a year on pointer or
 touch. Tab to the chart and use the arrow keys to visit other years.
 
 A published chart includes the displayed table. A project file also includes
-the original paste, omitted rows and corrections. Check what is in each file
+the original paste, removed rows and columns, and corrections. Review any
+handwritten notes and description for sensitive details. Check each file
 before sharing it.
 
 **Save SVG** keeps words editable. PNG offers two sizes and an optional
@@ -74,7 +86,8 @@ five groups. Equal values share a colour even if group sizes then differ.
 - PDF uses standard Helvetica with a Latin character set. Use SVG for text
   outside that set. Pattern fills on maps become solid grey in the PDF.
 - The editor supports one note, one marked stretch and one comparison line
-  per line or area chart. It uses row order for horizontal spacing.
+  per line or area chart. Put records in time order. Dates and years are
+  spaced by elapsed time, and other categories by row position.
 - Text layout reserves conservative widths for common system sans-serif fonts.
   Inspect unfamiliar scripts, very long labels and dense datasets before publishing.
 - Colour warnings use simulated vision and contrast calculations. They cannot
@@ -84,7 +97,7 @@ five groups. Equal values share a colour even if group sizes then differ.
 
 ## Checks
 
-`npm test` runs the unit tests. `npm run proof` runs all ten browser proofs.
+`npm test` runs unit and sandboxed Chrome tests. `npm run proof` runs all ten browser proofs.
 Run one with a command such as `node scripts/proof/job2.mjs`. Each proof builds
 the editor, operates a browser with networking disabled and writes examples
 under `out/jobN/`. A failed check gives a nonzero exit code.
@@ -95,6 +108,8 @@ Chrome runs with its sandbox required. Set `ZERO_LINE_BROWSER=firefox` and, if n
 and WebKit and the touch pointer in WebKit use synthetic events. Chromium
 reads the accessibility tree of each browser's exported file. Job 10 opens
 the project in another engine, so install a second browser for that proof.
+
+See [the help index comparison](parity.md) for individual features and gaps.
 
 ## Sources and licences
 
