@@ -32,7 +32,8 @@ export function readProject(raw){
   const row=i=>Number.isSafeInteger(i)&&i>=0&&i<p.table.rows.length;
   const column=i=>Number.isSafeInteger(i)&&i>=0&&i<p.table.columns.length;
   const flags=['manual','percent','shade','join','trend','transparent'];
-  if(flags.some(key=>o[key]!==undefined&&typeof o[key]!=='boolean')||
+  if(o.measureType!==undefined&&!['number','percent'].includes(o.measureType)||
+     flags.some(key=>o[key]!==undefined&&typeof o[key]!=='boolean')||
      ['anchor','from','to'].some(key=>o[key]!==undefined&&!row(o[key]))||
      ['focus','metric','noteSeries'].some(key=>o[key]!==undefined&&!column(o[key]))||
      o.numbers!==undefined&&!['en','da','space'].includes(o.numbers)||

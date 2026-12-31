@@ -23,3 +23,9 @@ test('restore only source notes after removal and retain corrected cells',()=>{
   remove(p,'row',2);
   assert.ok(!p.options.note&&!p.options.band);
 });
+test('removing the only percentage field does not convert counts to percentages',()=>{
+  const table=parseTable('Year,Count,Share\n2025,30,25%');
+  const p={table,options:{kind:'lines',percent:true},corrections:[]};
+  remove(p,'column',2);
+  assert.equal(p.options.percent,false);
+});

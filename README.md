@@ -44,6 +44,9 @@ The report identifies column types, currency units and invalid values.
 For ambiguous slash dates or groups of three digits after a dot, use the
 report to change the reading. **Numbers written as** sets the punctuation
 for the chart and exports independently of the input.
+If counts and percentages occur together, a line chart shows one group at a
+time. Use **Show** to switch groups. The underlying data table still contains
+both. Use **Remove rows or columns** to exclude fields from publication.
 Percentages use percentage points. For example, 71.0 % is stored as 71.
 Empty cells are missing. Invalid values are marked with their original row.
 A title and source note outside a table can be restored with one click.

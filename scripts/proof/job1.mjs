@@ -44,6 +44,14 @@ try {
   await paste(csv);
   save('out/job1/danish-table.json',(await p.download('#save-project')).bytes);
   save('out/job1/danish-table.png',await p.screenshot());
+  const svg=async()=>new TextDecoder().decode((await p.download('#svg')).bytes);
+  const energy=await svg();
+  t.check(energy.includes('Al el (GWh) 33.181')&&!energy.includes('%')&&
+    (energy.match(/<polyline /g)||[]).length===2,'two electricity totals use their own scale without percentage signs');
+  await p.choose('#measureType','Percentages');
+  const share=await svg();
+  t.check(share.includes('Andel 71,0 %')&&!share.includes('GWh')&&
+    (share.match(/<polyline /g)||[]).length===1,'switching units draws only the share and labels it as a percentage');
   const original='Town,Archived,Vote\nHill,Private,26\nDiscarded,Secret,19\nPort,Draft,72';
   await paste(original);
   await p.click('#remove-data summary');

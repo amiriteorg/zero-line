@@ -1,7 +1,7 @@
 import {escapeHTML as esc} from './data.js';
 import {domain,palette,measure,wrap,round} from './layout.js';
 import {horizontal,calendarTicks} from './time.js';
-import {formatter} from './numbers.js';
+import {formatter,measures} from './numbers.js';
 import {bars} from './bars.js';
 import {changes,scatter} from './comparison.js';
 import {map} from './map.js';
@@ -18,7 +18,7 @@ export function draw(project,w=600,dark=false,options={}){
     if(/^#[a-f0-9]{6}$/i.test(chosen)) return chosen;
     return o.focus && i!==o.focus ? (dark?'#acb0b4':'#666666'):colors[(i-1)%colors.length];
   };
-  const unit=o.percent?' %':'';
+  const unit=measures(project).percent?' %':'';
   const pad=w<450?12:20;
   const parts=[];
   const add=markup=>parts.push(markup);
@@ -48,8 +48,8 @@ export function draw(project,w=600,dark=false,options={}){
 function lines(ctx){
   const {w,pad,top,rows,columns,o,text,line,add,muted,color,unit,grid,value,number}=ctx;
   const small=o.kind==='small';
-  const series=columns.slice(1).map((col,j)=>({name:col.name,i:j+1})).filter(s=>rows.some(r=>Number.isFinite(r[s.i])));
-  const {min,max,ticks}=domain(rows.flatMap(r=>r.slice(1)).concat(o.reference));
+  const series=measures(ctx.project).lines.filter(s=>rows.some(r=>Number.isFinite(r[s.i])));
+  const {min,max,ticks}=domain(rows.flatMap(r=>series.map(s=>r[s.i])).concat(o.reference));
   const compact=w<500;
   const note=!small&&o.note?wrap((compact?'1. ':'')+o.note,w-2*pad,13):[];
   const extra=note.length*19+(note.length?10:0);
@@ -159,7 +159,7 @@ function lines(ctx){
     }
     if(note.length){
       const idx=o.anchor??0;
-      const at=rows[idx]?.[o.noteSeries||1];
+      const at=rows[idx]?.[o.noteSeries||series[0]?.i];
       if(Number.isFinite(at)){
         const px=x(idx),py=y(at);
         if(compact){

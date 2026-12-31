@@ -9,7 +9,20 @@ export function convention(project){
   return project.options.numbers||project.table.numbers||project.table.locale||'en';
 }
 
+// Percentages and counts cannot share a scale. Keep original column indices
+// so colours, corrections and annotations still refer to the same fields.
+export function measures({table,options}){
+  const fields=table.columns.slice(1).map((c,j)=>({...c,i:j+1}));
+  const mixed=fields.some(c=>c.type==='percent')&&fields.some(c=>c.type==='number');
+  const group=options.measureType||'number';
+  const lines=fields.filter(c=>!mixed||c.type===group);
+  const target=['bars','vertical'].includes(options.kind)?options.metric||fields.length:lines[0]?.i;
+  const percent=mixed?table.columns[target]?.type==='percent':options.percent;
+  return {mixed,lines,percent};
+}
+
 export function formatter(project){
+  const {mixed}=measures(project);
   const style=convention(project);
   const mark=style==='en'?'.':',';
   const group=style==='space'?' ':style==='da'?'.':',';
@@ -22,7 +35,8 @@ export function formatter(project){
   function value(n,index,suffix){
     if(!Number.isFinite(n)) return '—';
     const column=project.table.columns[index];
-    const unit=suffix??(project.options.percent?' %':'');
+    const percent=mixed?column?.type==='percent':project.options.percent;
+    const unit=suffix??(percent?' %':'');
     const amount=number(n,column?.digits);
     if(column?.currency){
       const code=column.currency;

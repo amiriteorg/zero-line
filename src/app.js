@@ -131,6 +131,12 @@ function update(key,value){
   const o=project.options;
   o[key]=value;
   if(key==='kind') o.manual=true;
+  if(key==='measureType'){
+    delete o.focus;
+    delete o.noteSeries;
+    delete o.note;
+    delete o.reference;
+  }
   if(key==="geo") o.region="custom";
   if(key==='band') [o.from,o.to]=value;
   if(o.shade){

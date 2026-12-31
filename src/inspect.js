@@ -1,12 +1,13 @@
 import {horizontal} from './time.js';
-import {formatter} from './numbers.js';
+import {formatter,measures} from './numbers.js';
 
 export function inspectLines(root,project){
   const grid=root.querySelector('.grid');
   if(!grid) return;
   const axis=horizontal(project.table);
   const {value}=formatter(project);
-  const {rows,columns}=project.table;
+  const {rows}=project.table;
+  const {lines}=measures(project);
   const svg=root.querySelector('svg');
   const output=document.createElement('output');
   output.className='reading';
@@ -18,7 +19,7 @@ export function inspectLines(root,project){
   function show(index){
     current=index;
     const row=rows[index];
-    const strings=columns.slice(1).map((c,i)=>c.name+' '+value(row[i+1],i+1));
+    const strings=lines.map(c=>c.name+' '+value(row[c.i],c.i));
     output.textContent=[axis.label(index),...strings].join('\n');
     output.style.left=index<rows.length/2?'auto':'6px';
     output.style.right=index<rows.length/2?'6px':'auto';

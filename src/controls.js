@@ -1,7 +1,7 @@
 import {escapeHTML as esc} from './data.js';
 
 import {horizontal} from './time.js';
-import {convention} from './numbers.js';
+import {convention,measures} from './numbers.js';
 import {mapControls} from './geography.js';
 export function controls(project,update){
   const {options:o,table}=project;
@@ -31,18 +31,26 @@ export function controls(project,update){
     el.onchange=()=>update(key,numeric?(el.value.trim()===''?null:Number(el.value)):el.value);
     panel.append(wrapper);
   }
+  const {mixed,lines}=measures(project);
+  const series=lines.map(c=>[c.i,c.name]);
   if(['lines','area','small'].includes(o.kind)){
-    if(table.columns.length>10&&!o.focus&&o.kind!=='small'){
+    if(mixed){
+      const reason=document.createElement('p');
+      reason.textContent='Numbers and percentages need separate scales. Choose one group for this chart.';
+      panel.append(reason);
+      choice('measureType','Show',[['number','Numbers'],['percent','Percentages']]);
+    }
+    if(lines.length>9&&!o.focus&&o.kind!=='small'){
       const note=document.createElement('p');
       note.textContent='Too many lines to distinguish by colour. ';
       const focus=document.createElement('button');
       focus.id='single-focus';
-      focus.textContent='Highlight '+table.columns[1].name;
-      focus.onclick=()=>update('focus',1);
+      focus.textContent='Highlight '+lines[0].name;
+      focus.onclick=()=>update('focus',lines[0].i);
       note.append(focus);
       panel.append(note);
     }
-    choice('focus','Highlight',[[0,'All lines'],...table.columns.slice(1).map((c,j)=>[j+1,c.name])]);
+    choice('focus','Highlight',[[0,'All lines'],...series]);
     toggle('join','Join gaps');
   }
   if(['bars','vertical'].includes(o.kind)){
@@ -56,14 +64,14 @@ export function controls(project,update){
   if(o.kind==='scatter') toggle('trend','Show trend line');
   if(o.kind==='map') mapControls(panel,project,update,choice,field);
   choice('numbers','Numbers written as',[['en','1,234.5'],['da','1.234,5'],['space','1 234,5']]);
-  if(o.kind!=='table') toggle('percent','Show percentages');
+  if(o.kind!=='table'&&!mixed) toggle('percent','Show percentages');
   panel=document.querySelector('#annotation-fields');
   panel.replaceChildren();
   panel.parentNode.hidden=!['lines','area'].includes(o.kind);
   if(panel.parentNode.hidden) return;
   const axis=horizontal(table);
   const terms=table.rows.map((_,i)=>[i,axis.label(i)]);
-  choice('noteSeries','Line',table.columns.slice(1).map((c,j)=>[j+1,c.name]));
+  if(series.length) choice('noteSeries','Line',series);
   choice('anchor','At',terms);
   field('note','Note');
   field('reference','Comparison value',true);

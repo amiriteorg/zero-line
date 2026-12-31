@@ -1,3 +1,4 @@
+import {measures} from './numbers.js';
 import {validate} from './data.js';
 
 // Keep an annotation attached to its observation, or drop it with its target.
@@ -48,7 +49,12 @@ export function remove(project,what,index){
     moveRows(o,i=>i===index?-1:i>index?i-1:i);
   }else{
     if(table.columns.length<=2) return;
+    const wasMixed=measures(project).mixed;
     removeColumn(table,o,index);
+    if(wasMixed&&!measures(project).mixed){
+      o.percent=table.columns.slice(1).some(c=>c.type==='percent');
+      delete o.measureType;
+    }
   }
   project.table=validate(table);
   project.corrections.push({operation:'remove-'+what,index});
