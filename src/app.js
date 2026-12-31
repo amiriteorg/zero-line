@@ -67,6 +67,11 @@ function newProject(text, name = "Your data") {
   }
   return project;
 }
+function refused(reason){
+  $('#import-report').replaceChildren();
+  $('#restore-excluded').hidden=true;
+  message(reason+' The previous chart is still here.');
+}
 function importData(text) {
   try {
     const normal=s=>s.trim().replaceAll('\r\n','\n');
@@ -82,7 +87,7 @@ function importData(text) {
     }
     if(sample) message('Loaded the example with its units and source.');
   } catch (e) {
-    message(e.message);
+    refused(e.message);
   }
 }
 function save(name, bytes, type) {
@@ -236,7 +241,7 @@ $("#import-data").onclick = () => importData($("#paste-data").value);
 async function readFile(file) {
   if (!file) return;
   if (file.size > 5e6) {
-    message("Choose a text table smaller than 5 MB.");
+    refused("Choose a text table smaller than 5 MB.");
     return;
   }
   importData(await file.text());

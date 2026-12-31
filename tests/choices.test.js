@@ -84,3 +84,13 @@ test('fit preview states its scale and switches to actual size',async()=>{
   await p.click('#fit');
   assert.equal(await width(),actual);
 });
+test('refused input clears the previous report and preserves the chart',async()=>{
+  await paste('Name,Cost\nTaxi,$12.50\nSleep,unknown');
+  const svg=await file(p);
+  assert.match(await p.text('#import-report'),/unknown/);
+  await p.type('#paste-data','<html>');
+  await p.click('#import-data');
+  assert.equal(await p.text('#import-report'),'');
+  assert.match(await p.text('#message'),/previous chart/i);
+  assert.equal(await file(p),svg);
+});
