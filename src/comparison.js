@@ -67,8 +67,8 @@ function regression(data){
 export function scatter(ctx){
   const {w,pad,rows,top,text,line,add,columns,colors,muted,ink,o,bg,number}=ctx;
   const data=rows.filter(both).sort((a,b)=>b[3]-a[3]);
-  const dx=domain(data.map(r=>r[1])),dy=domain(data.map(r=>r[2]));
-  const radius=w<450?14:24;
+  const dx=domain(data.map(r=>r[1]),true),dy=domain(data.map(r=>r[2]),true);
+  const radius=w<450?12:data.length>=5?16:24;
   const widthX=Math.max(...dx.ticks.map(v=>measure(ctx.tick(v,1,''))));
   const widthY=Math.max(...dy.ticks.map(v=>measure(ctx.tick(v,2,''))));
   const left=pad+Math.max(57,widthY+radius+6,widthX/2);
@@ -99,6 +99,11 @@ export function scatter(ctx){
     const len=measure(c.name);
     const gap=c.r+5;
     const anchors=[[gap,0],[-gap-len,0],[-len/2,-gap-8],[-len/2,gap+8],[gap,-15],[gap,15],[-gap-len,-15],[-gap-len,15]];
+    if(!taken.length){
+      for(const lift of [28,42,56,70]){
+        for(const shift of [0,-len/2,-len]) anchors.push([shift,-lift],[shift,lift]);
+      }
+    }
     for(const [a,b] of anchors){
       const l=c.x+a,r=l+len,t=c.y+b-10,d=t+20;
       if(l<left-3||r>w-pad||t<start-12||d>bottom+14) continue;
@@ -108,6 +113,7 @@ export function scatter(ctx){
       taken.push({l,r,t,d});
       const anchor=a===-len/2?'middle':a<0?'end':'start';
       const tx=anchor==='middle'?c.x:anchor==='end'?r:l;
+      if(Math.abs(b)>=28) line(c.x,c.y+Math.sign(b)*gap,Math.max(l,Math.min(c.x,r)),c.y+b-Math.sign(b)*10,muted);
       text(tx,t+14,c.name,ink,anchor,12,'class="country"');
       break;
     }

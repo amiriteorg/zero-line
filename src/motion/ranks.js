@@ -103,7 +103,7 @@ export function ranks(f){
     f.target(f.left+names/2,labelY,i,name,v,{span:names/2,half:above?offset/2:pitch*.35});
     if(change||pair){
       const label=f.format(from);
-      const px=change&&first<=to?first-9:left-8;
+      const px=change?Math.min(first,to)-9:left-8;
       f.text(label,px,y,size,c.quiet,'end',{mono:true,halo:3,role:'start-value'});
     }
   }

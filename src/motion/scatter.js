@@ -18,7 +18,7 @@ function fit(points){
 
 export function scatter(f){
   const {plan,data,c,time,grow,phone}=f;
-  const radius=phone?13:24;
+  const radius=data.series.length>=5?phone?10:15:phone?13:24;
   const a=data.xy[0],b=data.xy[1];
   const size=phone?12:14;
   f.top+=26;
@@ -27,7 +27,7 @@ export function scatter(f){
   const {left,y}=grid(f,plan.scale,right);
   const x=position(data.xScale,left+radius,right);
   f.baseline=left;
-  const plot=v=>mix(y(0),y(v),grow);
+  const plot=v=>mix(f.bottom,y(v),grow);
   f.text(short(b.name,f.right-f.left,size),f.left,f.top-25,size,c.quiet);
   f.text(short(a.name,f.right-f.left,size),f.right,f.bottom+43,size,c.quiet,'end');
   numericLabels({...f,data:{unit:a.name.includes('%')?'%':''}},data.xScale,left+radius,right);

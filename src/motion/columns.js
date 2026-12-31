@@ -1,3 +1,4 @@
+import {contrast} from '../audit.js';
 import {domain} from '../layout.js';
 import {at,clamp,mix} from './data.js';
 import {color,width,wrap} from './scene.js';
@@ -143,13 +144,12 @@ function drawPanel(f,section,scale,annual){
       const lo=Math.min(a,b),extent=Math.abs(b-a);
       const attrs={role:'column',record:[i,j]};
       const gap=Math.min(.8,band*.12);
-      if(stacked) f.rect(lo,u,Math.max(0,extent-.65),band,stroke,full?.89:.22,attrs);
+      if(stacked) f.rect(lo,u,Math.max(0,extent-.65),band,stroke,full?1:.22,attrs);
       else f.rect(u,lo,band-gap,extent,stroke,full?.91:.22,attrs);
-      if(extent>24&&band>19){
-        const span=stacked?band:band-gap;
+      if(!stacked&&extent>24&&band>19){
+        const span=band-gap;
         for(let offset=2;offset<span;offset+=3.5){
-          if(stacked) f.line(lo,u+offset,lo+extent-.65,u+offset,c.page,.7,.53);
-          else f.line(u+offset,lo,u+offset,lo+extent,c.page,.7,.53);
+          f.line(u+offset,lo,u+offset,lo+extent,c.page,.7,.53);
         }
       }
       const px=stacked?(a+b)/2:u+band/2;
@@ -157,6 +157,10 @@ function drawPanel(f,section,scale,annual){
       const name=single?row.name:row.name+' · '+field.name;
       const label=f.format(value,stacked?'%':data.unit,stacked?1:data.digits);
       f.target(px,py,index,name,label,{half:(stacked?band:extent)/2,span:(stacked?extent:band)/2,row:i});
+      if(stacked&&full&&band>=18&&extent>width(label,11,true)+12&&f.state.focus==null){
+        const foreground=contrast(stroke,'#000000')>=4.5?'#000000':'#ffffff';
+        f.text(label,px,py,11,foreground,'middle',{mono:true,role:'part'});
+      }
       if(single&&grow>.8&&width(label,11,true)<slot-1){
         f.text(label,px,b+(v<0?11:-11),11,i===f.focus?c.blue:c.ink,'middle',{mono:true,halo:3,role:'value'});
       }

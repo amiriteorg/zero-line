@@ -146,9 +146,11 @@ export function validate(table) {
       table.rawRows[j][i]=table.locale==='da'?raw.replace('.',','):raw;
     }
   });
-  const columns=table.columns.map((col,i)=>({
-    ...col,digits:rows.reduce((max,row)=>Math.max(max,precision(row[i])),0)
-  }));
+  const columns=table.columns.map((col,i)=>{
+    const places=rows.reduce((max,row)=>Math.max(max,precision(row[i])),0);
+    const cents=col.currency&&table.rawRows.some(row=>/[.,]\d{1,2}$/.test(amount(row[i])));
+    return {...col,digits:col.currency&&(cents||places)?Math.max(2,places):places};
+  });
   return {...table,columns,rows,errors};
 }
 export function correctCell(project, row, column, value) {

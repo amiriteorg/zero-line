@@ -31,11 +31,14 @@ export function prepare(project){
   const values=data.series.flatMap(s=>s.values||[]);
   if(data.interval) values.push(...project.table.rows.flatMap(row=>range(row,project.options)));
   if(['lines','area'].includes(data.kind)) values.push(project.options.reference);
-  const scale=domain(values);
+  const scale=domain(values,data.kind==='scatter');
   const requested=project.options.highlight;
   const chosen=data.series.findIndex(s=>s.name===requested||!requested&&s.column!=null&&s.column===project.options.focus);
   const change=i=>data.series[i].values.at(-1)-data.series[i].values[0];
-  const lead=['arrows','dots'].includes(data.kind)?indices.slice().sort((a,b)=>change(b)-change(a))[0]:order.at(-1);
+  const changes=['arrows','dots'].includes(data.kind);
+  const delta=/change|difference|growth|gain|loss|net|ændring|forskel|udvikling|ændret|vækst|variation|delta|Δ/i.test(data.measure.name);
+  const magnitude=i=>Math.abs(changes?change(i):data.series[i].values?.at(-1));
+  const lead=changes||delta?indices.slice().sort((a,b)=>magnitude(b)-magnitude(a))[0]:order.at(-1);
   const focus=chosen>=0?chosen:lead;
   const plan={project,data,energy,order,scale,focus,max:scale.max||1};
   if(data.kind==='map') plan.map=geographic(plan);

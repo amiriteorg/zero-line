@@ -92,3 +92,24 @@ test('horizontal scatter ticks locate each plotted point on its supplied x value
     }
   }
 });
+
+test('money keeps cents across a column, and whole amounts stay whole',()=>{
+  const values=text=>tags(picture(text),'text','value').map(t=>t.text).sort();
+  assert.deepEqual(values('Name,Budget\nA,$450.50\nB,$1000.00'),['$1,000.00','$450.50']);
+  assert.deepEqual(values('Name,Budget\nA,$450.00\nB,$1000.00'),['$1,000.00','$450.00']);
+  assert.deepEqual(values('Name,Budget\nA,$450\nB,$1000'),['$1,000','$450']);
+  assert.deepEqual(values('Name,Rate,Budget\nA,12.5,450\nB,18.9,1000'),['1,000','450']);
+});
+test('a change column highlights the largest magnitude, even a loss',()=>{
+  const svg=picture('City,Change\nSkagen,-12.75\nAarhus,4.1');
+  assert.equal(tags(svg,'text','value').find(t=>t.fill==='#5b8def').text,'-12.75');
+});
+test('scatter axes fit the observations with air and dots shrink for larger sets',()=>{
+  const text='Name,Age,Income\nA,47,74600\nB,49,78300\nC,55,72700\nD,51,80700\nE,57,75700';
+  const svg=picture(text,'scatter',1280);
+  const words=tags(svg,'text','axis');
+  const points=tags(svg,'circle','bubble');
+  assert.ok(words.every(t=>number(t)>0));
+  assert.equal(points.length,5);
+  assert.ok(points.every(t=>+t.r<18));
+});

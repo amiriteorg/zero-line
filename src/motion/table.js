@@ -29,7 +29,7 @@ export function table(f){
     const selected=i===f.focus;
     const stroke=selected?c.blue:c.quiet;
     f.line(x,y-line/2,f.right,y-line/2,c.hair);
-    if(v!=null){
+    if(v!=null&&!f.end){
       const zero=measure(0),to=mix(zero,measure(v),grow);
       f.rect(Math.min(zero,to),y-line*.29,Math.abs(to-zero),line*.58,stroke,selected?.26:.12);
     }

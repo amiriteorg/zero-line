@@ -37,11 +37,17 @@ export const palette = dark => dark ?
  ['#005999','#a34105','#191937','#675cf4','#557b5f','#194b4b','#c323b9','#2d2373','#731919'];
 export const round = x=>Math.round(x*1000)/1000;
 
-export function domain(values){
-  let low=0, high=0;
+export function domain(values,fit=false){
+  let low=fit?Infinity:0,high=fit?-Infinity:0;
   for(const v of values) if(Number.isFinite(v)){
     low=Math.min(low,v);
     high=Math.max(high,v);
+  }
+  if(!Number.isFinite(low)) low=high=0;
+  if(fit){
+    const air=((high-low)||Math.abs(low)||1)*.06;
+    low=low>=0?Math.max(0,low-air):low-air;
+    high=high<=0?Math.min(0,high+air):high+air;
   }
   const span=(high-low)||1;
   const base=10**Math.floor(Math.log10(span/4));

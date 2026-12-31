@@ -29,9 +29,10 @@ export function geographic(plan){
     const g=feature.geometry;
     const polygons=g.type==='Polygon'?g.coordinates:g.coordinates.flat();
     const [name,index]=values.get(feature)||[nameOf(feature),-1];
-    return {name,index,rings:polygons.map(r=>r.map(p=>project(p,europe)))};
+    const rings=polygons.map(r=>europe?crop(r,0,60,-1):r).filter(r=>r.length>=3);
+    return {name,index,rings:rings.map(r=>r.map(p=>project(p,europe)))};
   });
-  const bounds=europe?[-.385,-.36,.385,.36]:[-Math.PI*.8,-1.25,Math.PI*.8,1.25];
+  const bounds=europe?[-.42,-.33,.61,.32]:[-Math.PI*.8,-1.25,Math.PI*.8,1.25];
   if(!europe&&!world){
     bounds.splice(0,4,Infinity,Infinity,-Infinity,-Infinity);
     for(const shape of projected) for(const ring of shape.rings) for(const [x,y] of ring){
@@ -67,11 +68,12 @@ function pixels(model,left,top,w,h){
 
 export function regions(f){
   const {plan,data,c,time,grow,phone}=f;
+  f.noBaseline=true;
   const {limits}=plan.map;
   const colors=f.night?['#282a32','#394665','#476699','#5b8def','#a9c5ff']:['#e3e5e9','#bfcfe7','#87a6d8','#467bc5','#163f89'];
   const right=phone?f.right:f.right-Math.min(315,f.w*.29);
-  const top=f.top+(phone?102:0);
-  const shapes=pixels(plan.map,f.left,top,right-f.left,f.bottom-top-18);
+  const top=f.top+(phone?102:-18);
+  const shapes=pixels(plan.map,f.left,top,right-f.left,f.bottom-top);
   const taken=[];
   const selected=f.state.focus??plan.focus;
   const current=data.series.map(s=>at(s.values,time));

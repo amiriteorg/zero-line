@@ -31,7 +31,7 @@ function coordinates(table,fields){
   const series=[...grouped.values()];
   const all=series.flatMap(s=>s.points).filter(Boolean);
   if(!all.length) return;
-  return {years,series,xy,measure:xy[1],xScale:domain(all.map(p=>p[0])),maxArea:Math.max(1,...all.map(p=>p[2]))};
+  return {years,series,xy,measure:xy[1],xScale:domain(all.map(p=>p[0]),true),maxArea:Math.max(1,...all.map(p=>p[2]))};
 }
 
 function rowsAsSeries(table,fields,metric){
@@ -108,7 +108,9 @@ export function ordinary({options,table}){
   }
   const percent=options.percent||data.measure.type==='percent'||data.measure.name.includes('%')||wide&&columns[2]?.name.includes('%');
   data.unit=data.measure.currency||data.measure.unit||(percent?'%':'');
-  data.digits=Math.max(0,...(wide?all.filter(c=>year(c.name)):fields).map(c=>c.digits||0));
+  const displayed=wide?all.filter(c=>year(c.name)):fields;
+  const one=['scatter','table','map'].includes(kind)||!annual&&['bars','vertical'].includes(kind);
+  data.digits=one?data.measure.digits:Math.max(0,...displayed.map(c=>c.digits||0));
   data.interval=interval;
   data.fields??=fields;
   data.kind=kind;

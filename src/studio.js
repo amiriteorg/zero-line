@@ -14,13 +14,23 @@ function suggestions(project){
   const fields=table.columns.slice(1).filter(numericField).length;
   const suitable=choices(table);
   const first=suggestion(table)[0];
-  const ideas=time?['lines',time.series.length>1?'bars':'area','small','vertical']:
-    fields===2?['grouped','dots','arrows','scatter']:fields>2?['clusters','stacked','scatter']:['bars','vertical','table'];
-  if(table.rows.length>60&&!time) ideas.unshift('table');
-  if(time?.series.length>10) ideas.unshift('climb','zero','bars');
-  if(time?.series.length===1) ideas.splice(2,0,'columns');
-  if(project.example==='denmark-by-source.csv') ideas.unshift('stream','columns','lights');
-  const kinds=new Set([options.kind,first,...ideas,...suitable,'bars','vertical','table']);
+  let ideas;
+  if(time){
+    const n=time.series.length;
+    if(n===1) ideas=['lines','columns','climb'];
+    else if(n===2) ideas=['lines','small','area'];
+    else if(n>10) ideas=['climb','zero','bars','table'];
+    else ideas=['lines','bars','small'];
+    if(project.example==='denmark-by-source.csv') ideas=['stream','columns','lights'];
+    if(n>1) ideas.push(...suitable);
+  }else if(first==='lines'){
+    ideas=fields===1?['lines','area']:['lines','small','area'];
+  }else if(table.rows.length>60){
+    ideas=['table',fields>=2?'scatter':'bars'];
+  }else{
+    ideas=fields===2?[first,'dots','arrows','scatter']:fields>2?[first,'clusters','stacked','scatter']:['bars','vertical','table'];
+  }
+  const kinds=new Set(ideas);
   const plans=[];
   for(const kind of kinds){
     if(kind==='map') continue;
@@ -164,6 +174,8 @@ export function studio({scene,plan,project,update,importData,addNote,removeCapti
   }
   function refresh(p,empty){
     $('#switch-paper').textContent=document.documentElement.classList.contains('dark')?'Paper':'Night';
+    const stacked=$('#kind option[value=columns]');
+    stacked.textContent=seriesTable(p.table)?.series.length===1?'Columns by year':'Stacked columns';
     $('#show-types').textContent=label(p.options.kind);
     for(const el of document.querySelectorAll('[data-run]')) el.disabled=$('#'+el.dataset.run).disabled;
     $('#quick-export').disabled=empty;
@@ -314,7 +326,8 @@ export function studio({scene,plan,project,update,importData,addNote,removeCapti
     cards.replaceChildren(importReview(p),choices);
     for(const plan of suggestions(p)){
       const kind=plan.data.kind;
-      const option=button(label(kind),()=>choose(kind));
+      const name=kind==='columns'&&plan.data.fields.length===1?'Columns':label(kind);
+      const option=button(name,()=>choose(kind));
       option.dataset.chart=kind;
       option.prepend(miniature(plan));
       choices.append(option);
@@ -337,7 +350,7 @@ export function studio({scene,plan,project,update,importData,addNote,removeCapti
     select.value=project().options.kind;
     select.setAttribute('aria-label','Chart type');
     select.onchange=()=>choose(select.value);
-    edit.append(select,button('Compare three charts',()=>suggest(project())));
+    edit.append(select,button('Compare charts',()=>suggest(project())));
     pin(e.currentTarget.getBoundingClientRect().left,innerHeight);
     select.focus();
   };

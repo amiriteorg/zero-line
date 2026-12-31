@@ -42,7 +42,7 @@ export function player(area,plan,night=true,previous){
   const tiles=[canvas];
   // Limit each backing store independently of the height of the article.
   function paintChart(){
-    const limit=Math.floor(Math.min(8192/scale,12000000/(w*scale*scale)));
+    const limit=Math.max(1,Math.floor(Math.min(8192/scale,12000000/(w*scale*scale))));
     const count=Math.ceil(current.h/limit);
     while(tiles.length>count) tiles.pop().remove();
     for(let i=0;i<count;i++){
@@ -87,6 +87,7 @@ export function player(area,plan,night=true,previous){
   const description=plan.project.options.description||plan.project.title;
   canvas.setAttribute('aria-label',description+'. Up and down select a name. Left and right change the year. Space plays or pauses.');
   let current,w,h,scale,request,visible=false,disposed=false;
+  let ready=false;
   let introStart,last,transition,settling,previewTime;
   function endPreview(){
     if(previewTime!=null) state.time=previewTime;
@@ -137,7 +138,7 @@ export function player(area,plan,night=true,previous){
     }
   }
   function schedule(){
-    if(!request&&visible&&!disposed) request=requestAnimationFrame(step);
+    if(!request&&visible&&ready&&!disposed) request=requestAnimationFrame(step);
   }
   function step(now){
     request=0;
@@ -280,7 +281,10 @@ export function player(area,plan,night=true,previous){
   motion.addEventListener('change',reduce);
   resize();
   Promise.all(['500 14px "Host Grotesk"','500 14px "Geist Mono"'].map(s=>document.fonts.load(s))).then(()=>{
-    if(!disposed) draw();
+    if(disposed) return;
+    ready=true;
+    draw();
+    schedule();
   });
   return {
     plan,

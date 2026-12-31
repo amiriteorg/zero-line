@@ -17,7 +17,18 @@ try{
     await p.click('#quick-export');
     return new TextDecoder().decode((await p.download('#exports [data-run="'+id+'"]')).bytes);
   };
-  await sleep(1100);
+  const opening=await p.eval(`new Promise(resolve=>{
+    const canvas=document.querySelector('#preview canvas');
+    const start=performance.now(),images=[];
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function inspect(now){
+      images.push(canvas.toDataURL().length);
+      if(now-start<1500) requestAnimationFrame(inspect);
+      else resolve([reduced,new Set(images).size,new Set(images.slice(-3)).size,images.length]);
+    }
+    requestAnimationFrame(inspect);
+  })`);
+  check((opening[0]?opening[1]===1:opening[1]>1)&&opening[2]===1,'opening chart respects reduced motion and comes to rest',opening.join(', '));
   await shot('opening');
   for(const [w,h] of [[1280,800],[390,844]]){
     await size(p,w,h);
@@ -99,6 +110,19 @@ try{
     check(focus,w+' keyboard focus goes to the panel',await p.eval('document.activeElement.outerHTML.slice(0,70)'));
     await p.key('Escape');
     check(await p.eval('document.activeElement.id==="show-settings"'),w+' Escape returns focus');
+  }
+  for(const [text,expected,forbidden] of [
+    ['Day,Trips\n'+Array.from({length:1500},(_,i)=>new Date(Date.UTC(2020,0,i+1)).toISOString().slice(0,10)+','+(i+1)).join('\n'),['lines','area'],['bars','vertical','columns']],
+    ['Year,Trips\n2021,12\n2022,14\n2023,16',['lines','columns'],['bars','vertical']],
+    ['Year,Trips,People\n2021,12,24\n2022,14,32\n2023,16,45',['lines','small'],['bars','vertical']],
+    ['Town,Count\n'+Array.from({length:70},(_,i)=>'Place '+i+','+(i+1)).join('\n'),['table'],[]]
+  ]){
+    await p.click('#paste-start');
+    await p.type('#clipboard',text);
+    await p.click('#use-clipboard');
+    const names=await p.eval("[...document.querySelectorAll('#choices button')].map(e=>e.dataset.chart)");
+    check(expected.every(k=>names.includes(k))&&forbidden.every(k=>!names.includes(k))&&!(await p.text('#previews')).includes('Stacked columns'),'relevant suggestions for '+text.split('\n')[0],names.join(', '));
+    await p.key('Escape');
   }
   check(!p.errors.length&&!p.outside().length,'no errors or external requests',p.errors.join(' '));
 }finally{await b.close()}

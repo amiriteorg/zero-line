@@ -41,6 +41,12 @@ export function inspect(svg){
     }
     boxes.push(box);
     let bg=page;
+    if(attr('class')==='part'){
+      const bar=el.previousElementSibling;
+      const b=bar.getBBox();
+      if(bar.localName!=='rect'||b.x>x||b.x+b.width<x+width||b.y>y||b.y+b.height<y+height) issues.push('label outside part '+label);
+      bg=bar.getAttribute('fill');
+    }
     if(attr('class')==='code'){
       const dot=el.previousElementSibling;
       const alpha=+dot.getAttribute('opacity');
