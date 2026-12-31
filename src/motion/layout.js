@@ -69,7 +69,7 @@ export function room(f,height){
 
 export function timeline(f){
   const {c,text,dot,line,pad,w,rail,time,end,phone,between,when,state}=f;
-  if(!f.noBaseline) line(f.baseline??pad,f.bottom,w-pad,f.bottom,c.ink,1.15);
+  if(!f.noBaseline) line(f.baseline??pad,f.bottom,f.baselineEnd??w-pad,f.bottom,c.ink,1.15);
   if(state.still||!end&&f.data.kind!=='flow') return;
   const playing=state.playing;
   const x=pad+17;

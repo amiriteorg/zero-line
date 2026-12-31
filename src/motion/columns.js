@@ -5,6 +5,12 @@ import {color,width,wrap} from './scene.js';
 import {room,ticks} from './layout.js';
 import {grid,ink,short} from './axes.js';
 
+function muted(color,page){
+  const rgb=hex=>hex.slice(1).match(/../g).map(s=>parseInt(s,16));
+  const bg=rgb(page);
+  return '#'+rgb(color).map((v,i)=>Math.round(mix(bg[i],v,.35)).toString(16).padStart(2,'0')).join('');
+}
+
 function selected(f){
   const options=f.plan.project.options;
   return f.data.fieldsFromRows?f.data.fields.find(col=>col.name===options.highlight)?.i:options.stackFocus;
@@ -145,13 +151,7 @@ function drawPanel(f,section,scale,annual){
       const attrs={role:'column',record:[i,j]};
       const gap=Math.min(.8,band*.12);
       if(stacked) f.rect(lo,u,Math.max(0,extent-.65),band,stroke,full?1:.22,attrs);
-      else f.rect(u,lo,band-gap,extent,stroke,full?.91:.22,attrs);
-      if(!stacked&&extent>24&&band>19){
-        const span=band-gap;
-        for(let offset=2;offset<span;offset+=3.5){
-          f.line(u+offset,lo,u+offset,lo+extent,c.page,.7,.53);
-        }
-      }
+      else f.rect(u,lo,band-gap,extent,full?stroke:muted(stroke,c.page),1,attrs);
       const px=stacked?(a+b)/2:u+band/2;
       const py=stacked?center:(a+b)/2;
       const name=single?row.name:row.name+' · '+field.name;

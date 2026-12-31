@@ -81,8 +81,9 @@ function chapter(pages,project,night){
     w=figure.clientWidth;
     const beside=w<leaf.clientWidth;
     const free=beside?height:height-intro.getBoundingClientRect().height-credit.getBoundingClientRect().height;
-    h=Math.max(beside?265:320,Math.floor(free));
-    scale=Math.min(2,window.devicePixelRatio||1);
+    const min=beside?265:['area','lines'].includes(plan.data.kind)?210:320;
+    h=Math.max(min,Math.floor(free));
+    scale=Math.min(3,window.devicePixelRatio||1);
     last=null;
     draw(1);
   }

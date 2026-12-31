@@ -4,7 +4,7 @@ const extra=[
   ['ł','lslash'],['Ł','Lslash'],['–','endash'],['—','emdash'],['’','quoteright'],
   ['“','quotedblleft'],['”','quotedblright'],['‘','quoteleft'],['€','Euro'],
   ['…','ellipsis'],['→','arrowright'],['≥','greaterequal'],['−','minus'],
-  ['Š','Scaron'],['š','scaron'],['Ž','Zcaron'],['ž','zcaron'],['œ','oe'],['Œ','OE']
+  ['Š','Scaron'],['š','scaron'],['Ž','Zcaron'],['ž','zcaron'],['œ','oe'],['Œ','OE'],['₂','two']
 ];
 
 export function fontBytes(text){

@@ -144,3 +144,13 @@ body.studio{
 #story-preview .meterbar button{font-size:14px;padding-right:0}
 @media(max-width:420px){.studio #studio-bar strong:before{display:none}.studio #studio-bar{padding-inline:6px}}
 @media(max-width:365px){.studio #studio-bar strong{font-size:14px}.studio #studio-bar button{padding-inline:3px}}
+
+@media(min-width:981px){
+  .studio:has(#story-editor:not([hidden])) main{padding-right:clamp(308px,28vw,380px)}
+  .studio:has(#story-editor:not([hidden])) #settings-panel{display:none}
+  .studio #story-editor{
+    width:clamp(308px,28vw,380px);right:0;
+    height:calc(100dvh - var(--bar) - var(--desk));border-radius:0;
+    box-shadow:none;border-width:0 0 0 1px;
+  }
+}
