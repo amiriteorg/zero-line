@@ -1,42 +1,43 @@
+import {tableOptions,extent} from './table-options.js';
 import {language,labels} from './language.js';
 import {escapeHTML as esc} from './data.js';
 import {formatter} from './numbers.js';
 import {round,seriesColors} from './layout.js';
 
-function spark(row,first,years,color,value){
+function spark(row,trend,columns,color,value,[low,high],history){
   const paths=[];
   let segment=[];
   let missing='';
   const description=[];
-  for(let i=0;i<years.length;i++){
-    const v=row[first+i];
-    const x=round(2+116*i/(years.length-1));
-    description.push(years[i]+': '+value(v,first+i,' %'));
+  for(let i=0;i<trend.length;i++){
+    const field=trend[i];
+    const v=row[field];
+    const x=round(2+116*i/(trend.length-1));
+    description.push(columns[field].name+': '+value(v,field,history?' %':undefined));
     if(!Number.isFinite(v)){
       segment=[];
       missing+=`<line x1="${x}" x2="${x}" y1="27" y2="30" stroke="currentColor"/>`;
       continue;
     }
     if(!segment.length) paths.push(segment);
-    segment.push([x,round(28-v*.26)]);
+    segment.push([x,round(28-26*(v-low)/(high-low||1))]);
   }
+  const dots=paths.filter(path=>path.length===1).map(([[x,y]])=>
+    `<circle cx="${x}" cy="${y}" r="2" fill="${color}"/>`).join('');
   const lines=paths.map(path=>`<polyline points="${path.join(' ')}" fill="none" stroke="${color}" stroke-width="1.75"/>`).join('');
-  return `<svg width="120" height="32" viewBox="0 0 120 32" role="img" aria-label="${esc(description.join(', '))}">${missing}${lines}</svg>`;
+  return `<svg width="120" height="32" viewBox="0 0 120 32" role="img" aria-label="${esc(description.join(', '))}">${missing}${lines}${dots}</svg>`;
 }
 
 export function readerTable(project,dark){
   const copy=labels(language(project));
   const {value}=formatter(project);
   const {columns,rows}=project.table;
-  const first=columns.findIndex((c,i)=>i>0&&/^\d{4}$/.test(c.name));
-  const years=columns.slice(first).map(c=>c.name);
-  const history=first===4&&columns[1].name==='Code'&&columns[2].name.includes('%')&&
-    years.length>1&&years.every((name,i)=>/^\d{4}$/.test(name)&&+name===+years[0]+i);
-  const fields=columns.map((_,i)=>i).filter(i=>!history||i<first&&columns[i].name!=='Code');
+  const {heat,history,fields,trend}=tableOptions(project);
+  const domain=history&&trend[0]>=4?[0,100]:extent(rows,trend);
+  const [minimum,maximum]=extent(rows,[heat]);
   const color=seriesColors(columns,dark,project.options.theme)[0];
-  const maximum=rows.reduce((m,r)=>Math.max(m,r[3]||0),1);
   const heading=fields.map(i=>`<th scope="col" aria-sort="none"><button data-sort="${i}">${esc(columns[i].name)}</button></th>`).join('');
-  const trend=history?'<th scope="col">'+esc(years[0])+'–'+esc(years.at(-1))+'</th>':'';
+  const trendHeading=trend.length>1?'<th scope="col">'+esc(columns[trend[0]].name)+'–'+esc(columns[trend.at(-1)].name)+'</th>':'';
   const body=rows.map(row=>{
     const cells=fields.map(i=>{
       const v=row[i];
@@ -46,24 +47,23 @@ export function readerTable(project,dark){
       if(history&&i===2&&Number.isFinite(v)){
         content=`<span class="meter" style="width:${Math.max(0,Math.min(100,v))}%"></span>`+value(v,i,' %');
       }
-      if(history&&i===3&&Number.isFinite(v)){
-        const shade=98-73*Math.sqrt(Math.max(0,v)/maximum);
+      if(i===heat&&Number.isFinite(v)){
+        const shade=98-73*Math.sqrt((v-minimum)/(maximum-minimum||1));
         // Interpolate RGB directly so contrast uses the exact rendered colour.
         const rgb=[18,64,100].map(v=>Math.round(v+(255-v)*(shade-25)/76));
         const light=rgb.reduce((sum,c,j)=>sum+[.2126,.7152,.0722][j]*((c/255+.055)/1.055)**2.4,0);
         style=`style="background:rgb(${rgb.join(',')});color:${light<.179?'#fff':'#000'}"`;
-        content=value(v,i,'');
       }
       return `<td data-col="${i}" data-value="${esc(v)}" ${style}>${content}</td>`;
     });
-    if(history) cells.push('<td>'+spark(row,first,years,color,value)+'</td>');
+    if(trend.length>1) cells.push('<td>'+spark(row,trend,columns,color,value,domain,history&&trend[0]>=4)+'</td>');
     return '<tr>'+cells.join('')+'</tr>';
   });
   return `<div class="reader" style="${project.options.theme?.serif?'font-family:Times New Roman,serif;':''}--accent:${color}" lang="${language(project)}"><h2>${esc(project.title)}</h2><p>${esc(project.subtitle)}</p>
     <div class="row"><input type="search" aria-label="${copy.search}" placeholder="${copy.search}">
     <label><input type="checkbox" class="all"> ${copy.all}</label></div>
     <div role="status"></div><div class="scroll" tabindex="0" aria-label="Data">
-    <table><thead><tr>${heading}${trend}</tr></thead><tbody>${body.join('')}</tbody></table></div>
+    <table><thead><tr>${heading}${trendHeading}</tr></thead><tbody>${body.join('')}</tbody></table></div>
     <div class="row"><button class="prev">${copy.prev}</button><button class="next">${copy.next}</button></div>
     ${project.footnote?'<p class="footnote">'+esc(project.footnote)+'</p>':''}
     ${project.source?'<p>'+copy.source+': '+esc(project.source)+'</p>':''}</div>`;

@@ -40,7 +40,7 @@ export function readProject(raw){
      o.notes&&(!Array.isArray(o.notes)||o.notes.some(n=>!n||!string(n.note)||!row(n.anchor)||!column(n.noteSeries)))||
      flags.some(key=>o[key]!==undefined&&typeof o[key]!=='boolean')||
      ['anchor','from','to'].some(key=>o[key]!==undefined&&!row(o[key]))||
-     ['focus','metric','noteSeries','lower','upper'].some(key=>o[key]!==undefined&&!column(o[key]))||
+     ['focus','metric','noteSeries','lower','upper','heat','sparkFrom','sparkTo'].some(key=>o[key]!==undefined&&!column(o[key]))||
      o.numbers!==undefined&&!['en','da','space'].includes(o.numbers)||
      !options.includes(o.kind)||o.region&&!['europe','world','custom'].includes(o.region)||
      o.region==='custom'&&!Array.isArray(o.geo)||

@@ -1,3 +1,4 @@
+import {tableOptions} from './table-options.js';
 import {range} from './intervals.js';
 import {additionalNotes} from './annotations.js';
 import {languages,language} from './language.js';
@@ -90,6 +91,19 @@ export function controls(project,update){
     const note=document.createElement('p');
     note.textContent='Each row is scaled to 100 % to account for rounding. Missing entries get no width.';
     panel.append(note);
+  }
+  if(o.kind==='table'){
+    const settings=tableOptions(project);
+    const fields=[[0,'None'],...settings.numeric.map(i=>[i,table.columns[i].name])];
+    for(const [key,label] of [['heat','Shade cells in'],['sparkFrom','Trend from'],['sparkTo','Trend to']]){
+      choice(key,label,fields);
+      document.getElementById(key).value=settings[key];
+    }
+    if((settings.sparkFrom||settings.sparkTo)&&settings.trend.length<2){
+      const help=document.createElement('p');
+      help.textContent='Choose a start and a later end column for the trend.';
+      panel.append(help);
+    }
   }
   if(o.kind==='scatter') toggle('trend','Show trend line');
   if(o.kind==='map') mapControls(panel,project,update,choice,field);

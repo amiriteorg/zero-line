@@ -43,4 +43,20 @@ await proof(6,'Reader table',async({p,check,shot,gallery})=>{
     box.scrollLeft=140;
     return box.scrollLeft>0&&cell.getBoundingClientRect().left===left&&document.documentElement.scrollWidth===320;
   })()`),'names stay fixed while the table alone scrolls');
+  await size(p,1280,800);
+  await p.type('#paste-data','District,Winter,Spring,Summer\nNorth,4,0,8\nEast,2,4,6\nSouth,6,8,2\nWest,8,,0');
+  await p.click('#import-data');
+  await p.choose('#kind','Reader table');
+  await p.choose('#heat','Spring');
+  await p.choose('#sparkFrom','Winter');
+  await p.choose('#sparkTo','Summer');
+  const downloaded=await file(p,'html');
+  // Count rendered fallback nodes, excluding the reader's script templates.
+  const html=downloaded.slice(0,downloaded.indexOf('<script'));
+  const shade=tags(html,'td').filter(t=>t['data-col']==='2'&&t.style?.includes('background:rgb'));
+  const spark=tags(html,'polyline').map(points);
+  check(shade.length===3&&new Set(shade.map(t=>t.style)).size===3&&spark.length===5&&tags(html,'circle').length===2&&
+    spark[0].every(([x,y],i)=>near(x,2+i*58)&&near(y,[15,28,2][i]))&&tags(html,'line').some(t=>+t.x1===60),
+    'chosen numeric column shaded and chosen trend spans the exported table, with a gap at the missing value');
+  await gallery('custom-table');
 });

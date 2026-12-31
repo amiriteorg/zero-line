@@ -44,3 +44,8 @@ test('uncertainty bounds add a band without extra series',()=>{
   assert.equal(tags(svg,'polygon','interval').length,1);
   assert.equal(tags(svg,'polyline','series').length,1);
 });
+test('selected table columns can have shading and a trend',()=>{
+  const html=readerTable(sample({heat:2,sparkFrom:1,sparkTo:3}));
+  assert.equal(tags(html,'svg').length,3);
+  assert.equal((html.match(/background:rgb/g)||[]).length,3);
+});
