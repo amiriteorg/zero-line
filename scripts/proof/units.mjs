@@ -20,7 +20,9 @@ async function sameRaster(p,svg,bytes){
     const canvas=document.createElement('canvas');
     const w=canvas.width=png.width;
     const h=canvas.height=png.height;
-    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    // WebKit's readback-optimized canvas antialiases edges differently.
+    // Use the ordinary drawing surface that produces the downloaded PNG.
+    const ctx=canvas.getContext('2d');
     const scale=Math.min(w/vector.width,h/vector.height);
     const x=(w-vector.width*scale)/2;
     const y=(h-vector.height*scale)/2;
