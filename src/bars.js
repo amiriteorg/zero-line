@@ -5,13 +5,15 @@ export function key(ctx,items){
   const {w,pad,add,text,ink}=ctx;
   let x=pad,y=ctx.top;
   for(const [name,c] of items){
+    const labels=wrap(name,w-pad*2-18);
     const space=measure(name)+30;
     if(x+space>w-pad && x>pad){
       x=pad;
       y+=21;
     }
     add(`<rect class="swatch" x="${x}" y="${y-10}" width="11" height="11" fill="${c}"/>`);
-    text(x+16,y,name,ink,'start',12,'class="key"');
+    labels.forEach((s,j)=>text(x+16,y+18*j,s,ink,'start',12,j?'':'class="key"'));
+    y+=18*(labels.length-1);
     x+=space;
   }
   return y+26;

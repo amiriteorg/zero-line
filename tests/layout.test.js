@@ -12,6 +12,9 @@ const words='Svar;2024;2025\nJeg cykler på arbejde, også når det regner;41,5 
 const people='Country,Population\nIndia,1463865525\nChina,1416096094\nUnited States,347275807\nIndonesia,285721236\nDenmark,6002507\nIceland,398266';
 const tiny='Samples,Readings\nGroup A,0.00231\nGroup B,0.00187\nGroup C,0.00042\nGroup D,0.00310';
 const many=['Year,'+Array.from({length:25},(_,j)=>'Region '+(j+1)).join(','),...Array.from({length:10},(_,i)=>[2016+i,...Array.from({length:25},(_,k)=>20+k*2+i*((k*7)%5-2))].join(','))].join('\n');
+const longHeaders='Opinion,First survey in a large district before the change,Second survey in a large district after the change\nAgree,80,81\nDisagree,20,19';
+const money='Item;Cost\nTrain;kr. 9.500,00\nBus;kr. 3.250,50\nFerry;kr. 812,75';
+const dates='Date,Visits\n1/2/2025,165\n2/2/2025,155\n13/2/2025,149\n28/2/2025,171';
 const borders=JSON.parse(readFileSync('maps/countries-110m.geojson')).features;
 const project=(data,kind)=>({title:'Measurements',source:'Report',table:parseTable(data),options:{kind}});
 
@@ -41,7 +44,7 @@ test('browser text bounds on difficult tables at three widths',async()=>{
     const p=await browser.newPage();
     const css=readFileSync('src/style.css','utf8');
     await p.eval(`document.head.innerHTML='<style>'+ ${JSON.stringify(css)} +'</style>'`);
-    for(const [sample,input] of Object.entries({party,words,people,tiny,many})){
+    for(const [sample,input] of Object.entries({party,words,people,tiny,many,longHeaders,money,dates})){
       for(const type of ['lines','area','small','vertical','bars','stacked','columns','clusters','grouped','arrows','dots','scatter','map','table']){
         const data=project(input,type);
         for(const width of [320,600,900]){
