@@ -43,3 +43,22 @@ test('Swiss groups parse, text-only measurements explain the first value',async(
   await paste('City,Count\nHill,unknown\nIsle,reported');
   assert.match(await p.eval("document.querySelector('#preview').textContent"),/no numbers.*unknown/i);
 });
+test('language follows the month and number conventions and travels into exports',async()=>{
+  await paste('Måned;Salg\nmaj 2024;1234,5\nokt 2024;2100,5');
+  assert.equal(await p.value('#language'),'da');
+  await p.type('#source','Fonds');
+  for(const [language,month,amount,source,search] of [
+    ['Danish','maj','2.100,5','Kilde','Find en række'],
+    ['German','Mai','2.100,5','Quelle','Zeile suchen'],
+    ['French','mai','2 100,5','Source','Rechercher une ligne'],
+    ['Spanish','may','2.100,5','Fuente','Buscar una fila'],
+    ['English','May','2,100.5','Source','Find a row']
+  ]){
+    await p.choose('#language',language);
+    const svg=await file(p);
+    for(const word of [month+' 2024',amount,source+': Fonds']) assert.ok(svg.includes(word),word);
+    await p.choose('#kind','Reader table');
+    assert.ok((await file(p,'html')).includes('placeholder="'+search+'"'));
+    await p.choose('#kind','Lines');
+  }
+});

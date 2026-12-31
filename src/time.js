@@ -1,8 +1,10 @@
-import {months,monthIndex} from './cells.js';
+import {labels} from './language.js';
+import {monthIndex} from './cells.js';
 import {measure} from './layout.js';
 
 // The writer, hover inspection and dragging all use the same time coordinates.
-export function horizontal(table){
+export function horizontal(table,code=table.language){
+  const {months}=labels(code);
   const first=table.columns[0];
   const values=table.rows.map(row=>row[0]);
   const dates=first.type==='date';
@@ -17,12 +19,12 @@ export function horizontal(table){
   const monthly=values.every(v=>v?.toString().endsWith('-01'));
   function label(i){
     const value=values[i];
-    if(!value||!dates) return named?String(value).slice(0,3):String(value??'');
+    if(!value||!dates) return named?months[monthIndex(value)]:String(value??'');
     const [iso,clock]=value.split('T');
     const [year,month,day]=iso.split('-').map(Number);
     if(clock){
       const sameDay=values.every(v=>v?.startsWith(iso));
-      return (sameDay?'':day+' '+months[month-1].slice(0,3)+' ')+clock.slice(0,clock.endsWith(':00Z')?5:8);
+      return (sameDay?'':day+' '+months[month-1]+' ')+clock.slice(0,clock.endsWith(':00Z')?5:8);
     }
     if(first.period==='week'){
       const thursday=new Date(Date.parse(value)+3*86400000);
@@ -31,7 +33,7 @@ export function horizontal(table){
     }
     if(first.period==='quarter') return 'Q'+Math.ceil(month/3)+' '+year;
     if(annual&&first.period!=='month') return String(year);
-    return (monthly?'':day+' ')+months[month-1].slice(0,3)+' '+year;
+    return (monthly?'':day+' ')+months[month-1]+' '+year;
   }
   function nearest(fraction){
     let best=0;

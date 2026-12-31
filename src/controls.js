@@ -1,3 +1,4 @@
+import {languages,language} from './language.js';
 import {numericField} from './suggest.js';
 import {escapeHTML as esc} from './data.js';
 
@@ -12,7 +13,7 @@ export function controls(project,update){
     const wrapper=document.createElement('label');
     wrapper.innerHTML=esc(label)+'<select id="'+key+'">'+items.map(([v,s])=>`<option value="${esc(v)}">${esc(s)}</option>`).join('')+'</select>';
     const el=wrapper.lastChild;
-    el.value=key==='numbers'?convention(project):o[key]??items[0][0];
+    el.value=key==='language'?language(project):key==='numbers'?convention(project):o[key]??items[0][0];
     el.onchange=()=>update(key,items[el.selectedIndex][0]);
     panel.append(wrapper);
   }
@@ -65,13 +66,14 @@ export function controls(project,update){
   }
   if(o.kind==='scatter') toggle('trend','Show trend line');
   if(o.kind==='map') mapControls(panel,project,update,choice,field);
+  choice('language','Language',languages);
   choice('numbers','Numbers written as',[['en','1,234.5'],['da','1.234,5'],['space','1 234,5']]);
   if(o.kind!=='table'&&!mixed) toggle('percent','Show percentages');
   panel=document.querySelector('#annotation-fields');
   panel.replaceChildren();
   panel.parentNode.hidden=!['lines','area'].includes(o.kind);
   if(panel.parentNode.hidden) return;
-  const axis=horizontal(table);
+  const axis=horizontal(table,o.language);
   const terms=table.rows.map((_,i)=>[i,axis.label(i)]);
   if(series.length) choice('noteSeries','Line',series);
   choice('anchor','At',terms);

@@ -37,7 +37,7 @@ function draft(project){
   const ranked=measures(project).lines.map(c=>[last[c.i],c.name,c.i]).filter(([v])=>Number.isFinite(v)).sort((a,b)=>b[0]-a[0]);
   if(!ranked.length||!['lines','area','small'].includes(project.options.kind)) return project.title+' — '+rows.length+' rows.';
   const [value,name,index]=ranked[0];
-  return name+' has the most in '+horizontal(project.table).label(rows.length-1)+', '+formatter(project).value(value,index);
+  return name+' has the most in '+horizontal(project.table,project.options.language).label(rows.length-1)+', '+formatter(project).value(value,index);
 }
 
 export function audit(project,update){

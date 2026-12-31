@@ -1,3 +1,4 @@
+import {labels,language} from './language.js';
 import {escapeHTML as esc} from './data.js';
 import {domain,seriesColors,measure,wrap,round} from './layout.js';
 import {horizontal,calendarTicks,yearStep} from './time.js';
@@ -42,7 +43,7 @@ export function draw(project,w=600,dark=false,options={}){
     const cell=rows.find(row=>row.slice(1).some(Boolean))?.slice(1).find(Boolean);
     paragraph('No numbers to draw. '+(cell?'Check “'+cell+'” in the table.':'Enter a measurement.'),14,ink);
   }else top=(renderers[o.kind]||lines)(ctx)+18;
-  if(source) paragraph('Source: '+source,12,muted);
+  if(source) paragraph(labels(language(project)).source+': '+source,12,muted);
   const h=top+pad;
   const background=options.transparent?'':`<rect width="${w}" height="${h}" fill="${bg}"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="Arial, Helvetica, sans-serif" role="img" aria-label="${esc(title)}">${background}${parts.join('')}</svg>`;
@@ -66,7 +67,7 @@ function lines(ctx){
   const below=!small&&w<285;
   const room=below?20:small?22:endRoom;
   const axisWidth=Math.max(...ticks.map(t=>measure(number(t)+unit)))+6;
-  const axis=horizontal(ctx.project.table);
+  const axis=horizontal(ctx.project.table,o.language);
   const category=!axis.time&&columns[0].type==='text';
   const slot=(cell-room-axisWidth)/Math.max(1,rows.length-1);
   const indexed=category&&rows.some(r=>measure(r[0])+10>Math.min(slot,2*room,2*axisWidth));

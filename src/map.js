@@ -1,3 +1,4 @@
+import {language,labels as translated} from './language.js';
 import {escapeHTML as esc} from './data.js';
 import {round} from './layout.js';
 import {key} from './bars.js';
@@ -56,7 +57,7 @@ export function map(ctx){
   const id='map'+w+(dark?'d':'l');
   const stripe='url(#'+id+'missing)';
   add(`<defs><pattern id="${id}missing" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="${bg}"/><path d="M0 5L5 0" stroke="${muted}" stroke-width=".65" opacity=".65"/></pattern></defs>`);
-  const top=key(ctx,[...labels.map((s,i)=>[s,colors[i]]),['No data',stripe]]);
+  const top=key(ctx,[...labels.map((s,i)=>[s,colors[i]]),[translated(language(ctx.project)).missing,stripe]]);
   const bounds=europe?[-.385,-.36,.385,.36]:[-Math.PI*.8,-1.25,Math.PI*.8,1.25];
   const data=features.map(f=>{
     const g=f.geometry;
@@ -84,7 +85,7 @@ export function map(ctx){
     const path=rings.filter(ring=>ring.some(([x,y])=>x>=l&&x<=r&&y>=t&&y<=b)).map(ring=>
       'M'+ring.map(([x,y])=>[round(pad+(x-l)*scale),round(top+(y-t)*scale)]).join('L')+'Z').join('');
     if(!path) continue;
-    const title=esc(label+', '+(valid?ctx.value(value,1):'no data'));
+    const title=esc(label+', '+(valid?ctx.value(value,1):translated(language(ctx.project)).missing.toLowerCase()));
     add(`<path data-region="${esc(label)}" tabindex="${first?0:-1}" aria-label="${title}" d="${path}" fill="${fill}" fill-rule="evenodd" stroke="${bg}" stroke-width=".65"><title>${title}</title></path>`);
     first=false;
   }
@@ -92,11 +93,11 @@ export function map(ctx){
   return top+height;
 }
 
-export function listenMap(root){
+export function listenMap(root,project){
   const regions=[...root.querySelectorAll('[data-region]')];
   const output=document.createElement('output');
   output.className='map-readout';
-  output.textContent='Point to a country or use the arrow keys.';
+  output.textContent=translated(language(project)).point;
   root.append(output);
   regions.forEach((region,i)=>{
     const read=()=>output.textContent=region.getAttribute('aria-label');

@@ -1,3 +1,4 @@
+import {languages} from './language.js';
 import {validate} from './data.js';
 
 const string=v=>typeof v==='string';
@@ -32,7 +33,8 @@ export function readProject(raw){
   const row=i=>Number.isSafeInteger(i)&&i>=0&&i<p.table.rows.length;
   const column=i=>Number.isSafeInteger(i)&&i>=0&&i<p.table.columns.length;
   const flags=['manual','percent','shade','join','trend','transparent'];
-  if(o.measureType!==undefined&&!['number','percent'].includes(o.measureType)||
+  if([o.language,p.table.language].some(code=>code!==undefined&&!languages.some(([key])=>code===key))||
+     o.measureType!==undefined&&!['number','percent'].includes(o.measureType)||
      flags.some(key=>o[key]!==undefined&&typeof o[key]!=='boolean')||
      ['anchor','from','to'].some(key=>o[key]!==undefined&&!row(o[key]))||
      ['focus','metric','noteSeries'].some(key=>o[key]!==undefined&&!column(o[key]))||

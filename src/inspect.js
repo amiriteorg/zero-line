@@ -4,7 +4,7 @@ import {formatter,measures} from './numbers.js';
 export function inspectLines(root,project){
   const grid=root.querySelector('.grid');
   if(!grid) return;
-  const axis=horizontal(project.table);
+  const axis=horizontal(project.table,project.options.language);
   const {value}=formatter(project);
   const {rows}=project.table;
   const {lines}=measures(project);

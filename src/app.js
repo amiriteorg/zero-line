@@ -1,3 +1,4 @@
+import {notation} from './language.js';
 import {across,suggestion} from './suggest.js';
 import { parseTable, transpose, escapeHTML as esc } from "./data.js";
 import {dragNotes} from './notes.js';
@@ -117,7 +118,7 @@ function renderPreview(){
   $('#transparent').checked=!!project.options.transparent;
   $('#preview').innerHTML=table?readerTable(project,dark):picture();
   if(empty) $('#preview').textContent='No names matched. Choose the correct names under Map before exporting.';
-  else if(map) listenMap($('#preview'));
+  else if(map) listenMap($('#preview'),project);
   if(['lines','area'].includes(project.options.kind)) inspectLines($('#preview'),project);
   if($('#embed').open) snippet();
   if(table) listenTable($('#preview'));
@@ -128,6 +129,7 @@ function update(key,value){
   remember();
   const o=project.options;
   o[key]=value;
+  if(key==='language') o.numbers=notation(value);
   if(key==='kind') o.manual=true;
   if(key==='measureType'){
     delete o.focus;

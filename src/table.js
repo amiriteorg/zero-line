@@ -1,3 +1,4 @@
+import {language,labels} from './language.js';
 import {escapeHTML as esc} from './data.js';
 import {formatter} from './numbers.js';
 import {round,palette} from './layout.js';
@@ -24,6 +25,7 @@ function spark(row,first,years,color,value){
 }
 
 export function readerTable(project,dark){
+  const copy=labels(language(project));
   const {value}=formatter(project);
   const {columns,rows}=project.table;
   const first=columns.findIndex((c,i)=>i>0&&/^\d{4}$/.test(c.name));
@@ -57,17 +59,18 @@ export function readerTable(project,dark){
     if(history) cells.push('<td>'+spark(row,first,years,color,value)+'</td>');
     return '<tr>'+cells.join('')+'</tr>';
   });
-  return `<div class="reader"><h2>${esc(project.title)}</h2><p>${esc(project.subtitle)}</p>
-    <div class="row"><input type="search" aria-label="Find a row" placeholder="Find a row">
-    <label><input type="checkbox" class="all"> Show all</label></div>
+  return `<div class="reader" lang="${language(project)}"><h2>${esc(project.title)}</h2><p>${esc(project.subtitle)}</p>
+    <div class="row"><input type="search" aria-label="${copy.search}" placeholder="${copy.search}">
+    <label><input type="checkbox" class="all"> ${copy.all}</label></div>
     <div role="status"></div><div class="scroll" tabindex="0" aria-label="Data">
     <table><thead><tr>${heading}${trend}</tr></thead><tbody>${body.join('')}</tbody></table></div>
-    <div class="row"><button class="prev">Previous</button><button class="next">Next</button></div>
-    ${project.source?'<p>Source: '+esc(project.source)+'</p>':''}</div>`;
+    <div class="row"><button class="prev">${copy.prev}</button><button class="next">${copy.next}</button></div>
+    ${project.source?'<p>'+copy.source+': '+esc(project.source)+'</p>':''}</div>`;
 }
 
 export function listenTable(root){
   const find=s=>root.querySelector(s);
+  const copy=labels(find(".reader").lang);
   const body=find('tbody');
   const rows=[...body.rows];
   const search=find('input[type=search]');
@@ -81,8 +84,8 @@ export function listenTable(root){
     body.replaceChildren(...matches.slice(start,start+count));
     find('.prev').disabled=page===0;
     find('.next').disabled=start+count>=matches.length;
-    const order=sort?', sorted by '+sort.textContent+(ascending?' ascending':' descending'):'';
-    find('[role=status]').textContent=(matches.length?start+1:0)+'–'+Math.min(start+count,matches.length)+' of '+matches.length+order;
+    const order=sort?', '+copy.sort+' '+sort.textContent+' '+(ascending?copy.asc:copy.desc):'';
+    find('[role=status]').textContent=(matches.length?start+1:0)+'–'+Math.min(start+count,matches.length)+' '+copy.of+' '+matches.length+order;
   }
   search.oninput=all.onchange=()=>{
     page=0;

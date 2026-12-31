@@ -37,7 +37,7 @@ export function bars(ctx){
       ctx.top+=23;
     }
   }
-  const axis=horizontal(ctx.project.table);
+  const axis=horizontal(ctx.project.table,o.language);
   const data=rows.map((row,index)=>{
     const values=single?[row[metric]]:row.slice(1,pairs?3:undefined);
     const sum=values.reduce((s,v)=>Number.isFinite(v)?s+Math.abs(v):s,0);

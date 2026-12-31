@@ -1,3 +1,4 @@
+import {guessLanguage} from './language.js';
 import {dateValue,numeric,currency,amount,monthIndex} from './cells.js';
 import {precision} from './numbers.js';
 export {numeric};
@@ -100,7 +101,7 @@ export function parseTable(original, { restore = false, locale: givenLocale } = 
     return col;
   });
   const numbers=candidates.some(s=>/\d[ \u00a0\u202f]\d{3},/.test(s))?'space':columns.some(c=>c.ambiguous)?'da':locale;
-  return validate({ columns, numbers, rawRows, rowNumbers: indices.map((i) => i + 1), locale, delimiter: best.delimiter, excluded, restored: restore });
+  return validate({ columns, language:guessLanguage(rawRows,numbers), numbers, rawRows, rowNumbers: indices.map((i) => i + 1), locale, delimiter: best.delimiter, excluded, restored: restore });
 }
 export function validate(table) {
   const errors = [];

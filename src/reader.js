@@ -28,7 +28,7 @@ function render(){
     const svg=root.querySelector('svg');
     svg.setAttribute('width',width);
     svg.setAttribute('height',svg.viewBox.baseVal.height*factor);
-    if(kind==='map') listenMap(root);
+    if(kind==='map') listenMap(root,project);
     if(['lines','area'].includes(kind)) inspectLines(root,project);
   }
   figure.dataset.ready='true';
