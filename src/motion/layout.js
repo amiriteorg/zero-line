@@ -12,7 +12,8 @@ export function header(plan,w,h,state){
   const {c,text}=f;
   const phone=w<620;
   const pad=phone?20:Math.round(Math.min(w*.041,66));
-  const titleSize=phone?27:clamp(Math.round(w*.034),30,51);
+  const side=plan.map?.europe&&w>=940?Math.round(w*.31):0;
+  const titleSize=phone?27:clamp(Math.round(w*(side ? .03 : .034)),30,51);
   const end=data.years.length-1;
   const time=clamp(state.time??end,0,end);
   const grow=state.grow??1;
@@ -23,7 +24,7 @@ export function header(plan,w,h,state){
   const title=words(project.title||data.kind);
   let y=phone?24:Math.round(h*.052);
   const room=w-2*pad;
-  for(const s of headline(title,phone?room:Math.min(room*.74,760),titleSize)){
+  for(const s of headline(title,side||(phone?room:Math.min(room*.74,760)),titleSize)){
     text(s,pad,y+titleSize*.5,titleSize,c.ink,'start',{weight:590,role:'title'});
     y+=Math.ceil(titleSize*1.14);
   }
@@ -31,11 +32,14 @@ export function header(plan,w,h,state){
   const size=phone?14:16;
   const notes=[words(project.subtitle)];
   if(data.kind==='lights') notes.push('Each light is 0.1%. Moving lights show net change.');
-  for(const s of wrap(notes.filter(Boolean).join(' '),phone?room:Math.min(room*.72,710),size)){
+  for(const s of wrap(notes.filter(Boolean).join(' '),side||(phone?room:Math.min(room*.72,710)),size)){
     text(s,pad,y+size*.5,size,c.quiet,'start',{weight:440});
     y+=size+5;
   }
-  if(!phone&&when){
+  if(side&&when){
+    text(when,pad,y+30,42,c.ink,'start',{mono:true,role:'year'});
+    y+=57;
+  }else if(!phone&&when){
     const size=Math.min(68,w*.051);
     text(when,w-pad,h*.052+titleSize*.6,size,c.ink,'end',{mono:true,weight:400,role:'year'});
   }
@@ -45,7 +49,7 @@ export function header(plan,w,h,state){
   credit.forEach((s,i)=>text(s,pad,footer+16*i,12,c.quiet,'start',{role:'credit'}));
   const rail=(credit.length?footer-40:h-32);
   const bottom=rail-(data.kind==='lights'?94:65)+(!end&&data.kind!=='flow'?50:0);
-  return Object.assign(f,{title,plan,data,phone,pad,left:pad,right:w-pad,top:y+(phone?28:40),
+  return Object.assign(f,{title,plan,data,phone,side,pad,left:pad,right:w-pad,top:y+(phone?28:40),
     bottom,rail,time,end,grow,between,when,state,format,tick,focus:state.focus??plan.focus});
 }
 
