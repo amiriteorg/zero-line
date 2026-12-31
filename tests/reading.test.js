@@ -49,3 +49,9 @@ test('weights and lengths convert to a common unit without mixing dimensions',()
   const t=parseTable('Name,Value\nA,1 kg\nB,2 m');
   assert.ok(t.rows.some(r=>!Number.isFinite(r[1])));
 });
+test('money ticks match their series in lines, columns and scatter',()=>{
+  for(const kind of ['lines','vertical','scatter']){
+    const svg=draw(project('Year,Revenue,Costs\n2022,$1250,$50\n2023,$1300,$950',kind));
+    assert.ok(tags(svg,'text','ytick').every(t=>t.text.includes('$')),kind);
+  }
+});

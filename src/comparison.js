@@ -12,7 +12,7 @@ export function changes(ctx){
   const amount=([,a,b])=>value(a,1,'')+' → '+value(b,last,'');
   const nameWidth=Math.max(0,...data.map(r=>measure(r[0])))+15;
   const amountWidth=Math.max(0,...data.map(r=>measure(amount(r))))+15;
-  const inset=Math.max(...ticks.map(v=>measure(number(v))))/2;
+  const inset=Math.max(...ticks.map(v=>measure(ctx.tick(v,1,''))))/2;
   const narrow=w-2*pad-nameWidth-amountWidth<150;
   const left=pad+(narrow?inset:Math.max(inset,nameWidth));
   const right=w-pad-(narrow?inset:Math.max(inset,amountWidth));
@@ -26,7 +26,7 @@ export function changes(ctx){
   const spacing=(right-left)/(ticks.length-1);
   const stride=Math.max(1,Math.ceil((inset*2+8)/spacing));
   const visible=ticks.filter((v,i)=>i===ticks.length-1||(i%stride===0&&ticks.length-1-i>=stride));
-  for(const v of visible) text(x(v),axis,v===0?'0':number(v),muted,'middle',12,'class="xtick"');
+  for(const v of visible) text(x(v),axis,ctx.tick(v,1,''),muted,'middle',12,'class="xtick"');
   y+=25;
   data.forEach(row=>{
     const [name,a,b]=row;
@@ -69,17 +69,21 @@ export function scatter(ctx){
   const data=rows.filter(both).sort((a,b)=>b[3]-a[3]);
   const dx=domain(data.map(r=>r[1])),dy=domain(data.map(r=>r[2]));
   const radius=w<450?14:24;
-  const left=pad+57,right=w-pad-radius;
+  const widthX=Math.max(...dx.ticks.map(v=>measure(ctx.tick(v,1,''))));
+  const widthY=Math.max(...dy.ticks.map(v=>measure(ctx.tick(v,2,''))));
+  const left=pad+Math.max(57,widthY+radius+6,widthX/2);
+  const right=w-pad-Math.max(radius,widthX/2);
   const start=top+36,bottom=start+355;
   const x=v=>left+(v-dx.min)*(right-left)/(dx.max-dx.min);
   const y=v=>bottom-(v-dy.min)*(bottom-start)/(dy.max-dy.min);
   text(pad,top,columns[2]?.name,muted);
   const title=columns[1]?.name.replace('%','percent');
   text(right,bottom+52,title,muted,'end');
-  for(const v of dx.ticks) text(x(v),bottom+31,number(v),muted,'middle',12,'class="xtick"');
+  const stride=Math.max(1,Math.ceil((widthX+6)*(dx.ticks.length-1)/(right-left)));
+  for(const [i,v] of dx.ticks.entries()) if(i%stride===0) text(x(v),bottom+31,ctx.tick(v,1,''),muted,'middle',12,'class="xtick"');
   for(const v of dy.ticks){
     line(left,y(v),right,y(v));
-    text(left-radius-5,y(v)+4,number(v),muted,'end',12,'class="ytick"');
+    text(left-radius-5,y(v)+4,ctx.tick(v,2,''),muted,'end',12,'class="ytick"');
   }
   const predict=regression(data);
   if(o.trend&&predict) line(left,y(predict(dx.min)),right,y(predict(dx.max)),ink,'class="trend" stroke-dasharray="6 4"');

@@ -53,7 +53,8 @@ export function bars(ctx){
   const items=columns.slice(1,pairs?3:undefined).map((c,i)=>[c.name,colors[i%colors.length]]);
   const names=Math.max(...data.map(d=>measure(d.name)));
   const categories=columns[0].type==='text';
-  const axisWidth=Math.max(...ticks.map(t=>measure(number(t)+unit)))+12;
+  const tick=v=>ctx.tick(v,single?metric:1,unit);
+  const axisWidth=Math.max(...ticks.map(t=>measure(tick(t))))+12;
   const slot=(w-2*pad-axisWidth)/data.length;
   const fallback=vertical&&(categories&&names+8>slot||clusters&&items.length*7>slot);
   if(fallback){
@@ -81,7 +82,7 @@ export function bars(ctx){
     const y=v=>bottom-310*(v-min)/(max-min);
     for(const v of ticks){
       line(left,y(v),w-pad,y(v),v?grid:muted,'class="grid"');
-      text(left-7,y(v)+4,number(v)+unit,muted,'end',12,'class="ytick"');
+      text(left-7,y(v)+4,tick(v),muted,'end',12,'class="ytick"');
     }
     let previous=-Infinity;
     data.forEach(({name,values},j)=>{

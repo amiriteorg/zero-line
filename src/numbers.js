@@ -35,17 +35,18 @@ export function formatter(project){
     const [integer,fraction]=n.toFixed(digits).split('.');
     return integer.replace(/\B(?=(\d{3})+(?!\d))/g,group)+(fraction?mark+fraction:'');
   }
-  function value(n,index,suffix){
+  function value(n,index,suffix,digits=project.table.columns[index]?.digits){
     if(!Number.isFinite(n)) return '—';
     const column=project.table.columns[index];
     const percent=mixed?column?.type==='percent':project.options.percent;
     const unit=suffix??(percent?' %':'');
-    const amount=number(n,column?.digits);
+    const amount=number(n,digits);
     if(column?.currency){
       const code=column.currency;
       return code.length===1?code+amount:amount+' '+code;
     }
     return amount+(column?.unit?' '+column.unit:unit);
   }
-  return {number,value};
+  const tick=(n,i,suffix)=>value(n,i,suffix,precision(n));
+  return {number,value,tick};
 }

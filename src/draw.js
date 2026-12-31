@@ -72,7 +72,8 @@ function lines(ctx){
   const endRoom=concise?Math.floor(w*.30):Math.min(w*.49,stacked?widest+14:labelWidth);
   const below=!small&&w<285;
   const room=below?20:small?22:endRoom;
-  const axisWidth=Math.max(...ticks.map(t=>measure(number(t)+unit)))+6;
+  const tick=v=>ctx.tick(v,series[0]?.i,unit);
+  const axisWidth=Math.max(...ticks.map(t=>measure(tick(t))))+6;
   const category=!axis.time&&columns[0].type==='text';
   const slot=(cell-room-axisWidth)/Math.max(1,rows.length-1);
   const indexed=category&&rows.some(r=>measure(r[0])+10>Math.min(slot,2*room,2*axisWidth));
@@ -114,7 +115,7 @@ function lines(ctx){
     for(const v of ticks){
       if(small && v!==min && v!==max) continue;
       line(left,y(v),right,y(v),v===0?muted:grid,'class="grid"');
-      text(left-6,y(v)+4,number(v)+unit,muted,'end',12,`class="ytick" data-tick="${v}"`);
+      text(left-6,y(v)+4,tick(v),muted,'end',12,`class="ytick" data-tick="${v}"`);
     }
     const count=Math.max(1,Math.floor((right-left)/Math.max(52,measure(rows[0]?.[0])+10)));
     const years=rows.every((r,i)=>Number.isInteger(r[0])&&r[0]===rows[0][0]+i);
