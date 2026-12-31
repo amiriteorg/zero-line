@@ -4,7 +4,7 @@ import {types} from '../../src/motion/series.js';
 
 const folder='out/editions-'+(process.env.ZERO_LINE_BROWSER||'chrome');
 const links=[];
-const entries=editions.map(({options:{kind}})=>{
+const entries=editions.map(({options:{kind}},index)=>{
   const name=types[kind]||kind[0].toUpperCase()+kind.slice(1);
   links.push('<a href="#'+kind+'">'+name+'</a>');
   const figures=[];
@@ -14,11 +14,14 @@ const entries=editions.map(({options:{kind}})=>{
     for(const suffix of ['','-moving']){
       if(!existsSync(folder+'/'+file+suffix+'.png')) throw Error('Missing '+label+suffix);
     }
+    const play='stage.html?chart='+index+'&amp;width='+w+'&amp;theme='+theme;
     figures.push('<figure><a href="'+file+'.png"><img loading="lazy" alt="'+label+'" src="'+file+'.png"></a><figcaption>'+label+
-      ' · <a href="'+file+'-moving.png">During playback</a></figcaption></figure>');
+      ' · <a href="'+play+'">Open chart</a> · <a href="'+file+'-moving.png">During playback</a></figcaption></figure>');
   }
   return '<section id="'+kind+'"><h2>'+name+' <a href="#top">↑</a></h2>'+figures.join('')+'</section>';
 });
+const film=existsSync(folder+'/editor.mp4')&&existsSync(folder+'/exported.html')?
+  '<p><a href="editor.mp4">Watch the editor</a> · <a href="exported.html">Open the exported chart</a></p>':'';
 writeFileSync(folder+'/index.html',`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zero Line · Chart studies</title><style>
 body{background:#1b1b1e;color:#f1f0ec;font:15px/1.5 system-ui;margin:auto;max-width:1800px;padding:3vw}
@@ -27,5 +30,5 @@ a{color:#aac9ff;text-underline-offset:4px}section{display:grid;grid-template-col
 figure{margin:0}img{display:block;width:100%;margin:0 auto 10px}figure:nth-of-type(n+3){max-width:390px;justify-self:center}
 @media(max-width:720px){section{display:block}figure{margin-top:24px}}
 </style><h1 id="top">Zero Line · Chart studies</h1><p>19 charts · Night and Paper · Choose a picture to see it at full size.</p>
-<nav>${links.join('')}</nav>${entries.join('')}`);
+${film}<nav>${links.join('')}</nav>${entries.join('')}`);
 console.log(entries.length+' kinds indexed');

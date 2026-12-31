@@ -1,3 +1,4 @@
+import {player} from '../../src/motion/player.js';
 import {inspect,timings} from './motion-checks.js';
 import {prepare,frame} from '../../src/motion/frame.js';
 import {paint} from '../../src/motion/canvas.js';
@@ -34,4 +35,17 @@ function reel(seconds,w,h,night){
   show(index,w,h,night,progress,mode,grow,elapsed*.36,focus,elapsed>.6&&(index===4||elapsed<4.45));
 }
 window.stage={show,view,reel,inspect,timings,svg:()=>vector(view.scene),encode:()=>canvas.toDataURL('image/png').split(',')[1]};
+// The review gallery links to the same reader at each of its two sizes.
+const query=new URLSearchParams(location.search);
+if(query.has('chart')){
+  const plan=plans[Number(query.get('chart'))];
+  const area=document.createElement('main');
+  const night=query.get('theme')==='night';
+  document.title=plan.project.title;
+  document.body.style.background=night?'#0b0b0d':'#fbf9f4';
+  area.style.maxWidth=query.get('width')==='390'?'390px':'1280px';
+  area.style.margin='auto';
+  canvas.replaceWith(area);
+  player(area,plan,night);
+}
 Promise.all(['500 14px "Host Grotesk"','500 14px "Geist Mono"'].map(font=>document.fonts.load(font))).then(()=>window.ready=true);
