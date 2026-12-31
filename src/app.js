@@ -19,6 +19,17 @@ import {controls} from './controls.js';
 import {draw} from './draw.js';
 const $ = (s) => document.querySelector(s);
 const examples = EXAMPLES;
+for(const group of document.querySelectorAll('#settings-panel > details')){
+  const key='zero-line/group/'+group.id;
+  try{
+    const open=localStorage.getItem(key);
+    if(open!==null) group.open=open==='true';
+    group.ontoggle=()=>{
+      try{ localStorage.setItem(key,String(group.open)); }
+      catch{ /* Groups still work in private sessions. */ }
+    };
+  }catch{ /* Keep the default layout when storage is disabled. */ }
+}
 const main=$('main');
 const fit=previewFit($('#preview'),$('#fit'));
 for(const [id,panel] of [['data','data'],['chart','settings']]){
@@ -284,7 +295,7 @@ function swap(asLines){
   remember();
   project.table = transpose(project.table);
   if(asLines) project.options.kind="lines";
-  const dependent=['focus','metric','lower','upper','sortBy','heat','sparkFrom','sparkTo','colors','matches','anchor','note','notes','noteSeries','from','to','band','shade'];
+  const dependent=['focus','stackFocus','metric','lower','upper','sortBy','heat','sparkFrom','sparkTo','colors','matches','anchor','note','notes','noteSeries','from','to','band','shade'];
   const hadNote=project.options.note||project.options.band;
   for(const key of dependent) delete project.options[key];
   if(hadNote) message('Rows and columns swapped. Notes and marked dates were removed. Undo restores them.');

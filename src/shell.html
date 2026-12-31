@@ -38,23 +38,21 @@
 <article id="preview" style="width:600px"></article>
 </section>
 <aside id="settings-panel">
-<h2>Chart</h2>
+<details id="shown" open><summary>What to show</summary>
 <label>Type<select id="kind"><option value="lines">Lines</option><option value="area">Area</option><option value="small">Small multiples</option>
 <option value="bars">Bars</option><option value="grouped">Paired bars</option><option value="stacked">Stacked bars</option>
 <option value="vertical">Columns</option><option value="clusters">Grouped columns</option><option value="columns">Stacked columns</option>
 <option value="arrows">Arrows</option><option value="dots">Connected dots</option><option value="scatter">Scatter plot</option>
 <option value="table">Reader table</option>
 <option value="map">Map</option></select></label>
-<div id="chart-options"></div>
+<div id="chart-options"></div></details>
+<details id="words" open><summary>Words</summary><div id="localisation"></div>
 <label>Title<input id="chart-title"></label>
 <label>Subtitle<textarea id="chart-subtitle" rows="2"></textarea></label>
 <label>Footnote<textarea id="footnote" rows="2"></textarea></label>
 <label>Source<input id="source"></label>
-<details id="annotations"><summary>Notes and guides</summary><div id="annotation-fields"></div></details>
-<h2>Accessibility</h2>
-<label>Description<textarea id="description" rows="2"></textarea></label>
-<div id="review" role="status"></div>
-<button id="draft">Use suggested description</button>
+</details>
+<details id="looks" open><summary>Appearance</summary><div id="formatting"></div>
 <details id="publication-theme"><summary>Publication theme</summary>
 <label>Apply a saved theme<select id="saved-themes"></select></label>
 <label>Type<select id="typeface"><option value="sans">Sans serif</option><option value="serif">Serif</option></select></label>
@@ -64,7 +62,13 @@
 <p id="theme-status" role="status"></p></details>
 <details id="colour-settings"><summary>Series colours</summary><div id="colours"></div></details>
 <button id="fix" hidden>Choose readable colours</button>
-<h2>Export</h2><div class="exports"><button id="svg" class="primary">Save SVG</button><button id="html">Save HTML</button></div>
+</details>
+<details id="annotations"><summary>Notes and guides</summary><div id="annotation-fields"></div></details>
+<details id="accessibility" open><summary>Accessibility</summary>
+<label>Description<textarea id="description" rows="2"></textarea></label>
+<div id="review" role="status"></div>
+<button id="draft">Use suggested description</button></details>
+<details id="save" open><summary>Save</summary><div class="exports"><button id="svg" class="primary">Save SVG</button><button id="html">Save HTML</button></div>
 <div id="pictures">
 <label>PNG size<select id="resolution"><option value="1">1200 × 675</option><option value="2">2400 × 1350</option></select></label>
 <label><input type="checkbox" id="transparent"> Transparent PNG</label>
@@ -72,5 +76,6 @@
 </div>
 <details id="embed"><summary>Embed in an article</summary>
 <label>Paste this HTML into the article<textarea id="snippet" rows="4" readonly></textarea></label></details>
+</details>
 </aside>
 </main>

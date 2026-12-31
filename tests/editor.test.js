@@ -163,6 +163,21 @@ test('a 390 px article shows the complete sparkline next to both measurements',a
   })()`),'Table should fit with a legible trend column');
   await p.click('[data-width="600"]');
 });
+test('chart groups remember their state and hide unrelated choices',async()=>{
+  await paste('Year,Weight\n2020,2 kg\n2021,100 g');
+  assert.match(await p.text('#import-report'),/Weight converted to g/);
+  await p.choose('#kind','Lines');
+  const groups=()=>p.eval("[...document.querySelectorAll('#settings-panel > details')].map(e=>e.id)");
+  assert.deepEqual(await groups(),['shown','words','looks','annotations','accessibility','save']);
+  await p.click('#words > summary');
+  await p.goto(await p.eval('location.href'));
+  await p.waitFor("document.body.classList.contains('ready')");
+  assert.equal(await p.eval("document.querySelector('#words').open"),false);
+  await p.click('#words > summary');
+  await p.choose('#kind','Reader table');
+  assert.ok(await p.eval("['annotations','pictures','colour-settings'].every(id=>document.getElementById(id).hidden)"));
+});
+
 test('phone header keeps project controls in one menu',async()=>{
   await p.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   assert.ok(await p.eval("document.querySelector('header').offsetHeight<70&&!document.querySelector('#save-project').offsetWidth"));

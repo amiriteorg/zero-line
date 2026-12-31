@@ -115,9 +115,13 @@ export function controls(project,update){
     mapControls(panel,project,update,choice,field);
     toggle('mapNames','Show names where they fit');
   }
+  panel=document.querySelector('#localisation');
+  panel.replaceChildren();
   choice('language','Language',languages);
+  panel=document.querySelector('#formatting');
+  panel.replaceChildren();
   choice('numbers','Numbers written as',[['en','1,234.5'],['da','1.234,5'],['space','1 234,5']]);
-  if(o.kind!=='table'&&!mixed) toggle('percent','Show percentages');
+  if(!['table','stacked'].includes(o.kind)&&!mixed&&table.columns.some((c,i)=>i&&numericField(c)&&!c.currency&&!c.unit)) toggle('percent','Show percentages');
   panel=document.querySelector('#annotation-fields');
   panel.replaceChildren();
   panel.parentNode.hidden=!['lines','area'].includes(o.kind);
