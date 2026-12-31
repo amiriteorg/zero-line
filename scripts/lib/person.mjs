@@ -25,6 +25,7 @@ export async function startBrowser(given = null) {
   const downloads = given || mkdtempSync(join(tmpdir(), 'zero-line-downloads-'));
   if (!built) execFileSync(process.execPath, ['scripts/build.mjs'], { stdio: 'ignore' });
   built = true;
+  process.env.ZERO_LINE_SANDBOX ??= 'require';
   const b = await launch();
   b.fingers = fingers;
   mkdirSync(downloads, { recursive: true });
@@ -84,7 +85,7 @@ export async function openPage(b, { width = 1400, height = 1000 } = {}) {
   p.text = (what) => p.eval(`${find(what)}?.innerText ?? null`);
   p.texts = (selector) => p.eval(`[...document.querySelectorAll(${JSON.stringify(selector)})].map((e) => e.innerText.trim())`);
   p.tab = (name) => p.click(`nav [data-tab=${name}]`);
-  /** What is beside the quilt: fabrics, layout, quilting or compare. */
+  /** Open a named editor panel. */
   p.panel = (name) => p.click(`[data-key=panel-${name}]`);
   /** With a finger: from the first point through the others, and up again. */
   p.touch = async (...points) => {
@@ -96,26 +97,6 @@ export async function openPage(b, { width = 1400, height = 1000 } = {}) {
   };
   p.message = () => p.eval("document.querySelector('#message').hidden ? '' : document.querySelector('#message').textContent");
   p.waitMessage = (part) => p.waitFor(`document.querySelector('#message').textContent.includes(${JSON.stringify(part)})`);
-  /** How much a fabric is used, as the page says it: "90 pieces". */
-  p.used = (name) => p.eval(`[...document.querySelectorAll('.pick')].find((x) => x.textContent.includes(${JSON.stringify(name)}))?.querySelector('.hint').textContent`);
-  /** Click the quilt this many inches from its top left corner. */
-  p.quilt = async (x, y) => {
-    const wide = await p.eval("parseFloat(document.querySelector('#quilt-size').textContent)"); // whole inches will do for the example
-    const r = await p.rect('#quilt-canvas');
-    await p.point([r.left + (x * r.width) / wide, r.top + (y * r.width) / wide]);
-    await sleep(150);
-  };
-  /** Points of the drawing grid, in the block's own inches. */
-  p.grid = async (...points) => {
-    const size = await p.eval("+document.querySelector('#draw-size').value");
-    const r = await p.rect('#draw-canvas'), m = size / 12; // the paper goes on a little around the block
-    return points.map(([x, y]) => [r.left + ((x + m) * r.width) / (size + 2 * m), r.top + ((y + m) * r.height) / (size + 2 * m)]);
-  };
-  /** Click a point of the photo, in the photo's own pixels. */
-  p.photo = async (x, y) => {
-    const r = await p.rect('#photo-canvas'), k = (r.width - 2 * r.border[0]) / r.size[0];
-    await p.point([Math.round(r.left + r.border[0] + x * k), Math.round(r.top + r.border[1] + y * k)]);
-  };
   /** Click something that saves a file, and take that file. */
   p.download = (what) => new Promise((res, rej) => {
     let guid = null, name = null;
