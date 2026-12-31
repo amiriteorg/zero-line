@@ -2,7 +2,7 @@
 
 Paste a table, and get a chart, a table or a map for your article. It's free, it's open source, and it runs in your browser.
 
-**[Open Zero Line](https://amiriteorg.github.io/zero-line/)** · [Nine charts made with it](https://amiriteorg.github.io/zero-line/gallery.html)
+**[Open Zero Line](https://amiriteorg.github.io/zero-line/)** · [A wind story and nine charts](https://amiriteorg.github.io/zero-line/gallery.html)
 
 ![Climb in the editor, showing wind and solar reaching 71% of Danish electricity in 2025](docs/climb.png)
 
@@ -12,6 +12,9 @@ Paste a table, and get a chart, a table or a map for your article. It's free, it
 - **It checks you.** It says which numbers it couldn't read, and which colours look the same to colour-blind readers.
 
 ## What's new
+
+Use **Story** to lead readers through a series of charts. They can scroll forward and back to see what changed each year.
+Choose **Export** → **Save film** to turn a single chart or a whole story into a silent video for a phone or a wider screen.
 
 Press **Play** to watch the years go by. Drag the slider or use the arrow keys to pick a year.
 The chart estimates positions between years as it plays. Pause to see the figures from your table.
