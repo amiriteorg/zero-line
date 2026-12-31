@@ -1,6 +1,6 @@
 import {prepare,frame} from '../motion/frame.js';
 import {paint} from '../motion/canvas.js';
-import {spring} from '../motion/scene.js';
+import {transition} from './transition.js';
 import {clamp} from '../motion/data.js';
 import {formatter} from '../numbers.js';
 
@@ -59,10 +59,7 @@ function chapter(pages,project,night){
   function draw(strength){
     if(last===strength) return;
     last=strength;
-    const t=clamp(strength/.85);
-    const grow=spring(t)*t*(2-t);
-    const labelOpacity=clamp((strength-.85)/.15);
-    const scene=frame(plan,w,h,{...state,grow,labelOpacity});
+    const scene=frame(plan,w,h,{...state,...transition(strength)});
     base=scene.bottom;
     // Long charts stay at reading size and scroll as part of the article.
     const limit=Math.max(1,Math.floor(Math.min(8192/scale,12000000/(w*scale*scale))));

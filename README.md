@@ -89,6 +89,20 @@ offline with JavaScript enabled.
 embed code use the current step. Removing all but one step brings back
 single-chart HTML export.
 
+## Save a film
+
+Choose **Export**, then **Save film**. Select a frame size and drag the
+slider to inspect any frame. The arrow keys move one frame at a time.
+**Make film** prepares a silent MP4 on this device. Choose **Download MP4**
+when it is ready. If MP4 is unavailable, the editor tries WebM. You can
+save the selected frame as a PNG, SVG or PDF even without a video encoder.
+
+A single chart plays through its years. A story shows the year you chose
+for each step. Each step lasts at least ten seconds, allowing one second
+for the transition and three words per second for the headline and sentence.
+Longer text adds time. The film always runs at 30 frames per second.
+If the chart needs more room, try a taller frame or fewer rows.
+
 ## Preparing the chart
 
 With years across the top, **Swap and show lines** puts time on the horizontal
@@ -207,6 +221,14 @@ Ember examples. The proof saves editable projects, HTML and pictures under
 scrolling in Chrome, navigation, rotation and reduced motion. For the latter
 it uses Chrome’s media override and a local copy with the preference set in
 Firefox and WebKit.
+
+After the story proof, run `node scripts/proof/film.mjs` with the same
+browser. It uses FFmpeg and ffprobe to decode downloads, measure values
+and compare frames with the exported stills. The films and contact sheets
+are under `out/film-chrome/` or the corresponding browser folder.
+`node scripts/proof/reading-marks.mjs` uses the Chrome projects and
+Poppler’s pdftoppm to check phone layouts, labels and solid bar colours.
+These programs are only needed for the checks.
 
 The test suite includes 200 seeded tables. Run `npm run many` for all
 3,000, or `npm run many -- 1 43` to replay case 43. The check loads projects,

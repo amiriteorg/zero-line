@@ -75,7 +75,7 @@
 <label>Description<textarea id="description" rows="2"></textarea></label>
 <div id="review" role="status"></div>
 <button id="draft">Use suggested description</button></details>
-<details id="save" open><summary>Save</summary><div class="exports"><button id="svg" class="primary">Save SVG</button><button id="html">Save HTML</button></div>
+<details id="save" open><summary>Save</summary><button id="save-film">Save film</button><div class="exports"><button id="svg" class="primary">Save SVG</button><button id="html">Save HTML</button></div>
 <div id="pictures">
 <label>PNG size<select id="resolution"><option value="1">1200 × 675</option><option value="2">2400 × 1350</option></select></label>
 <label><input type="checkbox" id="transparent"> Transparent PNG</label>
@@ -112,9 +112,32 @@
 <p>Each new step starts as a copy. Change its chart or paste a new table. The first step sets the story’s theme.</p>
 <div class="row"><button id="read-story">Preview story</button><button id="save-story">Save story HTML</button></div>
 </div>
+<dialog id="film" aria-labelledby="film-title">
+<div class="row"><h2 id="film-title">Save film</h2><button id="film-close">Close</button></div>
+<div class="film-layout">
+<canvas id="film-preview" role="img"></canvas>
+<div>
+<label>Frame size<select id="film-size">
+<option value="1920x1080">1920 × 1080</option>
+<option value="1080x1080">1080 × 1080</option>
+<option value="1080x1350">1080 × 1350</option>
+<option value="1080x1920">1080 × 1920</option>
+</select></label>
+<p id="film-length"></p>
+<p id="film-status" role="status"></p>
+<button id="film-make" class="primary">Make film</button>
+<button id="film-file" class="primary" hidden></button>
+<div id="film-stills">
+<label for="film-frame" id="film-position">Frame</label>
+<input id="film-frame" type="range" min="0" value="0">
+<div class="row"><button id="film-png">PNG</button><button id="film-svg">SVG</button><button id="film-pdf">PDF</button></div>
+</div>
+</div>
+</div>
+</dialog>
 <dialog id="story-preview" aria-label="Story preview"><div class="story"></div></dialog>
 <div class="tool" id="exports" hidden>
 <label>Print size<select id="print-size"><option value="0">Fit the screen</option><option value="320">320 px</option><option value="600">600 px</option><option value="900">900 px</option></select></label>
-<button data-run="html">Interactive HTML</button><button data-run="svg">Vector SVG</button><button data-run="png">Image PNG</button><button data-run="pdf">PDF · 180 × 100 mm</button><button data-run="save-project">Save project</button>
+<button data-run="save-film">Save film</button><button data-run="html">Interactive HTML</button><button data-run="svg">Vector SVG</button><button data-run="png">Image PNG</button><button data-run="pdf">PDF · 180 × 100 mm</button><button data-run="save-project">Save project</button>
 </div>
 <div class="studio-only" id="notice" role="status"></div>

@@ -32,9 +32,10 @@ function rgb(hex){
 }
 
 // Walk the same SVG nodes as the preview. PDF coordinates start at bottom left.
-export function pdf(markup){
+export function pdf(markup,matchFrame=false){
   const svg=new DOMParser().parseFromString(markup,'image/svg+xml').documentElement;
-  const w=180*72/25.4,h=100*72/25.4;
+  const w=180*72/25.4;
+  const h=matchFrame?w*svg.getAttribute('height')/svg.getAttribute('width'):100*72/25.4;
   const {dx,dy,scale}=fit(w,h,+svg.getAttribute('width'),+svg.getAttribute('height'));
   const serif=svg.getAttribute('font-family').startsWith('Times');
   const commands=[];

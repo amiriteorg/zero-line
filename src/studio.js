@@ -144,7 +144,7 @@ export function studio({scene,plan,project,update,importData,addNote,removeCapti
     timer=setTimeout(()=>$('#notice').textContent='',5000);
   }
   document.addEventListener('keydown',e=>{
-    if($('#story-preview').open) return;
+    if($('#story-preview').open||$('#film').open) return;
     if(!panel&&e.key==='Escape'&&panels.size){
       const last=[...panels.keys()].at(-1);
       const el=e.target.closest('aside,section');

@@ -12,8 +12,8 @@ export function header(plan,w,h,state){
   const f=scene(w,h,state.night!==false);
   const {c,text}=f;
   const phone=w<620;
-  const pad=phone?20:Math.round(Math.min(w*.041,66));
-  const side=plan.map?.europe&&w>=940?Math.round(w*.31):0;
+  const pad=state.inset?.pad??(phone?20:Math.round(Math.min(w*.041,66)));
+  const side=!state.inset&&plan.map?.europe&&w>=940?Math.round(w*.31):0;
   const titleSize=phone?27:clamp(Math.round(w*(side ? .03 : .034)),30,51);
   const end=data.years.length-1;
   const time=clamp(state.time??end,0,end);
@@ -23,7 +23,7 @@ export function header(plan,w,h,state){
   const when=data.years[index];
   const {format,words,tick}=formatting(project,data);
   const title=state.story?'':words(project.title||data.kind);
-  let y=state.story?0:phone?24:Math.round(h*.052);
+  let y=state.inset?.top??(state.story?0:phone?24:Math.round(h*.052));
   const room=w-2*pad;
   for(const s of headline(title,side||(phone?room:Math.min(room*.74,760)),titleSize)){
     text(s,pad,y+titleSize*.5,titleSize,c.ink,'start',{weight:590,role:'title'});
@@ -51,7 +51,7 @@ export function header(plan,w,h,state){
   if(footerYear) text(when,w-pad,h-20,18,c.ink,'end',{mono:true,role:'year'});
   const footer=h-18-(credit.length-1)*16;
   credit.forEach((s,i)=>text(s,pad,footer+16*i,12,c.quiet,'start',{role:'credit'}));
-  const rail=(credit.length?footer-40:h-32);
+  const rail=(credit.length?footer-40:h-32-(state.inset?.bottom||0));
   const controls=!state.still&&(end||data.kind==='flow');
   const bottom=rail-(data.kind==='lights'?94:65)+(controls?0:50);
   return Object.assign(f,{title,plan,data,phone,side,pad,left:pad,right:w-pad,top:y+(phone?28:40),

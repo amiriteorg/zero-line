@@ -1,3 +1,4 @@
+import {filmEditor} from './film/editor.js';
 import {storyEditor} from './story/editor.js';
 import {studio} from './studio.js';
 import {moving as live,kinds} from './motion/data.js';
@@ -167,6 +168,7 @@ const desk=studio({
     renderChart();
   }
 });
+filmEditor({project:()=>project,save,desk});
 const story=storyEditor({
   desk,save,
   project:()=>project,
