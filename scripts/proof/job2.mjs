@@ -20,6 +20,13 @@ await proof(2,'Change over time',async({p,out,shot,gallery,check})=>{
     check(lines.length===8&&years[0].text==='2000'&&near(x(25),+tags(svg,'line','grid')[0].x2)&&years.every((t,i)=>+t.text===2000+i*(years[1].text-2000)&&near(t.x,x(+t.text-2000)))&&[5,10].includes(years[1].text-2000)&&
       lines.every((l,j)=>points(l).length===26&&points(l).every(([px,py],i)=>near(px,x(i))&&near(py,y(+rows[i][j+1])))),w+' px, all 208 points on their scales, 2000–2025');
     check(names.length===8&&lines.every(l=>names.some(n=>n['data-series']===l['data-series']&&n.fill===l.stroke&&+n.x>x(25)))&&[names[0].text,...tags(svg,'text','value').slice(0,1).map(t=>t.text)].join(' ')==='Denmark 71.0 %',w+' px, matching end labels led by Denmark at 71.0 %');
+    const fit=await p.eval(`(()=>{
+      const svg=document.querySelector('#preview svg').getBoundingClientRect();
+      const stage=document.querySelector('.stage').getBoundingClientRect();
+      return {width:svg.width,inside:svg.x>=stage.x&&svg.right<=stage.right,percent:parseInt(document.querySelector('#fit').textContent)};
+    })()`);
+    check(fit.inside&&fit.percent===Math.round(100*fit.width/w)&&(w!==900||fit.width<w),w+' px preview fits the editor and reports the measured scale');
+    if(fit.width<w) await p.click('#fit');
     const meters=await p.eval(`[...document.querySelectorAll('#preview text')].map(e=>e.getScreenCTM().a*parseFloat(getComputedStyle(e).fontSize))`);
     check(Math.min(...meters)>=11.999&&meters[0]>=20&&meters[1]>=14&&await p.eval("document.querySelector('#preview svg').getBoundingClientRect().width")==w,'true size, at least 12 px type, 20 px title and 14 px subtitle');
     const issues=collisions(await boxes(p,svg),w,+tags(svg,'svg')[0].height);

@@ -1,3 +1,4 @@
+import {previewFit} from './fit.js';
 import {notation} from './language.js';
 import {across,suggestion} from './suggest.js';
 import { parseTable, transpose, escapeHTML as esc } from "./data.js";
@@ -18,6 +19,7 @@ import {draw} from './draw.js';
 const $ = (s) => document.querySelector(s);
 const examples = EXAMPLES;
 const main=$('main');
+const fit=previewFit($('#preview'),$('#fit'));
 for(const [id,panel] of [['data','data'],['chart','settings']]){
   const button=$('#fold-'+id);
   button.onclick=()=>{
@@ -309,6 +311,7 @@ for (const [id, key] of [["chart-title", "title"], ["chart-subtitle", "subtitle"
 document.querySelectorAll("[data-width]").forEach((btn) => btn.onclick = () => {
   width = +btn.dataset.width;
   $("#preview").style.width = width + "px";
+  fit();
 
   document.querySelectorAll("[data-width]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
   renderPreview();
@@ -320,6 +323,7 @@ function openProject(p){
     theme();
   }
   $('#preview').style.width=width+'px';
+  fit();
   document.querySelectorAll('[data-width]').forEach(btn=>btn.setAttribute('aria-pressed',String(+btn.dataset.width===width)));
   project=p;
   render();

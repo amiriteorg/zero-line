@@ -1,0 +1,24 @@
+// Scale only the editor. Its SVG and saved picture retain their actual width.
+export function previewFit(article,button){
+  const toolbar=article.previousElementSibling;
+  let actual=false;
+  function refresh(){
+    const available=toolbar.clientWidth;
+    const natural=parseInt(article.style.width);
+    const fit=Math.min(1,available/natural);
+    const scale=actual?1:fit;
+    article.style.zoom=scale;
+    button.disabled=fit===1;
+    button.textContent=Math.round(100*scale)+'%'+(fit===1?'':actual?' · Fit':' · Full size');
+    if(!actual) article.parentElement.scrollLeft=0;
+  }
+  button.onclick=()=>{
+    actual=!actual;
+    refresh();
+  };
+  new ResizeObserver(refresh).observe(toolbar);
+  return ()=>{
+    actual=false;
+    refresh();
+  };
+}

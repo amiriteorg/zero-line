@@ -72,3 +72,15 @@ test('long bar charts offer a labelled top twenty or the reader table',async()=>
   await p.click('#use-table');
   assert.equal(await p.value('#kind'),'table');
 });
+test('fit preview states its scale and switches to actual size',async()=>{
+  await p.click('#start-again');
+  await p.click('[data-width="900"]');
+  const width=()=>p.eval("document.querySelector('#preview svg').getBoundingClientRect().width");
+  const actual=await width();
+  assert.ok(actual<900&&actual>500);
+  assert.match(await p.text('#fit'),new RegExp(Math.round(actual/9)+'%'));
+  await p.click('#fit');
+  assert.equal(await width(),900);
+  await p.click('#fit');
+  assert.equal(await width(),actual);
+});
