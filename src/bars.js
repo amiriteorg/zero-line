@@ -16,10 +16,16 @@ export function key(ctx,items){
   return y+26;
 }
 
+function stackColors(dark){
+  return dark?['#8fd2ff','#ba7135','#92ebc2','#a180c0','#ffe595','#c46b90','#c2d5ff','#758f40','#f3ccb0']:
+    ['#073c63','#c17622','#00513b','#9867bb','#543e00','#c85480','#243672','#758d34','#573626'];
+}
+
 export function bars(ctx){
-  const {rows,columns,colors,o,w,pad,muted,grid,ink,text,line,add,unit}=ctx;
+  const {rows,columns,o,w,pad,muted,grid,ink,text,line,add,unit}=ctx;
   const vertical=['columns','vertical'].includes(o.kind);
   const stack=o.kind==='stacked';
+  const colors=stack||o.kind==='columns'?stackColors(ctx.dark):ctx.colors;
   const grouped=o.kind==='grouped';
   const single=o.kind==='bars'||o.kind==='vertical';
   const metric=o.metric||columns.length-1;
@@ -35,9 +41,16 @@ export function bars(ctx){
   // A normalized row can sum to 100.00000000001. Keep its axis exact.
   const {min,max,ticks}=stack?domain(totals.some(v=>v<0)?[-100,100]:[0,100]):domain(totals);
   const items=columns.slice(1,grouped?3:undefined).map((c,i)=>[c.name,colors[i%colors.length]]);
-  const top=key(ctx,single?[[columns[metric]?.name,colors[0]]]:items);
+  const names=Math.max(...data.map(d=>measure(d.name)));
+  const above=w<460||names>w*.32;
+  const left=pad+(above?0:names+14);
+  const end=w-pad-(stack?0:measure(fmt(Math.max(-min,max),unit))+10);
+  const x=v=>left+(end-left)*(v-min)/(max-min);
+  const direct=items.map(([name],i)=>stack&&x(data[0]?.values[i])-x(0)>measure(name)+8);
+  const keys=items.filter((_,i)=>!direct[i]);
+  const top=key(ctx,single?[[columns[metric]?.name,colors[0]]]:keys)+(stack?22:0);
   const rect=(x,y,width,height,i)=>{
-    add(`<rect class="bar" x="${round(x)}" y="${round(y)}" width="${round(width)}" height="${round(height)}" fill="${colors[i%colors.length]}"/>`);
+    add(`<rect class="bar" x="${round(x)}" y="${round(y)}" width="${round(width)}" height="${round(height)}" fill="${colors[i%colors.length]}" stroke="${ctx.bg}" stroke-width="0.8"/>`);
   };
   if(vertical){
     const left=pad+measure(max+unit)+12;
@@ -61,20 +74,17 @@ export function bars(ctx){
       });
       const length=measure(name);
       const center=Math.min(x,w-pad-length/2);
-      if(center-length/2>previous+7){
+      const showYear=Number.isInteger(name)&&name>=1000&&name<=9999;
+      const interval=step*5>=length+8?5:10;
+      if((!showYear||name%interval===0)&&center-length/2>previous+7){
         text(center,bottom+20,name,muted,'middle');
         previous=center+length/2;
       }
     });
     return bottom+24;
   }
-  const names=Math.max(...data.map(d=>measure(d.name)));
-  const above=w<460||names>w*.32;
-  const left=pad+(above?0:names+14);
-  const end=w-pad-(stack?0:measure(fmt(Math.max(-min,max),unit))+10);
-  const x=v=>left+(end-left)*(v-min)/(max-min);
   let y=top;
-  data.forEach(({name,values})=>{
+  data.forEach(({name,values},index)=>{
     if(above){
       for(const s of wrap(name,w-pad*2)){
         text(pad,y,s,ink,'start',12,'class="category"');
@@ -90,6 +100,15 @@ export function bars(ctx){
       else pos+=v;
       const at=y+(grouped?19*i:0);
       rect(Math.min(x(start),x(start+v)),at,Math.abs(x(start+v)-x(start)),grouped?14:18,i);
+      if(stack){
+        const center=(x(start)+x(start+v))/2;
+        if(!index&&direct[i]) text(center,top-(above?24:8),items[i][0],ink,'middle',12,'class="key"');
+        const label=fmt(rows[index][i+1]);
+        if(Math.abs(x(start+v)-x(start))>measure(label)+8){
+          const foreground=ctx.dark||i%2?'#000000':'#ffffff';
+          text(center,at+13,label,foreground,'middle',12,'class="part"');
+        }
+      }
       if(!stack) text(Math.max(x(0),x(v))+6,at+(grouped?11:13),fmt(v,unit),ink,'start',12,'class="amount"');
     });
     y+=grouped?49:32;

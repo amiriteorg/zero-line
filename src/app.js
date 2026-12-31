@@ -5,7 +5,7 @@ import {draw} from './draw.js';
 const $ = (s) => document.querySelector(s);
 const examples = EXAMPLES;
 const titles = { "wind-and-solar-by-year.csv": "Wind and solar over time", "ten-years.csv": "A decade of change", "mix-2025.csv": "Europe’s electricity mix", "denmark-by-source.csv": "Denmark by source", "carbon.csv": "Electricity and carbon", "all-countries.csv": "All countries", "map-of-europe.csv": "Europe on a map", "from-a-danish-spreadsheet.csv": "A Danish spreadsheet" };
-let project, history = [], width = 600;
+let project, history = [], width = innerWidth<600?320:600;
 function remember() {
   $("#undo").disabled=false;
   history.push(JSON.stringify(project));
@@ -80,6 +80,10 @@ function example(name) {
   newProject(examples[name], name === "wind-and-solar-by-year.csv" ? "Wind and sun are changing Europe’s power" : titles[name]);
   project.source = "Ember, CC BY 4.0";
   project.subtitle = name === "wind-and-solar-by-year.csv" ? "Share of electricity from wind and solar, 2000–2025" : "";
+  if(name==='wind-and-solar-by-year.csv'){
+    project.options.focus=1;
+    project.title='Denmark leads Europe in wind and solar';
+  }
   project.options.percent=name==='wind-and-solar-by-year.csv'||project.options.percent;
   if(name==='ten-years.csv') Object.assign(project.options,{kind:'bars',percent:true});
   if(name==='mix-2025.csv') Object.assign(project.options,{kind:'stacked',percent:true});
@@ -167,6 +171,7 @@ document.querySelectorAll("[data-width]").forEach((btn) => btn.onclick = () => {
   renderPreview();
 });
 example("wind-and-solar-by-year.csv");
+if(width===320) $('[data-width="320"]').click();
 history = [];
 $("#undo").disabled = true;
 document.body.classList.add("ready");

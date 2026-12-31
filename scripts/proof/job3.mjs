@@ -38,6 +38,7 @@ await proof(3,'Bars and columns',async({p,shot,gallery,check})=>{
       return ok;
     })&&near(at-stacks[0].x,total);
   })&&pos===stacks.length,'eight 100 % stacks of nine sources, excluding missing cells');
+  check(tags(mixed,'text','part').length>10&&tags(mixed,'rect','swatch').length<9&&stacks.every(r=>r.stroke),'numbers inside wide parts, direct labels and separators');
   check((await p.text('#chart-options')).includes('rounding'),'rounding explained');
   await shot('stacked');
   await gallery('stacked');

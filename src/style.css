@@ -28,8 +28,10 @@ button:hover,.file:hover{border-color:var(--accent)}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 p,#row-count,.type-tag{font-size:12px;color:var(--muted)}
 #message{font-size:14px;color:var(--accent)}
-#preview{max-width:100%;margin:16px auto;background:var(--surface);box-shadow:0 1px 5px #0001}
-#preview svg{display:block;width:100%;height:auto}
+#preview{margin:16px auto;background:var(--surface);box-shadow:0 1px 5px #0001}
+#preview svg{display:block}
+.stage>.row{position:sticky;left:0;top:0;background:var(--paper);z-index:1}
+@media(min-width:981px){.stage{padding:14px}}
 .grid-wrap{overflow:auto;max-height:62vh;border:1px solid var(--border);margin-top:12px}
 table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
 th{position:sticky;top:0;background:var(--paper);padding:5px;color:var(--muted);text-align:left}

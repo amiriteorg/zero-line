@@ -26,7 +26,7 @@ export function draw(project,w=600,dark=false,options={}){
       top+=size+5;
     }
   }
-  paragraph(title,w<450?18:22,ink,'font-weight="bold"');
+  paragraph(title,w<450?20:22,ink,'font-weight="bold"');
   paragraph(subtitle,14,muted);
   top+=22;
   const ctx={project,w,dark,pad,top,ink,bg,grid,muted,colors,color,text,line,add,unit,rows,columns,o,options};
@@ -45,9 +45,10 @@ function lines(ctx){
   const {min,max,ticks}=domain(rows.flatMap(r=>r.slice(1)));
   const cols=small?Math.min(series.length||1,Math.max(1,Math.floor(w/200))):1;
   const cell=(w-pad*2)/cols;
-  const labelWidth=Math.max(0,...series.map(s=>measure(s.name)))+measure(' 99.9'+unit)+18;
+  const widest=Math.max(0,...series.map(s=>measure(s.name)));
+  const labelWidth=Math.max(0,...series.map(s=>measure(s.name+' '+fmt(rows.at(-1)[s.i],unit))))+14;
   const stacked=labelWidth>w*.37;
-  const room=small?22:Math.min(w*.49,stacked?Math.max(100,labelWidth-measure(' 99.9'+unit)):labelWidth);
+  const room=small?22:Math.min(w*.49,stacked?widest+14:labelWidth);
   const height=small?125:Math.max(w<450?285:345,series.length*(stacked?40:20));
   const panels=small?series.map(s=>[s]):[series];
   panels.forEach((group,n)=>{
@@ -65,8 +66,9 @@ function lines(ctx){
       text(left-6,y(v)+4,v+unit,muted,'end',12,'class="ytick"');
     }
     const count=Math.max(1,Math.floor((right-left)/Math.max(52,measure(rows[0]?.[0])+10)));
-    for(let k=0;k<=Math.min(count,rows.length-1);k++){
-      const index=Math.round(k*(rows.length-1)/count);
+    const years=rows.every((r,i)=>Number.isInteger(r[0])&&r[0]===rows[0][0]+i);
+    const interval=years?(count>=5?5:10):Math.max(1,Math.ceil((rows.length-1)/count));
+    for(let index=0;index<rows.length;index+=interval){
       text(x(index),bottom+21,rows[index][0],muted,'middle',12,'class="xtick"');
     }
     const labels=[];
@@ -101,8 +103,8 @@ function lines(ctx){
       next=yy+gap;
       line(l.end,l.at,right+10,yy,l.c);
       const attr=`class="name" data-series="${l.i}"`;
-      text(right+13,yy+(stacked?-3:4),l.name,l.c,'start',12,attr);
-      text(stacked?right+13:w-pad,yy+(stacked?16:4),l.value,l.c,stacked?'start':'end',12,`class="value" data-series="${l.i}"`);
+      text(right+13,yy+(stacked?-3:4),stacked?l.name:l.name+' '+l.value,l.c,'start',12,attr);
+      if(stacked) text(right+13,yy+16,l.value,l.c,'start',12,`class="value" data-series="${l.i}"`);
     }
   });
   return top+Math.ceil(panels.length/cols)*(height+72)-(small?22:46);
