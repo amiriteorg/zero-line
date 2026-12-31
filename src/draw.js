@@ -1,5 +1,5 @@
 import {escapeHTML as esc} from './data.js';
-import {domain,palette,measure,wrap,round} from './layout.js';
+import {domain,seriesColors,measure,wrap,round} from './layout.js';
 import {horizontal,calendarTicks} from './time.js';
 import {formatter,measures} from './numbers.js';
 import {bars} from './bars.js';
@@ -12,7 +12,7 @@ export function draw(project,w=600,dark=false,options={}){
   const muted=dark?'#bcc5d0':'#505c69';
   const grid=dark?'#414852':'#dde1e6';
   const bg=dark?'#171b21':'#ffffff';
-  const colors=palette(dark);
+  const colors=seriesColors(columns,dark);
   const color=i=>{
     const chosen=o.colors?.[i];
     if(/^#[a-f0-9]{6}$/i.test(chosen)) return chosen;

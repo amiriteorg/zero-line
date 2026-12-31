@@ -51,3 +51,25 @@ export function domain(values){
   const ticks=Array.from({length:Math.round((max-min)/step)+1},(_,i)=>+(min+i*step).toPrecision(8));
   return {min,max,ticks};
 }
+const sources=['Wind','Solar','Hydro','Bioenergy','Other renewables','Nuclear','Gas','Coal','Other fossil'];
+
+// Reserve the same slots when a source is absent or columns change places.
+export function seriesColors(columns,dark){
+  const colors=palette(dark);
+  const names=columns.slice(1).map(c=>c.name);
+  const slots=new Map();
+  const free=new Set(colors.keys());
+  for(const name of names){
+    const index=sources.indexOf(name);
+    if(index<0) continue;
+    slots.set(name,index);
+    free.delete(index);
+  }
+  for(const name of [...names].sort()){
+    if(slots.has(name)) continue;
+    const slot=free.values().next().value??slots.size%colors.length;
+    slots.set(name,slot);
+    free.delete(slot);
+  }
+  return names.map(name=>colors[slots.get(name)]);
+}

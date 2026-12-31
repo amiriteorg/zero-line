@@ -1,6 +1,6 @@
 import {horizontal} from './time.js';
 import {formatter,measures} from './numbers.js';
-import {palette} from './layout.js';
+import {seriesColors} from './layout.js';
 
 const rgb=hex=>hex.slice(1).match(/../g).map(s=>parseInt(s,16)/255);
 const linear=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
@@ -22,9 +22,9 @@ export function simulate(hex,green){
   return values.map(c=>255*Math.min(1,Math.max(0,c))**(1/2.2));
 }
 
-function risks(a,b){
+function risks(a,b,custom){
   const [r,g]=rgb(a),[s,t]=rgb(b);
-  if((r-g)*(s-t)<-.03&&contrast(a,b)<1.2) return true;
+  if(custom&&(r-g)*(s-t)<-.03&&contrast(a,b)<1.2) return true;
   return [false,true].some(green=>{
     const x=simulate(a,green),y=simulate(b,green);
     return Math.hypot(...x.map((v,i)=>v-y[i]))<35;
@@ -52,9 +52,10 @@ export function audit(project,update){
   panel.replaceChildren();
   const issues=[];
   const names=project.table.columns.slice(1).map(c=>c.name);
-  panel.parentNode.hidden=!['lines','area','small'].includes(o.kind);
+  panel.parentNode.hidden=!['lines','area','small','columns','clusters','stacked','grouped','bars','vertical'].includes(o.kind);
   if(!panel.parentNode.hidden){
-    const defaults=palette(false);
+    const defaults=seriesColors(project.table.columns,false);
+    const night=seriesColors(project.table.columns,true).map((c,i)=>o.colors?.[i+1]||c);
     const chosen=names.map((_,i)=>o.colors?.[i+1]||defaults[i%defaults.length]);
     names.forEach((name,i)=>{
       const label=document.createElement('label');
@@ -71,9 +72,11 @@ export function audit(project,update){
       label.append(field);
       panel.append(label);
       if(!/^#[a-f0-9]{6}$/i.test(c)) return;
-      if(contrast(c,'#ffffff')<4.5||contrast(o.colors?.[i+1]||palette(true)[i%9],'#171b21')<4.5) issues.push('Low contrast for '+name+'.');
+      if(contrast(c,'#ffffff')<4.5||contrast(night[i],'#171b21')<4.5) issues.push('Low contrast for '+name+'.');
       for(let j=0;j<i;j++){
-        if((o.colors?.[i+1]||o.colors?.[j+1])&&risks(c,chosen[j])) issues.push(names[j]+' and '+name+' may look alike to red-blind and green-blind readers.');
+        const custom=o.colors?.[i+1]||o.colors?.[j+1];
+        if(!custom&&o.focus&&[i+1,j+1].every(k=>k!==o.focus)) continue;
+        if(risks(c,chosen[j],custom)||risks(night[i],night[j],custom)) issues.push(names[j]+' and '+name+' may look alike to red-blind and green-blind readers.');
       }
     });
   }

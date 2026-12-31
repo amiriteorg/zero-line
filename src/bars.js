@@ -21,17 +21,12 @@ export function key(ctx,items){
   return y+26;
 }
 
-function stackColors(dark){
-  return dark?['#8fd2ff','#ba7135','#92ebc2','#a180c0','#ffe595','#c46b90','#c2d5ff','#758f40','#f3ccb0']:
-    ['#073c63','#c17622','#00513b','#9867bb','#543e00','#c85480','#243672','#758d34','#573626'];
-}
-
 export function bars(ctx){
   const {rows,columns,o,w,pad,muted,grid,ink,text,line,add,unit,number,value}=ctx;
   const clusters=o.kind==='clusters';
   let vertical=clusters||['columns','vertical'].includes(o.kind);
   const stack=o.kind==='stacked';
-  const colors=stack||o.kind==='columns'?stackColors(ctx.dark):ctx.colors;
+  const colors=ctx.colors.map((c,i)=>o.colors?.[i+1]||c);
   const pairs=o.kind==='grouped';
   const grouped=pairs||clusters;
   const single=o.kind==='bars'||o.kind==='vertical';
@@ -74,7 +69,7 @@ export function bars(ctx){
   const keys=items.filter((_,i)=>!direct[i]);
   const top=(single?ctx.top:key(ctx,keys))+(stack?22:0);
   const rect=(x,y,width,height,i)=>{
-    add(`<rect class="bar" x="${round(x)}" y="${round(y)}" width="${round(width)}" height="${round(height)}" fill="${colors[i%colors.length]}" stroke="${ctx.bg}" stroke-width="0.8"/>`);
+    add(`<rect class="bar" x="${round(x)}" y="${round(y)}" width="${round(width)}" height="${round(height)}" fill="${colors[single?metric-1:i]}" stroke="${ctx.bg}" stroke-width="0.8"/>`);
   };
   if(vertical){
     const left=pad+axisWidth;
@@ -136,7 +131,7 @@ export function bars(ctx){
         if(!index&&direct[i]) text(center,top-(above?24:8),items[i][0],ink,'middle',12,'class="key"');
         const label=number(v,1)+' %';
         if(Math.abs(x(start+v)-x(start))>measure(label)+8){
-          const foreground=ctx.dark||i%2?'#000000':'#ffffff';
+          const foreground=ctx.dark?'#000000':'#ffffff';
           text(center,at+13,label,foreground,'middle',12,'class="part"');
         }
       }
