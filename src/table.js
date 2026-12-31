@@ -27,13 +27,14 @@ export function readerTable(project,dark){
   const {value}=formatter(project);
   const {columns,rows}=project.table;
   const first=columns.findIndex((c,i)=>i>0&&/^\d{4}$/.test(c.name));
-  const history=first>2&&columns.length-first>1;
   const years=columns.slice(first).map(c=>c.name);
+  const history=first===4&&columns[1].name==='Code'&&columns[2].name.includes('%')&&
+    years.length>1&&years.every((name,i)=>/^\d{4}$/.test(name)&&+name===+years[0]+i);
   const fields=columns.map((_,i)=>i).filter(i=>!history||i<first&&columns[i].name!=='Code');
   const color=palette(dark)[0];
   const maximum=rows.reduce((m,r)=>Math.max(m,r[3]||0),1);
   const heading=fields.map(i=>`<th scope="col" aria-sort="none"><button data-sort="${i}">${esc(columns[i].name)}</button></th>`).join('');
-  const trend=history?'<th scope="col">'+years[0]+'–'+years.at(-1)+'</th>':'';
+  const trend=history?'<th scope="col">'+esc(years[0])+'–'+esc(years.at(-1))+'</th>':'';
   const body=rows.map(row=>{
     const cells=fields.map(i=>{
       const v=row[i];
