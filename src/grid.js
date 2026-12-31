@@ -1,3 +1,4 @@
+import {measure} from './layout.js';
 import {escapeHTML as esc,correctCell,validate} from './data.js';
 
 function gridCell(table,r,c){
@@ -12,7 +13,8 @@ function gridCell(table,r,c){
     if((column.reading||table.locale)==='da') value=value.replace('.',',');
     if(column.type==='percent') value+=' %';
   }
-  return `<td><input class="${number?'numeric':''}" data-cell="${r}:${c}" aria-label="${esc(label)}" aria-invalid="${invalid}" value="${esc(value)}"></td>`;
+  const width=Math.max(95,measure(value,14)+22);
+  return `<td><input style="width:${width}px" class="${number?'numeric':''}" data-cell="${r}:${c}" aria-label="${esc(label)}" aria-invalid="${invalid}" value="${esc(value)}"></td>`;
 }
 
 export function grid(project,remember,render){

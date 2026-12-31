@@ -32,6 +32,16 @@ export function controls(project,update){
     panel.append(wrapper);
   }
   if(['lines','area','small'].includes(o.kind)){
+    if(table.columns.length>10&&!o.focus&&o.kind!=='small'){
+      const note=document.createElement('p');
+      note.textContent='Too many lines to distinguish by colour. ';
+      const focus=document.createElement('button');
+      focus.id='single-focus';
+      focus.textContent='Highlight '+table.columns[1].name;
+      focus.onclick=()=>update('focus',1);
+      note.append(focus);
+      panel.append(note);
+    }
     choice('focus','Highlight',[[0,'All lines'],...table.columns.slice(1).map((c,j)=>[j+1,c.name])]);
     toggle('join','Join gaps');
   }

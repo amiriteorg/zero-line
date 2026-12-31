@@ -106,6 +106,15 @@ test('fold either panel and see a full 900 px preview',async()=>{
   await p.click('#fold-data');
   await p.click('#fold-chart');
 });
+test('long input names fit, and many lines invite a single highlight',async()=>{
+  await paste('Answer,Count\nA long answer to a short survey,12\nNo,4');
+  assert.ok(await p.eval("document.querySelector('[data-cell]').scrollWidth<=document.querySelector('[data-cell]').clientWidth"));
+  const names=Array.from({length:25},(_,i)=>'Area '+i);
+  await paste(['Year,'+names.join(','),'2024,'+names.map((_,i)=>i).join(','),'2025,'+names.map((_,i)=>i*2).join(',')].join('\n'));
+  assert.match(await p.text('#chart-options'),/too many/i);
+  await p.click('#single-focus');
+  assert.equal(await p.value('#focus'),'1');
+});
 test('phone header keeps project controls in one menu',async()=>{
   await p.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   assert.ok(await p.eval("document.querySelector('header').offsetHeight<70&&!document.querySelector('#save-project').offsetWidth"));
