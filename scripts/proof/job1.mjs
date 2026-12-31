@@ -68,6 +68,17 @@ try {
   t.check((await project()).table.rows[0][1]==='Private','undo restores the removed column');
   await p.click('#redo');
   t.check((await project()).table.rows[0].length===2,'redo removes it again');
+  await paste('Site,Current,Previous\nLake,12,16\nHill,5,0\nSea,,4');
+  await p.click('#calculation summary');
+  await p.type('#calculation-name','Change');
+  await p.click('#add-column');
+  await p.choose('#operation','As a share of');
+  await p.type('#calculation-name','Share');
+  await p.click('#add-column');
+  const calculated=(await project()).table;
+  t.check(JSON.stringify(calculated.rows.map(r=>r.slice(3)))==='[[-4,75],[5,null],[null,null]]'&&calculated.columns[4].type==='percent','calculated differences and shares, including blanks and zero divisors');
+  await p.type('[data-cell="0:1"]','8');
+  t.check((await project()).table.rows[0].slice(3).join()==='-8,50','changing a source cell recalculates both columns');
   t.check(p.errors.length === 0 && p.outside().length === 0,'no page errors or external requests',p.errors.join('; '));
 } finally { await b.close(); }
 t.done();

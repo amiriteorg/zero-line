@@ -8,7 +8,8 @@ function shape(table){
   if(table.numbers!==undefined&&!['da','en','space'].includes(table.numbers)) return false;
   if(!Array.isArray(table.rows)||table.rows.length!==rawRows?.length) return false;
   return Array.isArray(columns)&&columns.length>=2&&
-    columns.every(c=>c&&string(c.name)&&['number','percent','text','date'].includes(c.type)&&
+    columns.every((c,i)=>c&&string(c.name)&&
+      (!c.formula||['change','share'].includes(c.formula.op)&&[c.formula.a,c.formula.b].every(k=>Number.isSafeInteger(k)&&k>=0&&k<i&&!columns[k].formula))&&['number','percent','text','date'].includes(c.type)&&
       (c.digits===undefined||Number.isSafeInteger(c.digits)&&c.digits>=0)&&
       (c.reading===undefined||['da','en'].includes(c.reading))&&
       (c.order===undefined||['day','month'].includes(c.order)))&&

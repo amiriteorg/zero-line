@@ -1,3 +1,4 @@
+import {calculationForm} from './calculations.js';
 import {remove} from './removal.js';
 import {measure} from './layout.js';
 import {escapeHTML as esc,correctCell,validate} from './data.js';
@@ -15,11 +16,15 @@ function gridCell(table,r,c){
     if(column.type==='percent') value+=' %';
   }
   const width=Math.max(95,measure(value,14)+22);
-  return `<td><input style="width:${width}px" class="${number?'numeric':''}" data-cell="${r}:${c}" aria-label="${esc(label)}" aria-invalid="${invalid}" value="${esc(value)}"></td>`;
+  return `<td><input ${column.formula?'readonly':''} style="width:${width}px" class="${number?'numeric':''}" data-cell="${r}:${c}" aria-label="${esc(label)}" aria-invalid="${invalid}" value="${esc(value)}"></td>`;
 }
 
 export function grid(project,remember,render){
   const t=project.table;
+  calculationForm(project,remember,()=>{
+    project.table=validate(t);
+    render();
+  });
   document.querySelector('#row-count').textContent=t.rows.length+' rows · '+t.columns.length+' columns';
   function removal(what,labels,required){
     const select=document.querySelector('#'+what+'-to-remove');

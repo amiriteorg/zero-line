@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {parseTable,validate,correctCell} from '../src/data.js';
+import {draw} from '../src/draw.js';
+import {readerTable} from '../src/table.js';
+import {tags} from '../scripts/proof/tools.mjs';
+
+const sample=options=>({
+  table:parseTable('Year,Estimate,Low,High\n2020,20,10,30\n2021,30,20,40\n2022,40,30,50'),
+  options:{kind:'lines',...options},corrections:[]
+});
+test('share columns update when corrected and never divide by zero',()=>{
+  const p=sample();
+  p.table.columns.push({name:'Share',type:'percent',formula:{op:'share',a:1,b:3}});
+  p.table.rawRows.forEach(row=>row.push(''));
+  p.table=validate(p.table);
+  assert.equal(p.table.rows[1][4],75);
+  correctCell(p,1,1,'10');
+  assert.equal(p.table.rows[1][4],25);
+  correctCell(p,1,3,'0');
+  assert.equal(p.table.rows[1][4],null);
+});

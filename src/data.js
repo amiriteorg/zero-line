@@ -1,3 +1,4 @@
+import {calculate} from './calculations.js';
 import {guessLanguage} from './language.js';
 import {dateValue,numeric,currency,amount,monthIndex} from './cells.js';
 import {precision} from './numbers.js';
@@ -106,6 +107,7 @@ export function parseTable(original, { restore = false, locale: givenLocale } = 
 export function validate(table) {
   const errors = [];
   const rows = table.rawRows.map((r, ri) => table.columns.map((col, ci) => {
+    if(col.formula) return null;
     const s = String(r[ci] ?? "").trim();
     if (!s) return null;
     let v=s;
@@ -117,6 +119,14 @@ export function validate(table) {
     if (v === null) errors.push({ row: ri, column: ci, line: table.rowNumbers[ri], value: s });
     return v;
   }));
+  table.columns.forEach((column,i)=>{
+    if(!column.formula) return;
+    for(const [j,row] of rows.entries()){
+      const result=row[i]=calculate(column.formula,row);
+      const raw=String(result??'');
+      table.rawRows[j][i]=table.locale==='da'?raw.replace('.',','):raw;
+    }
+  });
   const columns=table.columns.map((col,i)=>({
     ...col,digits:rows.reduce((max,row)=>Math.max(max,precision(row[i])),0)
   }));

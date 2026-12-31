@@ -17,6 +17,13 @@
 <p id="import-report" role="status"></p><button id="restore-excluded" hidden>Bring back title and note</button>
 <button id="as-lines" hidden>Swap and show lines</button>
 <button id="transpose">Swap rows and columns</button>
+<details id="calculation"><summary>Calculate a column</summary>
+<label>First column<select id="operand-a"></select></label>
+<label>Calculation<select id="operation"><option value="change">Minus</option><option value="share">As a share of</option></select></label>
+<label>Second column<select id="operand-b"></select></label>
+<label>New column name<input id="calculation-name"></label>
+<p>Shares are percentages rounded to two decimal places. Missing inputs and division by zero leave a blank. Removing an input also removes its calculations.</p>
+<button id="add-column">Add column</button></details>
 <details id="remove-data"><summary>Remove rows or columns</summary>
 <p>Removed data stays in your project file. Check the title, notes and description before publishing.</p>
 <label>Row<select id="row-to-remove"></select></label><button id="remove-row">Remove row</button>

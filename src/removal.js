@@ -50,6 +50,15 @@ export function remove(project,what,index){
   }else{
     if(table.columns.length<=2) return;
     const wasMixed=measures(project).mixed;
+    for(let i=table.columns.length-1;i>index;i--){
+      const formula=table.columns[i].formula;
+      if(!formula) continue;
+      if(formula.a===index||formula.b===index) removeColumn(table,o,i);
+      else{
+        if(formula.a>index) formula.a--;
+        if(formula.b>index) formula.b--;
+      }
+    }
     removeColumn(table,o,index);
     if(wasMixed&&!measures(project).mixed){
       o.percent=table.columns.slice(1).some(c=>c.type==='percent');
