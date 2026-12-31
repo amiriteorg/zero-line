@@ -12,28 +12,34 @@ the supported case. **Partly** means a limitation affects the task.
 **Cannot** means the editor lacks it, including deliberate exclusions such as
 tracking and dual axes. **Does not apply** covers index material, advice,
 accounts, plans and team administration. These counts describe the supplied
-index, not a percentage of either product.
+index. They do not measure a percentage of either product.
 
-- **can** 110
-- **partly** 92
-- **cannot** 247
+- **can** 123
+- **partly** 89
+- **cannot** 237
 - **does not apply** 189
 
-## Ten gaps ranked for a weekly article
+## Next ten gaps for a weekly article
 
-Rank reflects how often the work recurs and how easily a mistake can change
-what a reader sees. The order records the assessment before this round of additions.
+Rank reflects how often a task recurs and how easily a mistake can change what a reader sees.
 
-1. **Delivered.** Remove rows and columns before publication. A spreadsheet can include private fields or totals that would be counted twice.
-2. **Delivered.** Group columns on a common zero line. Compare several surveys or years without combining their values into a stack.
-3. Calculate changes and shares from existing columns. Avoid copying formulas between sheets.
-4. Save a reusable publication theme. Repeat the same type and colours across a series.
-5. Add several notes to a chart. Explain multiple events on one timeline.
-6. Include a separate footnote. Keep methods and caveats distinct from source attribution.
-7. Draw confidence intervals. Readers need uncertainty alongside poll estimates.
-8. Choose which columns get heat shading or sparklines. Make reader tables work across different spreadsheets.
-9. Set a default sort for the published table. Let readers see the key comparison before they interact.
-10. Label locations directly on a map. Make a static export useful without hover.
+1. Choose any subset of series without removing input columns. Give one comparison a clear focus.
+2. Set units, decimal precision and rounding separately for each field.
+3. Group small categories into a labelled remainder while preserving their sum.
+4. Sort bars and columns explicitly, including the original order.
+5. Add uncertainty whiskers to bars and columns.
+6. Label selected map regions with both name and value and move crowded labels by hand.
+7. Highlight individual bars or table rows by category.
+8. Add a reference line to a bar chart to show a target or average.
+9. Set two levels of headings for tables that compare periods or regions.
+10. Show a distribution summary before plotting to catch unusual values.
+
+## Previous ten
+
+The editor now supports removing rows and columns, grouped columns, differences
+and shares, saved themes, multiple line notes, footnotes, confidence bands,
+table heat shading and trend lines, initial table order and direct map names.
+The inventory below describes the supported cases and remaining limits.
 
 ## Inventory
 
@@ -61,9 +67,9 @@ what a reader sees. The order records the assessment before this round of additi
 | 20 | Blog Ten people on what it's like to be colorblind | does not apply | Editorial advice or personal accounts |
 | 21 | ## annotations-interactivity | does not apply | Section heading |
 | 22 | Section introduction | does not apply | Introduction to the section |
-| 23 | Annotations | can | Place and move a data note (`scripts/proof/job5.mjs`) |
-| 24 | Text annotations | can | Place and move a data note (`scripts/proof/job5.mjs`) |
-| 25 | How to create text annotations | can | Place and move a data note (`scripts/proof/job5.mjs`) |
+| 23 | Annotations | can | Add several data notes with a numbered list on narrow charts (`scripts/proof/job5.mjs`) |
+| 24 | Text annotations | can | Add several data notes with a numbered list on narrow charts (`scripts/proof/job5.mjs`) |
+| 25 | How to create text annotations | can | Add several data notes with a numbered list on narrow charts (`scripts/proof/job5.mjs`) |
 | 26 | Aligned annotations | partly | Anchored to a point only |
 | 27 | How to align annotations to a chart grid | partly | Anchored to a point only |
 | 28 | Moving the title into the chart | cannot | Title stays above the plot |
@@ -155,10 +161,10 @@ what a reader sees. The order records the assessment before this round of additi
 | 114 | Negative values | cannot | No point or arrow layer |
 | 115 | How to show negative values in symbol maps | cannot | No point or arrow layer |
 | 116 | Styling | does not apply | Subsection heading |
-| 117 | Map labels | partly | Name and value on inspection only |
-| 118 | How to add map labels | partly | Name and value on inspection only |
+| 117 | Map labels | can | Label regions automatically where names fit (`scripts/proof/job7.mjs`) |
+| 118 | How to add map labels | can | Label regions automatically where names fit (`scripts/proof/job7.mjs`) |
 | 119 | Label and value | partly | Name and value on inspection only |
-| 120 | How to display both label and value on choropleth maps | partly | Name and value on inspection only |
+| 120 | How to display both label and value on choropleth maps | partly | Direct names, values on inspection (`scripts/proof/job7.mjs`) |
 | 121 | Interpolations | partly | Quantiles and thresholds only |
 | 122 | Blog Quantiles, natural, custom – which option is the best for your map? | does not apply | Editorial advice or personal accounts |
 | 123 | Stepped color scales | can | Custom breaks update fills and key (`scripts/proof/job7.mjs`) |
@@ -264,21 +270,21 @@ what a reader sees. The order records the assessment before this round of additi
 | 223 | How to change, correct & delete data in step 2 | can | Edit cells or remove rows and columns before publication (`scripts/proof/job1.mjs`) |
 | 224 | Transposing a dataset | can | Swap rows and columns (`scripts/proof/job1.mjs`) |
 | 225 | How (and why) to transpose a dataset | can | Swap rows and columns (`scripts/proof/job1.mjs`) |
-| 226 | Calculating in added columns | cannot | No calculated fields |
-| 227 | How to calculate in added columns | cannot | No calculated fields |
+| 226 | Calculating in added columns | can | Add a difference or share column that updates after correction (`scripts/proof/job1.mjs`) |
+| 227 | How to calculate in added columns | can | Add a difference or share column that updates after correction (`scripts/proof/job1.mjs`) |
 | 228 | Histogram (min, max, median, mean) | cannot | No distribution summary |
 | 229 | How to read a histogram, min, max, median & mean | cannot | No distribution summary |
 | 230 | Formatting & displaying your data | does not apply | Subsection heading |
-| 231 | Output locale | can | Set output punctuation independently (`tests/editor.test.js`) |
-| 232 | How to set the output locale | can | Set output punctuation independently (`tests/editor.test.js`) |
+| 231 | Output locale | can | Set output language and punctuation (`tests/choices.test.js`) |
+| 232 | How to set the output locale | can | Set output language and punctuation (`tests/choices.test.js`) |
 | 233 | Working with dates | can | Recognise slash dates, months and quarters (`tests/import.test.js`) |
 | 234 | How to work with dates in line charts, area charts, and scatter plots | partly | Elapsed time in lines and areas only |
 | 235 | Date formats to display | partly | Automatic date labels, no custom patterns |
 | 236 | Date formats you can display in Datawrapper | partly | Automatic date labels, no custom patterns |
 | 237 | Number formats in Datawrapper | can | Group digits and preserve column precision (`tests/numbers.test.js`) |
 | 238 | Number formats you can display in Datawrapper | can | Group digits and preserve column precision (`tests/numbers.test.js`) |
-| 239 | Superscript, subscript, footnotes | cannot | No rich text or separate footnotes |
-| 240 | How to use superscript, subscript, and footnotes in Datawrapper | cannot | No rich text or separate footnotes |
+| 239 | Superscript, subscript, footnotes | partly | Separate plain-text footnote without superscript or subscript (`scripts/proof/job10.mjs`) |
+| 240 | How to use superscript, subscript, and footnotes in Datawrapper | partly | Separate plain-text footnote without superscript or subscript (`scripts/proof/job10.mjs`) |
 | 241 | Frequently asked questions | does not apply | Subsection heading |
 | 242 | My chart looks weird. More like art. | can | Swap rows and columns (`scripts/proof/job1.mjs`) |
 | 243 | Copy link to this question | does not apply | Navigation or illustration |
@@ -376,7 +382,7 @@ what a reader sees. The order records the assessment before this round of additi
 | 335 | Multiple lines chart | can | Eight lines and shared-scale panels (`scripts/proof/job2.mjs`) |
 | 336 | Line chart as bump chart | cannot | No rank calculation or inverted rank axis |
 | 337 | Line chart as slope chart | partly | Two dates possible, no paired endpoint labels |
-| 338 | Line chart with confidence interval | cannot | No uncertainty intervals |
+| 338 | Line chart with confidence interval | can | Shade supplied bounds with breaks at missing limits (`scripts/proof/job2.mjs`) |
 | 339 | How to create a line chart | can | Eight lines and shared-scale panels (`scripts/proof/job2.mjs`) |
 | 340 | Dos and don’ts for line charts | partly | Suggest lines for time series |
 | 341 | Blog When to use them (vs. area charts or column charts) and how to improve them | does not apply | Editorial advice or personal accounts |
@@ -392,8 +398,8 @@ what a reader sees. The order records the assessment before this round of additi
 | 351 | Bump chart | cannot | No rank calculation or inverted rank axis |
 | 352 | How to create a bump chart | cannot | No rank calculation or inverted rank axis |
 | 353 | Styling | does not apply | Subsection heading |
-| 354 | Confidence intervals | cannot | No uncertainty intervals |
-| 355 | How to show confidence intervals in Datawrapper line charts | cannot | No uncertainty intervals |
+| 354 | Confidence intervals | can | Shade supplied bounds with breaks at missing limits (`scripts/proof/job2.mjs`) |
+| 355 | How to show confidence intervals in Datawrapper line charts | can | Shade supplied bounds with breaks at missing limits (`scripts/proof/job2.mjs`) |
 | 356 | Missing data in line charts | can | Leave gaps or connect valid points (`scripts/proof/job2.mjs`) |
 | 357 | How to deal with missing data in line charts | can | Leave gaps or connect valid points (`scripts/proof/job2.mjs`) |
 | 358 | Combining line and bar charts | cannot | No mixed marks |
@@ -527,9 +533,9 @@ what a reader sees. The order records the assessment before this round of additi
 | 486 | Getting started with your Business plan | does not apply | Subscription plans |
 | 487 | Enterprise plan | does not apply | Subscription plans |
 | 488 | Getting started with your Enterprise plan | does not apply | Subscription plans |
-| 489 | Brand customization | cannot | No saved brand theme |
-| 490 | Custom themes | cannot | No saved brand theme |
-| 491 | How to get a custom design theme for your visualizations | cannot | No saved brand theme |
+| 489 | Brand customization | partly | Save type and accent, no logos or custom font loading (`scripts/proof/job9.mjs`) |
+| 490 | Custom themes | can | Save and apply named local themes using built-in type and colours (`scripts/proof/job9.mjs`) |
+| 491 | How to get a custom design theme for your visualizations | can | Save and apply named local themes using built-in type and colours (`scripts/proof/job9.mjs`) |
 | 492 | Custom fields | cannot | No custom project metadata |
 | 493 | How (and why) to set up custom fields | cannot | No custom project metadata |
 | 494 | Disabling features for your team | does not apply | Team administration |
@@ -565,8 +571,8 @@ what a reader sees. The order records the assessment before this round of additi
 | 524 | Blog Excel formulas and methods to get your data ready for Datawrapper | does not apply | Editorial advice or personal accounts |
 | 525 | Pivot tables | cannot | No pivot aggregation |
 | 526 | How to get data in the right format with pivot tables | cannot | No pivot aggregation |
-| 527 | Recognized date formats | can | Test recognised calendar inputs (`tests/import.test.js`) |
-| 528 | Date formats that Datawrapper recognizes | can | Test recognised calendar inputs (`tests/import.test.js`) |
+| 527 | Recognized date formats | can | Recognise months, weeks, quarters and clock times (`tests/calendar.test.js`) |
+| 528 | Date formats that Datawrapper recognizes | can | Recognise months, weeks, quarters and clock times (`tests/calendar.test.js`) |
 | 529 | Matching data with VLOOKUP | cannot | No cross-table join |
 | 530 | Blog VLOOKUP is a powerful formula to join (unordered) data. Here's a detailed explanation. | does not apply | Editorial advice or personal accounts |
 | 531 | Splitting and extracting text from columns | cannot | No cell splitting tool |
@@ -605,13 +611,13 @@ what a reader sees. The order records the assessment before this round of additi
 | 564 | Table | can | Searchable, sortable reader table (`scripts/proof/job6.mjs`) |
 | 565 | Show more examples | does not apply | Navigation or illustration |
 | 566 | Edit | does not apply | Navigation or illustration |
-| 567 | Table with mini-charts | can | Inline trends and cell shading in the example format (`scripts/proof/job6.mjs`) |
-| 568 | Table with heatmap | can | Inline trends and cell shading in the example format (`scripts/proof/job6.mjs`) |
+| 567 | Table with mini-charts | can | Select a numeric field for shading and a range for trend lines (`scripts/proof/job6.mjs`) |
+| 568 | Table with heatmap | can | Select a numeric field for shading and a range for trend lines (`scripts/proof/job6.mjs`) |
 | 569 | How to create a table | can | Searchable, sortable reader table (`scripts/proof/job6.mjs`) |
 | 570 | Dos and don’ts for tables | partly | Sticky labels and contrast checks only |
 | 571 | Blog When to use a table instead of a chart, and how to improve its design | does not apply | Editorial advice or personal accounts |
-| 572 | Heatmap | partly | Heat column tied to the example format |
-| 573 | How to create a heatmap | partly | Heat column tied to the example format |
+| 572 | Heatmap | can | Select a numeric field for shading and a range for trend lines (`scripts/proof/job6.mjs`) |
+| 573 | How to create a heatmap | can | Select a numeric field for shading and a range for trend lines (`scripts/proof/job6.mjs`) |
 | 574 | Styling | does not apply | Subsection heading |
 | 575 | Double-row headers | cannot | Single header row |
 | 576 | How to create a double-row-header | cannot | Single header row |
@@ -619,16 +625,16 @@ what a reader sees. The order records the assessment before this round of additi
 | 578 | How to control column widths in tables | partly | Automatic widths only |
 | 579 | Disabling sorting | cannot | No per-column sort switch |
 | 580 | How to disable sorting for certain columns | cannot | No per-column sort switch |
-| 581 | Adding bar, column, and line charts | partly | Example bars and sparklines only |
-| 582 | How to add bar charts, column charts & line charts to tables | partly | Example bars and sparklines only |
+| 581 | Adding bar, column, and line charts | partly | Choose trend lines, example-specific bars, no mini-columns (`scripts/proof/job6.mjs`) |
+| 582 | How to add bar charts, column charts & line charts to tables | partly | Choose trend lines, example-specific bars, no mini-columns (`scripts/proof/job6.mjs`) |
 | 583 | Flag icons | cannot | No flag assets |
 | 584 | How to insert flag icons | cannot | No flag assets |
 | 585 | Markdown | cannot | Plain text only |
 | 586 | How to format your text with Markdown | cannot | Plain text only |
 | 587 | Coloring by categories | cannot | Numeric shading only |
 | 588 | How to color tables by categories (conditional formatting) | cannot | Numeric shading only |
-| 589 | Sorting order | partly | Readers can sort, no authored default |
-| 590 | How to customize the sort order of tables | partly | Readers can sort, no authored default |
+| 589 | Sorting order | can | Publish an initial ascending or descending order (`scripts/proof/job6.mjs`) |
+| 590 | How to customize the sort order of tables | can | Publish an initial ascending or descending order (`scripts/proof/job6.mjs`) |
 | 591 | ## workspaces-teams | does not apply | Section heading |
 | 592 | Section introduction | does not apply | Introduction to the section |
 | 593 | Collaboration | does not apply | Team collaboration |
