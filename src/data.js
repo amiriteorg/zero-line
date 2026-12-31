@@ -103,7 +103,9 @@ export function parseTable(original, { restore = false, locale: givenLocale, hea
     const reading=ambiguous?'da':locale;
     const nums=amounts.filter(s=>numeric(s,reading)!==null).length;
     const type = dates > 0 && dates >= values.length / 2 ? "date" : nums > 0 && (c > 0 || nums >= values.length / 2) ? values.some((s) => /%$/.test(s)) ? "percent" : "number" : "text";
-    const col={name:hasHeadings&&rows[start][c]||'Column '+(c+1),type};
+    const identifier=c===0&&(values.some(s=>/^0\d+$/.test(s))||
+      hasHeadings&&/\b(id|identifier|zip( code)?|post\s*(code|al code|nummer)|phone|mobile|telephone|tel|telefon|plz|code postal|téléphone|código postal|teléfono)\b/i.test(rows[start][0]));
+    const col={name:hasHeadings&&rows[start][c]||'Column '+(c+1),type:identifier?'text':type};
     if(ambiguous) Object.assign(col,{ambiguous,reading});
     if(money&&type==='number') col.currency=money;
     if(type==='date'){
