@@ -56,6 +56,19 @@ td:first-child{padding:3px;color:var(--muted)}
  .grid-wrap{max-height:240px}
  button,select,.file{min-height:44px}
 }
+#actions{display:flex;align-items:center;gap:8px}
+#menu{display:none}
+@media(min-width:981px){
+ main.fold-data{grid-template-columns:minmax(0,1fr) clamp(260px,21vw,335px)}
+ main.fold-chart{grid-template-columns:clamp(280px,23vw,370px) minmax(0,1fr)}
+ main.fold-data.fold-chart{grid-template-columns:minmax(0,1fr)}
+ .fold-data .data-pane,.fold-chart aside{display:none}
+}
+@media(max-width:980px){
+ #fold-data,#fold-chart,#actions{display:none}
+ #menu{display:block}
+ #actions.visible{position:absolute;right:8px;top:56px;display:grid;background:var(--surface);padding:10px;border:1px solid var(--border);z-index:3}
+}
 .reader{padding:14px}
 .reader h2{font-size:21px;line-height:1.2}
 .reader p{font-size:14px}

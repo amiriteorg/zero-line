@@ -14,6 +14,25 @@ import {controls} from './controls.js';
 import {draw} from './draw.js';
 const $ = (s) => document.querySelector(s);
 const examples = EXAMPLES;
+const main=$('main');
+for(const [id,panel] of [['data','data'],['chart','settings']]){
+  const button=$('#fold-'+id);
+  button.onclick=()=>{
+    const folded=main.classList.toggle('fold-'+id);
+    button.textContent=(folded?'Show ':'Hide ')+panel;
+    button.setAttribute('aria-expanded',String(!folded));
+  };
+}
+$('#menu').onclick=()=>{
+  const visible=$('#actions').classList.toggle('visible');
+  $('#menu').setAttribute('aria-expanded',String(visible));
+};
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&$('#actions').classList.contains('visible')){
+    $('#menu').click();
+    $('#menu').focus();
+  }
+});
 const titles = { "wind-and-solar-by-year.csv": "Wind and solar over time", "ten-years.csv": "A decade of change", "mix-2025.csv": "Europe’s electricity mix", "denmark-by-source.csv": "Denmark by source", "carbon.csv": "Electricity and carbon", "all-countries.csv": "All countries", "map-of-europe.csv": "Europe on a map", "from-a-danish-spreadsheet.csv": "A Danish spreadsheet" };
 const future=[];
 let project, history = [], width = innerWidth<600?320:600;
@@ -280,7 +299,7 @@ document.querySelectorAll("[data-width]").forEach((btn) => btn.onclick = () => {
 });
 function openProject(p){
   if([320,600,900].includes(p.view?.width)){
-    width=p.view.width;
+    width=innerWidth<600?320:p.view.width;
     dark=!!p.view.dark;
     theme();
   }

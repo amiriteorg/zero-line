@@ -97,3 +97,20 @@ test('explain numeric units and rejected cells',async()=>{
   assert.match(await p.text('#import-report'),/Cost.*number.*\$/);
   assert.match(await p.text('#import-report'),/row 3.*unknown/);
 });
+test('fold either panel and see a full 900 px preview',async()=>{
+  await p.click('#start-again');
+  await p.click('[data-width="900"]');
+  await p.click('#fold-data');
+  await p.click('#fold-chart');
+  assert.ok(await p.eval("document.querySelector('.stage').clientWidth>=900&&document.querySelector('.stage').scrollWidth===document.querySelector('.stage').clientWidth"));
+  await p.click('#fold-data');
+  await p.click('#fold-chart');
+});
+test('phone header keeps project controls in one menu',async()=>{
+  await p.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  assert.ok(await p.eval("document.querySelector('header').offsetHeight<70&&!document.querySelector('#save-project').offsetWidth"));
+  const restored=await openPage(browser,{width:390,height:844});
+  assert.equal(await restored.eval("document.querySelector('#preview').offsetWidth"),320);
+  await p.click('#menu');
+  assert.ok(await p.eval("document.querySelector('#save-project').offsetWidth>0"));
+});

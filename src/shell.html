@@ -1,8 +1,11 @@
-<header><h1>Zero Line</h1><button id="undo">Undo</button><button id="redo">Redo</button><button id="theme">Dark mode</button>
+<header><h1>Zero Line</h1><button id="undo">Undo</button><button id="redo">Redo</button><button id="fold-data" aria-expanded="true" aria-controls="data-panel">Hide data</button>
+<button id="fold-chart" aria-expanded="true" aria-controls="settings-panel">Hide settings</button>
+<button id="menu" aria-expanded="false" aria-controls="actions">Menu</button>
+<div id="actions"><button id="theme">Dark mode</button>
 <button id="start-again">Start again</button><button id="open-project">Open project</button><button id="save-project">Save project</button>
-<input id="project-file" type="file" accept=".json,.zeroline" hidden></header>
+<input id="project-file" type="file" accept=".json,.zeroline" hidden></div></header>
 <main>
-<section class="data-pane">
+<section class="data-pane" id="data-panel">
 <div class="row"><h2>Data</h2><span id="row-count"></span></div>
 <label>Example<select id="example"></select></label>
 <details open><summary>Paste or open a table</summary>
@@ -20,7 +23,7 @@
 <button data-width="320">320</button><button data-width="600" aria-pressed="true">600</button><button data-width="900">900</button></div></div>
 <article id="preview" style="width:600px"></article>
 </section>
-<aside>
+<aside id="settings-panel">
 <h2>Chart</h2>
 <label>Type<select id="kind"><option value="lines">Lines</option><option value="area">Area</option><option value="small">Small multiples</option>
 <option value="bars">Bars</option><option value="grouped">Paired bars</option><option value="stacked">Stacked bars</option>
