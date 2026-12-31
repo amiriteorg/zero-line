@@ -72,7 +72,7 @@ td:first-child{padding:3px;color:var(--muted)}
 .reader{padding:14px;container-type:inline-size}
 @container (min-width:340px) and (max-width:430px){
   .reader table:has(.meter) :is(td,th){padding-inline:3px;min-width:64px}
-  .reader table:has(.meter) th:first-child{min-width:84px;max-width:94px}
+  .reader table:has(.meter) th:first-child{min-width:104px;max-width:116px}
   .reader table:has(.meter) td:last-child:has(svg){width:98px}
   .reader table:has(.meter) svg{width:92px;height:auto}
 }

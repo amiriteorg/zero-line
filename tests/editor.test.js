@@ -153,10 +153,13 @@ test('all reader table charts fit at 600 px with readable contrast',async()=>{
 });
 test('a 390 px article shows the complete sparkline next to both measurements',async()=>{
   await p.choose('#example','All countries');
+  await p.choose('#sortBy','CO2 per kWh, g');
   await p.eval("document.querySelector('#preview').style.width='390px'");
   assert.ok(await p.eval(`(()=>{
     const box=document.querySelector('.reader .scroll');
-    return box.scrollWidth===box.clientWidth&&box.querySelector('svg').getBoundingClientRect().width>=80;
+    const names=[...box.querySelectorAll('tbody th')];
+    const lux=names.find(c=>c.textContent==='Luxembourg');
+    return (lux&&lux.offsetHeight===names[0].offsetHeight)&&box.scrollWidth===box.clientWidth&&box.querySelector('svg').getBoundingClientRect().width>=80;
   })()`),'Table should fit with a legible trend column');
   await p.click('[data-width="600"]');
 });
