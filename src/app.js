@@ -140,6 +140,8 @@ function update(key,value){
   if(key==='language') o.numbers=notation(value);
   if(key==='kind') o.manual=true;
   if(key==='measureType'){
+    delete o.lower;
+    delete o.upper;
     delete o.focus;
     delete o.noteSeries;
     delete o.note;
@@ -272,7 +274,7 @@ function swap(asLines){
   remember();
   project.table = transpose(project.table);
   if(asLines) project.options.kind="lines";
-  const dependent=['focus','metric','colors','matches','anchor','note','notes','noteSeries','from','to','band','shade'];
+  const dependent=['focus','metric','lower','upper','colors','matches','anchor','note','notes','noteSeries','from','to','band','shade'];
   const hadNote=project.options.note||project.options.band;
   for(const key of dependent) delete project.options[key];
   if(hadNote) message('Rows and columns swapped. Notes and marked dates were removed. Undo restores them.');

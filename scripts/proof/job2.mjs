@@ -54,4 +54,17 @@ await proof(2,'Change over time',async({p,out,shot,gallery,check})=>{
   check(tags(small,'polyline').length===8&&ticks.length===16&&ticks.every((v,i)=>v.text===ticks[i%2].text),'eight panels share a scale');
   await shot('small-multiples');
   await gallery('small');
+  await p.click('#start-again');
+  await p.type('#paste-data','Year,Estimate,Low,High\n2020,20,10,30\n2021,30,20,40\n2022,40,,50\n2023,50,40,60\n2024,60,50,70');
+  await p.click('#import-data');
+  await p.choose('#lower','Low');
+  await p.choose('#upper','High');
+  const band=await file(p);
+  const strips=tags(band,'polygon','interval');
+  const {x,y}=scales(band);
+  const target=[[0,10],[1,20],[1,40],[0,30],[3,40],[4,50],[4,70],[3,60]];
+  const corners=strips.flatMap(points);
+  check(strips.length===2&&tags(band,'polyline','series').length===1&&corners.length===8&&target.every(([j,v],i)=>
+    near(corners[i][0],x(j*25/4))&&near(corners[i][1],y(v))),'both bounds follow the value scale and the band breaks at a missing limit');
+  await gallery('interval');
 });

@@ -1,3 +1,4 @@
+import {range,paintIntervals} from './intervals.js';
 import {annotations} from './annotations.js';
 import {labels,language} from './language.js';
 import {escapeHTML as esc} from './data.js';
@@ -54,8 +55,9 @@ export function draw(project,w=600,dark=false,options={}){
 function lines(ctx){
   const {w,pad,top,rows,columns,o,text,line,add,muted,color,unit,grid,value,number}=ctx;
   const small=o.kind==='small';
-  const series=measures(ctx.project).lines.filter(s=>rows.some(r=>Number.isFinite(r[s.i])));
-  const {min,max,ticks}=domain(rows.flatMap(r=>series.map(s=>r[s.i])).concat(o.reference));
+  const {interval,lines}=measures(ctx.project);
+  const series=lines.filter(s=>rows.some(r=>Number.isFinite(r[s.i])));
+  const {min,max,ticks}=domain(rows.flatMap(r=>series.map(s=>r[s.i]).concat(interval?range(r,o):[])).concat(o.reference));
   const compact=w<500;
   const axis=horizontal(ctx.project.table,o.language);
   const multiple=annotations(ctx,axis,series);
@@ -107,6 +109,7 @@ function lines(ctx){
       const [a,b]=o.band;
       add(`<rect ${handle('band')} x="${round(x(a))}" y="${y0}" width="${round(x(b)-x(a))}" height="${height}" fill="${color(1)}" opacity=".14"/>`);
     }
+    if(interval) paintIntervals(ctx,x,y,color(series[0]?.i||1));
     if(small) group[0].heading.forEach((s,i)=>text(x0,y0-heading+2+i*18,s,color(group[0].i),'start',13,'font-weight="bold"'));
     for(const v of ticks){
       if(small && v!==min && v!==max) continue;
@@ -116,7 +119,6 @@ function lines(ctx){
     const count=Math.max(1,Math.floor((right-left)/Math.max(52,measure(rows[0]?.[0])+10)));
     const years=rows.every((r,i)=>Number.isInteger(r[0])&&r[0]===rows[0][0]+i);
     const stride=category?Math.max(1,Math.ceil(24/Math.max(1,slot))):Math.max(1,Math.ceil((rows.length-1)/count));
-    const interval=stride;
     if(years){
       const last=rows.length-1;
       const step=yearStep(last,(right-left)/Math.max(1,last));
@@ -129,7 +131,7 @@ function lines(ctx){
         tickDepth=Math.max(tickDepth,tick.y);
       }
     }else{
-      for(let index=0;index<rows.length;index+=interval){
+      for(let index=0;index<rows.length;index+=stride){
         text(x(index),bottom+21,indexed?index+1:rows[index][0],muted,'middle',12,'class="xtick"');
       }
     }

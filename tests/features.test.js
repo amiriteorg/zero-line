@@ -39,3 +39,8 @@ test('footnotes are escaped and separate from sources',()=>{
     assert.match(markup,/Source: Report/);
   }
 });
+test('uncertainty bounds add a band without extra series',()=>{
+  const svg=draw(sample({lower:2,upper:3}));
+  assert.equal(tags(svg,'polygon','interval').length,1);
+  assert.equal(tags(svg,'polyline','series').length,1);
+});

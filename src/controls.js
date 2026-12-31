@@ -1,3 +1,4 @@
+import {range} from './intervals.js';
 import {additionalNotes} from './annotations.js';
 import {languages,language} from './language.js';
 import {numericField} from './suggest.js';
@@ -34,7 +35,7 @@ export function controls(project,update){
     el.onchange=()=>update(key,numeric?(el.value.trim()===''?null:Number(el.value)):el.value);
     panel.append(wrapper);
   }
-  const {mixed,lines}=measures(project);
+  const {mixed,lines,available,interval}=measures(project);
   const series=lines.map(c=>[c.i,c.name]);
   if(['lines','area','small'].includes(o.kind)){
     if(mixed){
@@ -55,6 +56,17 @@ export function controls(project,update){
     }
     choice('focus','Highlight',[[0,'All lines'],...series]);
     toggle('join','Join gaps');
+    if(o.kind==='lines'&&available.length>=3){
+      const fields=[[0,'None'],...available.map(c=>[c.i,c.name])];
+      choice('lower','Confidence band · lower bound',fields);
+      choice('upper','Upper bound',fields);
+      if(o.lower||o.upper){
+        const message=document.createElement('p');
+        const invalid=table.rows.filter(row=>!range(row,o).length).length;
+        message.textContent=interval?'Shaded range. Missing or reversed bounds leave a gap ('+invalid+' rows).':'Choose two different bounds to shade the range.';
+        panel.append(message);
+      }
+    }
   }
   if(['bars','vertical'].includes(o.kind)){
     const metrics=table.columns.map((c,i)=>[i,c.name]).filter(([i])=>i&&numericField(table.columns[i]));

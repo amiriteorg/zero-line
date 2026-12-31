@@ -15,10 +15,13 @@ export function measures({table,options}){
   const fields=table.columns.slice(1).map((c,j)=>({...c,i:j+1}));
   const mixed=fields.some(c=>c.type==='percent')&&fields.some(c=>c.type==='number');
   const group=options.measureType||'number';
-  const lines=fields.filter(c=>!mixed||c.type===group);
+  const available=fields.filter(c=>['number','percent'].includes(c.type)&&(!mixed||c.type===group));
+  const bounds=[options.lower,options.upper];
+  const interval=options.kind==='lines'&&bounds[0]!==bounds[1]&&available.length>=3&&bounds.every(i=>available.some(c=>c.i===i));
+  const lines=available.filter(c=>!interval||!bounds.includes(c.i));
   const target=['bars','vertical'].includes(options.kind)?options.metric||fields.length:lines[0]?.i;
   const percent=mixed?table.columns[target]?.type==='percent':options.percent;
-  return {mixed,lines,percent};
+  return {mixed,lines,percent,interval,available};
 }
 
 export function formatter(project){
