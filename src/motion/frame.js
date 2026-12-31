@@ -1,5 +1,5 @@
 import {domain} from '../layout.js';
-import {motionData} from './data.js';
+import {motionData,mix} from './data.js';
 import {header,timeline} from './layout.js';
 import {climb} from './climb.js';
 import {zero} from './zero.js';
@@ -30,5 +30,11 @@ export function frame(plan,w,h,state={}){
   const f=header(plan,w,h,state);
   charts[plan.data.kind](f);
   timeline(f);
+  // When the two country views meet, carry the selected point along
+  // their common baseline before the new geometry rises from it.
+  if(state.origin){
+    const target=f.targets.find(t=>t.index===f.focus&&t.time==null);
+    if(target) f.dot(mix(state.origin.x,target.x,state.origin.progress),f.bottom,4,f.c.blue);
+  }
   return f;
 }

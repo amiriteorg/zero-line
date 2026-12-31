@@ -38,14 +38,19 @@ export function player(area,plan,night=true,previous){
   const switching=previous&&previous.data.kind!==plan.data.kind;
   const prior=switching?previous:null;
   // A new table may reuse the selected chart type but has its own dates.
-  const same=previous&&!switching&&previous.plan.project.table===plan.project.table;
+  const sameData=previous?.plan.project.table===plan.project.table;
+  const same=sameData&&!switching;
+  const country=k=>k==='climb'||k==='zero';
+  const carry=prior&&sameData&&country(prior.data.kind)&&country(plan.data.kind);
+  const from=carry&&prior.targets.find(t=>t.index===prior.focus&&t.time==null);
+  const delay=from ? .69 : prior ? .42 : 0;
   const state={night,phase:0,mode:0,playing:false,grow:motion.matches||same?1:0,time:end};
+  if(sameData) state.time=Math.min(end,previous.time);
   if(same){
-    state.time=Math.min(end,previous.time);
     state.phase=previous.state.phase;
     state.mode=Math.round(previous.state.mode);
   }
-  if(previous?.state.focus!=null){
+  if(carry||previous?.state.focus!=null){
     const name=previous.data.series[previous.focus]?.name;
     const index=plan.data.series.findIndex(s=>s.name===name);
     if(index>=0) state.focus=index;
@@ -58,8 +63,12 @@ export function player(area,plan,night=true,previous){
     const elapsed=last==null||introStart==null?0:(last-introStart)/1000;
     const leaving=prior&&!motion.matches&&elapsed<.42&&state.grow<1;
     if(leaving){
-      current=frame(prior.plan,w,h,{...prior.state,grow:prior.grow*spring(1-elapsed/.42),playing:false});
-    }else current=frame(plan,w,h,{...state});
+      current=frame(prior.plan,w,h,{...prior.state,grow:prior.grow*spring(1-elapsed/.42),playing:false,carry});
+    }else{
+      const crossing=from&&state.grow<1&&elapsed<delay;
+      const origin=crossing?{x:from.x*w/prior.w,progress:spring((elapsed-.42)/.27)}:null;
+      current=frame(plan,w,h,{...state,carry,origin});
+    }
     paint(ctx,current,scale);
     if(leaving) return;
     for(const bounds of current.controls){
@@ -88,7 +97,7 @@ export function player(area,plan,night=true,previous){
     const dt=Math.max(0,now-(last??now))/1000;
     last=now;
     if(state.grow<1){
-      state.grow=motion.matches?1:spring(((now-introStart)/1000-(prior ? .42 : 0))/1.05);
+      state.grow=motion.matches?1:spring(((now-introStart)/1000-delay)/1.05);
     }
     if(transition){
       const progress=motion.matches?1:spring((now-transition.start)/650);

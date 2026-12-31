@@ -125,6 +125,18 @@ async function editor(){
     await r.close();
     await p.front();
   }
+  await p.choose('#example','All countries');
+  await p.choose('#kind','Climb');
+  await p.waitFor('document.querySelector("[data-motion=year]")');
+  await p.eval('document.querySelector("canvas").focus()');
+  await p.key('ArrowLeft');
+  await p.key('ArrowDown');
+  const firstName=await p.text('#preview [role=status]');
+  await p.choose('#kind','Zero');
+  await p.waitFor('document.querySelector("[data-motion=year]")');
+  const changed=await file(p);
+  const name=firstName.split(' ')[0];
+  check(+await p.value(range)===24&&!!name&&tags(changed,'text').some(t=>t.text===name),'Climb to Zero keeps the selected country and year',firstName);
   await p.choose('#night','Paper');
   const paper=await file(p);
   check(tags(paper,'rect')[0].fill==='#fbf9f4','Paper selection changes saved background');

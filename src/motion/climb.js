@@ -78,6 +78,7 @@ export function climb(f){
     f.shape(area,null,0,.6,c.blue,{fade:[0,base-lift,0,base]});
     f.shape(edge,c.blue,2.4);
   }
+  if(active&&grow<=.4&&f.state.carry&&!f.state.origin) f.dot(active.x,active.y,4,c.blue);
   if(active&&grow>.4){
     f.dot(active.x,active.y,9,c.blue,.32);
     f.dot(active.x,active.y,4,c.ink);
