@@ -132,7 +132,7 @@ function observationUnit(s){
 }
 
 function explicitRows(table){
-  if(!across(table)||categoryAxis(table.columns[0])||table.columns[0].type==='date') return;
+  if(!across(table)||categoryAxis(table.columns[0],table.rawRows)||table.columns[0].type==='date') return;
   if(table.rawRows.every(row=>/^\d{4}$/.test(row[0]))) return;
   const symbols=table.rawRows.map(row=>row.slice(1).map(observationUnit).find(Boolean)||'');
   if(table.rowMeasures||new Set(symbols).size>1) return symbols;
