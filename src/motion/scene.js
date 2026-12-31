@@ -104,7 +104,13 @@ export function selectPoint(targets,x,y,limit=36){
   let best;
   for(const t of targets){
     if(t.rings&&inside(t.rings,x,y)) return t;
-    const d=Math.hypot(Math.max(0,Math.abs(x-t.x)-(t.span||0)),Math.max(0,Math.abs(y-t.y)-(t.half||0)));
+    let d=Math.hypot(Math.max(0,Math.abs(x-t.x)-(t.span||0)),Math.max(0,Math.abs(y-t.y)-(t.half||0)));
+    if(t.segment){
+      const [a,b]=t.segment;
+      const dx=t.x-a,dy=t.y-b;
+      const u=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1));
+      d=Math.min(d,Math.hypot(x-a-dx*u,y-b-dy*u));
+    }
     if(d<limit){
       limit=d;
       best=t;

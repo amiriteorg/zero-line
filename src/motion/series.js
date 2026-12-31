@@ -11,13 +11,14 @@ export const types={
 
 function coordinates(table,fields){
   const {columns,rows}=table;
-  const time=fields.find(c=>rows.every(r=>year(r[c.i]))&&/^(year|år|jahr|année|año)$/i.test(c.name));
+  const annual=rows.every(r=>year(r[0]))&&new Set(rows.map(r=>r[0])).size===rows.length;
+  const time=annual?{i:0}:fields.find(c=>rows.every(r=>year(r[c.i]))&&/^(year|år|jahr|année|año)$/i.test(c.name));
   const xy=fields.filter(c=>c!==time);
   if(xy.length<2) return;
   const years=time?[...new Set(rows.map(r=>+r[time.i]))].sort((a,b)=>a-b):[null];
   const grouped=new Map();
   for(const [i,row] of rows.entries()){
-    const name=String(row[0]);
+    const name=annual?xy[1].name:String(row[0]);
     const key=time?name:i;
     if(!grouped.has(key)) grouped.set(key,{name,points:years.map(()=>null),values:years.map(()=>null)});
     const item=grouped.get(key);

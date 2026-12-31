@@ -47,9 +47,11 @@ export function player(area,plan,night=true,previous){
   // A new table may reuse the selected chart type but has its own dates.
   const sameData=previous?.plan.project.table===plan.project.table;
   const same=sameData&&!switching;
-  const country=k=>k==='climb'||k==='zero';
+  const country=k=>['climb','zero','lines','area','small','bars','grouped','arrows','dots','vertical','scatter','table','map'].includes(k);
   const carry=prior&&sameData&&country(prior.data.kind)&&country(plan.data.kind);
-  const from=carry&&prior.targets.find(t=>t.index===prior.focus&&t.time==null);
+  const name=prior?.data.series[prior.focus]?.name;
+  const shared=carry&&plan.data.series.findIndex(s=>s.name===name);
+  const from=carry&&shared>=0&&prior.targets.find(t=>t.index===prior.focus&&t.time==null);
   const delay=from ? .69 : prior ? .42 : 0;
   const state={night,phase:0,mode:0,playing:false,grow:motion.matches||same?1:0,time:end};
   if(sameData) state.time=Math.min(end,Math.round(previous.time));
@@ -65,7 +67,11 @@ export function player(area,plan,night=true,previous){
   const description=plan.project.options.description||plan.project.title;
   canvas.setAttribute('aria-label',description+'. Up and down select a name. Left and right change the year. Space plays or pauses.');
   let current,w,h,scale,request,visible=false,disposed=false;
-  let introStart,last,transition,settling;
+  let introStart,last,transition,settling,previewTime;
+  function endPreview(){
+    if(previewTime!=null) state.time=previewTime;
+    previewTime=undefined;
+  }
   function settle(){
     state.playing=false;
     const to=Math.round(state.time);
@@ -77,11 +83,19 @@ export function player(area,plan,night=true,previous){
     const elapsed=last==null||introStart==null?0:(last-introStart)/1000;
     const leaving=prior&&!motion.matches&&elapsed<.42&&state.grow<1;
     if(leaving){
-      current=frame(prior.plan,w,h,{...prior.state,grow:prior.grow*spring(1-elapsed/.42),playing:false,carry});
+      const shrink=prior.grow*spring(1-elapsed/.42);
+      current=frame(prior.plan,w,h,{...prior.state,grow:shrink,playing:false,carry});
+      if(from&&!['climb','zero'].includes(prior.data.kind)){
+        current.dot(from.x*w/prior.w,mix(current.bottom,from.y*h/prior.h,shrink),4,current.c.blue);
+      }
     }else{
       const crossing=from&&state.grow<1&&elapsed<delay;
       const origin=crossing?{x:from.x*w/prior.w,progress:spring((elapsed-.42)/.27)}:null;
       current=frame(plan,w,h,{...state,carry,origin});
+      if(from&&!crossing&&state.grow<1&&!['climb','zero'].includes(plan.data.kind)){
+        const target=current.targets.find(t=>t.index===shared&&t.time==null);
+        if(target) current.dot(target.x,mix(current.bottom,target.y,state.grow),4,current.c.blue,1-state.grow);
+      }
     }
     paint(ctx,current,scale);
     if(leaving) return;
@@ -134,6 +148,7 @@ export function player(area,plan,night=true,previous){
     if(state.grow<1||state.playing||transition||settling) schedule();
   }
   function action(id,value){
+    previewTime=undefined;
     state.grow=1;
     if(id==='settle') settle();
     else if(id==='year'||id==='seek'){
@@ -168,14 +183,20 @@ export function player(area,plan,night=true,previous){
     const x=(event.clientX-box.left)*w/box.width;
     const y=(event.clientY-box.top)*h/box.height;
     const hit=selectPoint(current.targets,x,y);
-    if(hit?.time!=null&&!state.playing&&!settling) state.time=hit.time;
+    if(hit?.time!=null&&!state.playing&&!settling){
+      if(event.pointerType==='mouse') previewTime??=state.time;
+      state.time=hit.time;
+    }else endPreview();
     const changed=hit?.row!==state.row;
     state.row=hit?.row;
     if(changed||hit?.index!==state.focus||current.time!==state.time) select(hit?.index);
   }
   canvas.onpointermove=canvas.onpointerdown=point;
   canvas.onpointerleave=e=>{
-    if(e.pointerType==='mouse'&&state.focus!=null) select(undefined);
+    if(e.pointerType==='mouse'&&state.focus!=null){
+      endPreview();
+      select(undefined);
+    }
   };
   canvas.onkeydown=e=>{
     const key=e.key;
@@ -188,13 +209,17 @@ export function player(area,plan,night=true,previous){
       const index=ids[(i+(key==='ArrowUp'?(i<0?0:-1):1)+ids.length)%ids.length];
       state.row=current.targets.find(t=>t.index===index&&t.row!=null)?.row;
       select(index);
-    }else if(key==='Escape') select(undefined);
+    }else if(key==='Escape'){
+      endPreview();
+      select(undefined);
+    }
     else return;
     e.preventDefault();
   };
+  const height=()=>area.hasAttribute('data-full')?Math.max(500,area.clientHeight):dimensions(w);
   function resize(){
     w=Math.max(280,area.clientWidth);
-    h=dimensions(w);
+    h=height();
     scale=Math.min(3,window.devicePixelRatio||1);
     canvas.width=Math.round(w*scale);
     canvas.height=Math.round(h*scale);
@@ -214,7 +239,7 @@ export function player(area,plan,night=true,previous){
   // immediately resize the element being observed, especially in WebKit.
   let pendingSize;
   const size=new ResizeObserver(()=>{
-    if(area.clientWidth===w||pendingSize) return;
+    if(area.clientWidth===w&&height()===h||pendingSize) return;
     pendingSize=requestAnimationFrame(()=>{
       pendingSize=0;
       resize();
@@ -233,6 +258,7 @@ export function player(area,plan,night=true,previous){
     if(!disposed) draw();
   });
   return {
+    plan,
     get current(){return current;},
     still(){
       return frame(plan,w,h,{...state,time:Math.round(state.time),grow:1,playing:false});

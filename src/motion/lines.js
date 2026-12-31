@@ -43,7 +43,9 @@ function paths(f,i,x,y,base,small=false){
       current.push(point);
       future.push(point);
     }
-    f.target(...p,i,s.name,v,{time:end?j:undefined});
+    const last=s.values[j-1];
+    const segment=Number.isFinite(last)?[x(j-1),y(last)]:null;
+    f.target(...p,i,s.name,v,{time:end?j:undefined,segment});
   }
   flush();
   if(amount==null) return;
@@ -110,7 +112,7 @@ export function small(f){
     const y=v=>bottom-(v-plan.scale.min)/(plan.scale.max-plan.scale.min)*(h-70)*grow;
     const row=paths(f,i,x,y,y(0),true);
     f.line(left,y(0),right,y(0),c.hair);
-    f.text(short(data.series[i].name,right-left,phone?13:16),left,top+8,phone?13:16,c.ink,'start',{weight:600,role:'name'});
+    f.text(short(data.series[i].name,right-left,phone?13:16),left,top+8,phone?13:16,c.ink,'start',{weight:600,role:'name',record:[i]});
     if(row) f.text(row.value,left,top+30,13,row.lit?c.blue:c.quiet,'start',{mono:true,role:'value'});
     if(k>=count-cols){
       f.text(data.labels[0],left,bottom+39,11,c.quiet,'start',{mono:true});

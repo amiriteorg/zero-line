@@ -46,7 +46,7 @@ export function ranks(f){
   const start=page(f,list.length,capacity);
   const visible=list.slice(start,start+capacity);
   if(!visible.length) return;
-  const pitch=Math.min(phone?75:81,(f.bottom-f.top)/visible.length);
+  const pitch=Math.min(155,(f.bottom-f.top)/visible.length);
   const labelSize=Math.min(phone?14:18,Math.max(size,Math.floor(pitch*.56)));
   const names=Math.min((f.right-f.left)*.32,Math.max(...list.map(r=>width(r.name,labelSize)))+6);
   const numbers=Math.max(...plan.scale.ticks.map(v=>width(f.format(v),size,true)))+10;
@@ -56,7 +56,7 @@ export function ranks(f){
   const zero=x(0);
   const middle=i=>f.top+(i-start+.5)*pitch;
   const floor=f.bottom=f.top+pitch*visible.length;
-  const thick=Math.min(19,pitch*(pair?.23:.53));
+  const thick=Math.min(35,pitch*(pair?.23:.48));
   for(const v of plan.scale.ticks) f.line(x(v),f.top,x(v),floor,v===0?c.quiet:c.hair);
   const crowded=new Set();
   const drawn=[];
