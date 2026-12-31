@@ -29,20 +29,40 @@ it offline. The editor includes the examples and map borders.
    values for each category. Crowded category labels switch the drawing to
    horizontal bars. For scatter plots, give the horizontal
    value, vertical value and optional circle area in that order.
-3. Check how the chart reads at 320, 600 and 900 pixels. The preview scrolls
-   inside its column. **Hide data** and **Hide settings** give it more room. Give it a title, a
-   source and a description. Check the suggested description against the data.
+3. Check the chart at 320, 600 and 900 pixels. The preview fits its column.
+   Its percentage button switches to full size when space is tight.
+   **Hide data** and **Hide settings** give it more room.
+   Give it a title, a source and a description. Check the suggested description against the data.
 4. For lines, open **Notes and guides**. Pick a line and year, then write the
-   note. Drag a note or marked stretch horizontally to move it between years.
+   note. **Add another note** gives each event a numbered marker and its own
+   line and date selectors. For a single note, drag it or a marked stretch
+   horizontally to move it between years.
    Drag the comparison line vertically to change the value. Each also takes
    the arrow keys when focused.
 5. **Save project** downloads the original text, typed values, corrections,
    chart settings and preview size. **Open project** restores them. On phones,
    open **Menu** to access these actions. The preview starts at 320 pixels.
 
+## Preparing the chart
+
+With years across the top, **Swap and show lines** puts time on the horizontal
+axis. Bars normally sort by size. Times and numbered sequences keep their
+input order. Long bar charts can show the first 20 with an omitted count.
+The accessible table in the HTML still includes every row.
+
+**Calculate a column** subtracts the second field from the first or divides
+the first by the second and expresses the result as a percentage. Blank
+inputs and zero divisors leave blanks. Calculated fields follow corrections.
+Removing an input removes dependent calculations. Swapping the table turns
+the calculated results into ordinary cells.
+
 The report identifies column types, currency units and invalid values.
 For ambiguous slash dates or groups of three digits after a dot, use the
-report to change the reading. **Numbers written as** sets the punctuation
+report to change the reading. **Language** controls month names, number
+formatting, source attribution and reader controls in English, Danish,
+German, French and Spanish. Check the suggested language because some
+dates and numbers look the same in several languages.
+**Numbers written as** sets the punctuation
 for the chart and exports independently of the input.
 If counts and percentages occur together, a line chart shows one group at a
 time. Use **Show** to switch groups. The underlying data table still contains
@@ -51,7 +71,19 @@ Percentages use percentage points. For example, 71.0 % is stored as 71.
 Empty cells are missing. Invalid values are marked with their original row.
 A title and source note outside a table can be restored with one click.
 
+For a confidence band, supply an estimate and lower and upper limits on
+the same scale. In **Lines**, select the two limit columns. Missing and
+reversed limits interrupt the shading. Zero Line draws limits you provide.
+
 ## Publishing
+
+**Publication theme** saves a named typeface and accent choice locally.
+Use it on another project in the same browser. Project files carry their
+active settings. **Footnote** puts a separate method note above the source.
+
+Open `examples/gallery.html` to see nine article exports together. Run
+`node scripts/gallery.mjs` to rebuild it from the supplied data and check
+the headlines, layout and phone view in an offline browser.
 
 **Save HTML** produces a file readers can open offline. **Embed in an article**
 gives the HTML for a column on a site that permits inline scripts and styles.
@@ -77,21 +109,26 @@ in the editor. Proprietary project files, hosting, remote feeds, custom
 fonts, collaboration and tracking are outside the scope of this version.
 
 Use the example files in `examples/` as templates. The reader table recognises
-the layout in `all-countries.csv` for its inline charts. Search matches the
+the layout in `all-countries.csv` for its inline charts. On other tables,
+choose a numeric field for shading and two columns for a trend. The line
+uses the numeric fields between them and one scale across all rows.
+**Start order** sets the first sort readers see. Search matches the
 start of a name. Gaps before a series begins are marked separately. The map
-expects a name or country code followed by a number. For custom borders use
+expects a name or country code followed by a number. **Show names where
+they fit** places names on regions with room. Smaller regions are still
+available by keyboard or pointer. For custom borders use
 a GeoJSON FeatureCollection of named Polygon or MultiPolygon features in
 longitude and latitude. Enter four increasing values to divide colours into
 five groups. Equal values share a colour even if group sizes then differ.
 
 ## Limits
 
-- PDF uses standard Helvetica with a Latin character set. Use SVG for text
+- PDF uses standard Helvetica or Times with a Latin character set. Use SVG for text
   outside that set. Pattern fills on maps become solid grey in the PDF.
-- The editor supports one note, one marked stretch and one comparison line
+- The editor supports multiple notes, one marked stretch and one comparison line
   per line or area chart. Put records in time order. Dates and years are
   spaced by elapsed time, and other categories by row position.
-- Text layout reserves conservative widths for common system sans-serif fonts.
+- Text layout reserves conservative widths for common system fonts.
   Inspect unfamiliar scripts, very long labels and dense datasets before publishing.
 - Colour warnings use simulated vision and contrast calculations. They cannot
   replace review by readers using their own assistive technology.
