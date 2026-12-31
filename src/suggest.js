@@ -1,5 +1,7 @@
 import {categoryAxis} from './motion/data.js';
 import {horizontal} from './time.js';
+import {cellUnit,namedUnit,unit,unitKey} from './unit-names.js';
+export {unit};
 
 export const numericField=c=>c.type==='number'||c.type==='percent';
 
@@ -8,13 +10,13 @@ export function across(table){
     table.columns.slice(1).every(c=>/^\d{4}$/.test(c.name)&&numericField(c));
 }
 
-function namedUnit(name){
-  const suffix=name.match(/\(([^)]+)\)$|\[([^\]]+)\]$|,\s*([^,]+)$|(?:^|\s)(°[CF]|mm|cm|km|m|mg|kg|g|kr\.|USD|EUR|DKK|[$€£¥₹])$/);
-  return suffix?.slice(1).find(Boolean)?.trim()||(name.includes('%')?'%':'');
+export function yearsAcross(table){
+  return across(table)&&!categoryAxis(table.columns[0])&&!horizontal(table).time;
 }
 
-export function unit(c){
-  return c.unit||c.currency||(c.type==='percent'?'%':namedUnit(c.name));
+export function rowUnits(table){
+  const explicit=table.columns.slice(1).map(cellUnit).find(Boolean);
+  return table.rows.map(row=>explicit||namedUnit(String(row[0])));
 }
 
 export function panelName(name,symbol){
@@ -32,8 +34,13 @@ export function scalePolicy(table){
   const wide=yearColumns&&!down&&!categoryAxis(columns[0]);
   const time=down||yearColumns;
   const fields=columns.slice(1).filter(numericField);
-  const symbols=wide?rows.map(r=>namedUnit(String(r[0]))||unit(fields[0])):fields.map(unit);
-  const units=new Set(symbols).size>1;
+  const symbols=wide?rowUnits(table):fields.map(unit);
+  // Unlabelled rows provide no evidence of a different unit. Down a
+  // column, however, a share and a plain numeric count cannot share an axis.
+  const keys=new Set(symbols.map(s=>unitKey(s)||s));
+  const countsAndShares=!wide&&keys.has('%')&&keys.has('');
+  keys.delete('');
+  const units=keys.size>1||countsAndShares;
   const indices=fields.map(c=>columns.indexOf(c));
   const peaks=Array(wide?rows.length:fields.length).fill(0);
   for(const [i,row] of rows.entries()){

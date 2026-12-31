@@ -4,6 +4,7 @@ import {range} from './intervals.js';
 import {additionalNotes} from './annotations.js';
 import {languages,language} from './language.js';
 import {numericField,scalePolicy,unit} from './suggest.js';
+import {percentage} from './unit-names.js';
 import {escapeHTML as esc} from './data.js';
 
 import {horizontal} from './time.js';
@@ -69,7 +70,7 @@ export function controls(project,update){
   }
   // Lines can also show just one group through the Numbers/Percentages
   // switch, provided the numeric group itself has a single unit.
-  const numbers=policy.fields.filter(c=>c.type==='number');
+  const numbers=policy.fields.filter(c=>!percentage(c));
   if(!policy.wide&&mixed&&new Set(numbers.map(unit)).size===1){
     allowed.add('lines');
     allowed.add('area');

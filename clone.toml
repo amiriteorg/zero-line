@@ -117,6 +117,12 @@ proof = "node scripts/proof/job4.mjs"  # a command that does the job, and fails 
 shows = ["out/job4/arrows.png", "out/job4/scatter.png", "out/job4/scatter-320.png"]  # the files that it makes, for somebody to look at
 
 [[jobs.mistakes]]
+file = "src/unit-names.js"
+text = "if(suffix) return unitKey(suffix)?suffix:'';"
+instead = "if(suffix) return suffix;"
+why = "A surname, place or other suffix is treated as a measurement"
+
+[[jobs.mistakes]]
 file = "src/comparison.js"
 text = "(b[2]-b[1])-(a[2]-a[1])"
 instead = "(a[2]-a[1])-(b[2]-b[1])"
