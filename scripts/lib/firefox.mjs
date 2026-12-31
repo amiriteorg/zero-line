@@ -25,7 +25,7 @@ const PREFS = {
   'datareporting.policy.dataSubmissionEnabled': false, 'toolkit.telemetry.enabled': false, 'app.update.auto': false, 'app.update.enabled': false,
   'browser.download.folderList': 2, 'browser.download.useDownloadDir': true, 'browser.download.always_ask_before_handling_new_types': false,
   'browser.download.alwaysOpenPanel': false, 'remote.events.async.enabled': true, // clicks and fingers come through the window, as a person's do
-  'pdfjs.disabled': true, 'browser.helperApps.neverAsk.saveToDisk': 'application/pdf,image/png,image/svg+xml,application/json,text/csv,application/octet-stream,application/zip',
+  'pdfjs.disabled': true, 'browser.helperApps.neverAsk.saveToDisk': 'application/pdf,image/png,image/svg+xml,application/json,text/html,text/csv,application/octet-stream,application/zip',
 };
 
 export async function launch({ headless = true } = {}) {

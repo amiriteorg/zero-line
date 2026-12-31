@@ -3,6 +3,8 @@ import {dragNotes} from './notes.js';
 import {readerTable,listenTable} from './table.js';
 import {listenMap} from './map.js';
 import {borders} from './geography.js';
+import {publication} from './publish.js';
+import {inspectLines} from './inspect.js';
 import {grid} from './grid.js';
 import {controls} from './controls.js';
 import {draw} from './draw.js';
@@ -61,6 +63,8 @@ function renderPreview(){
   $('#svg').hidden=table;
   $('#preview').innerHTML=table?readerTable(project,dark):picture();
   if(project.options.kind==='map') listenMap($('#preview'));
+  if(['lines','area'].includes(project.options.kind)) inspectLines($('#preview'),project);
+  if($('#embed').open) snippet();
   if(table) listenTable($('#preview'));
 }
 function update(key,value){
@@ -84,6 +88,17 @@ function renderChart(){
 }
 $('#kind').onchange=e=>update('kind',e.target.value);
 $('#svg').onclick=()=>save('chart.svg',picture(),'image/svg+xml');
+function publish(){
+  return publication(project,borders(project.options));
+}
+function snippet(){
+  $('#snippet').value=publish().embed;
+}
+$('#html').onclick=()=>save('chart.html',publish().html,'text/html');
+$('#embed').ontoggle=()=>{
+  if($('#embed').open) snippet();
+};
+$('#snippet').onfocus=e=>e.target.select();
 function render() {
   grid(project,remember,render);
   renderChart();
