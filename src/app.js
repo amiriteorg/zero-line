@@ -9,7 +9,7 @@ import {notation} from './language.js';
 import {across,suggestion} from './suggest.js';
 import { parseTable, transpose, escapeHTML as esc } from "./data.js";
 import {dragNotes} from './notes.js';
-import {readerTable,listenTable} from './table.js';
+import {searchable,readerTable,listenTable} from './table.js';
 import {listenMap,match} from './map.js';
 import {borders} from './geography.js';
 import {publication} from './publish.js';
@@ -37,14 +37,6 @@ for(const group of document.querySelectorAll('#settings-panel > details')){
 }
 const main=$('main');
 const fit=previewFit($('#preview'),$('#fit'));
-for(const [id,panel] of [['data','data'],['chart','settings']]){
-  const button=$('#fold-'+id);
-  button.onclick=()=>{
-    const folded=main.classList.toggle('fold-'+id);
-    button.textContent=(folded?'Show ':'Hide ')+panel;
-    button.setAttribute('aria-expanded',String(!folded));
-  };
-}
 $('#menu').onclick=()=>{
   const visible=$('#actions').classList.toggle('visible');
   $('#menu').setAttribute('aria-expanded',String(visible));
@@ -74,7 +66,7 @@ function message(text) {
 }
 function newProject(text, name = "Your data") {
   const table = parseTable(text);
-  const chosen=!full&&project?.options.manual?project.options.kind:null;
+  const chosen=project?.options.manual?project.options.kind:null;
   if (project) remember();
   project = { format: "zero-line", version: 1, original: text, corrections: [], table, title: name, subtitle: "", source: "", options: {kind:"lines",percent:table.columns.some(c=>c.type==="percent")} };
   if(full) Object.assign(project.options,{live:true,night:dark});
@@ -94,7 +86,7 @@ function newProject(text, name = "Your data") {
 function refused(reason){
   $('#import-report').replaceChildren();
   $('#restore-excluded').hidden=true;
-  if(full) desk.warn(reason);
+  desk.warn(reason);
   message(reason+' The previous chart is still here.');
 }
 function importData(text) {
@@ -102,7 +94,7 @@ function importData(text) {
     const normal=s=>s.trim().replaceAll('\r\n','\n');
     const sample=Object.keys(examples).find(name=>normal(examples[name])===normal(text));
     if(sample){
-      const chosen=!full&&project?.options.manual&&project.options.kind;
+      const chosen=project?.options.manual&&project.options.kind;
       example(sample,text,chosen);
     }
     else{
@@ -111,7 +103,7 @@ function importData(text) {
       render();
     }
     if(sample) message('Loaded the example with its units and source.');
-    if(full) desk.suggest(project);
+    if(!$('#data-panel').classList.contains('open')) desk.suggest(project);
   } catch (e) {
     refused(e.message);
   }
@@ -127,18 +119,15 @@ function save(name, bytes, type) {
 let dark=!matchMedia('(prefers-color-scheme: light)').matches;
 function theme(){
   document.documentElement.classList.toggle('dark',dark);
-  $('#theme').textContent=dark?'Light mode':'Dark mode';
 }
 theme();
-$('#theme').onclick=()=>{
-  dark=!dark;
-  theme();
-  renderPreview();
-};
 let active;
-function layout(value){
-  full=value;
-  document.body.classList.toggle('studio',full);
+function setSize(value){
+  full=!value;
+  if(value) width=value;
+  $('#print-size').value=String(value);
+  main.classList.toggle('sized',!full);
+  document.querySelectorAll('[data-width]').forEach(btn=>btn.setAttribute('aria-pressed',String(+btn.dataset.width===value)));
   $('#preview').toggleAttribute('data-full',full);
   $('#preview').style.width=full?'100%':width+'px';
   fit();
@@ -155,11 +144,12 @@ const desk=studio({
   scene:()=>active?.current,
   plan:()=>active?.plan,
   project:()=>project,
-  switchLayout(value){
-    layout(value);
-    if(full) Object.assign(project.options,{live:true,night:dark});
-    else delete project.options.live;
-    render();
+  addNote(entry){
+    remember();
+    const o=project.options;
+    if(!o.note) Object.assign(o,entry);
+    else (o.notes??=[]).push(entry);
+    renderChart();
   }
 });
 function picture(transparent=false){
@@ -182,7 +172,7 @@ function renderPreview(){
   $('#pictures').hidden=table;
   $('#resolution').value=project.options.resolution||1;
   $('#transparent').checked=!!project.options.transparent;
-  $('#pdf').hidden=moving;
+  $('#pdf').hidden=false;
   if(plan) active=player($('#preview'),plan,project.options.night!==false,previous);
   else if(moving) $('#preview').textContent=kinds[project.options.kind]||'Choose a type that fits this table.';
   else $('#preview').innerHTML=table?readerTable(project,dark):picture();
@@ -191,8 +181,9 @@ function renderPreview(){
   if(!moving&&['lines','area'].includes(project.options.kind)) inspectLines($('#preview'),project);
   if($('#embed').open) snippet();
   if(table) listenTable($('#preview'));
+  if(plan&&plan.data.kind==='table') searchable($('#preview'),project,dark);
   $('#redo').disabled=!future.length;
-  if(full) desk.refresh(project,empty);
+  desk.refresh(project,empty);
   keep(snapshot());
 }
 function update(key,value){
@@ -203,7 +194,7 @@ function update(key,value){
   if(key==='kind') o.manual=true;
   if(key==='focus') delete o.highlight;
   if(key==='highlight') delete o.focus;
-  if(full&&key==='night'){
+  if(key==='night'){
     dark=value;
     theme();
   }
@@ -217,7 +208,10 @@ function update(key,value){
     delete o.reference;
   }
   if(key==="geo") o.region="custom";
-  if(key==='band') [o.from,o.to]=value;
+  if(key==='band'){
+    o.shade=true;
+    [o.from,o.to]=value;
+  }
   if(o.shade){
     o.from??=0;
     o.to??=project.table.rows.length-1;
@@ -231,7 +225,7 @@ function renderChart(){
     project.options.live=true;
     dark=project.options.night??dark;
     theme();
-  }
+  }else delete project.options.live;
   $('#kind').value=project.options.kind||'lines';
   controls(project,update);
   themes(project,update);
@@ -260,6 +254,7 @@ $('#pdf').onclick=()=>{
   try{
     save('chart.pdf',pdf(picture()),'application/pdf');
   }catch(error){
+    desk.warn('Could not save this PDF. '+error.message);
     message('Could not save this PDF. '+error.message);
   }
 };
@@ -278,7 +273,6 @@ function render() {
   $("#footnote").value = project.footnote||"";
   $("#source").value = project.source;
   $("#undo").disabled = !history.length;
-  $('[data-run="undo"]').disabled=!history.length;
 }
 $("#example").innerHTML = Object.keys(examples).map((k) => '<option value="' + k + '">' + esc(titles[k] || k) + "</option>").join("");
 function example(name,text=examples[name],chosen) {
@@ -403,14 +397,12 @@ for (const [id, key] of [["chart-title", "title"], ["chart-subtitle", "subtitle"
   project[key] = e.target.value;
   renderPreview();
 };
-document.querySelectorAll("[data-width]").forEach((btn) => btn.onclick = () => {
-  width = +btn.dataset.width;
-  $("#preview").style.width = width + "px";
-  fit();
-
-  document.querySelectorAll("[data-width]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-  renderPreview();
-});
+function resizePlot(n){
+  setSize(n);
+  renderChart();
+}
+$('#print-size').onchange=e=>resizePlot(+e.target.value);
+document.querySelectorAll('[data-width]').forEach(btn=>btn.onclick=()=>resizePlot(+btn.dataset.width));
 function openProject(p,restoring=false){
   desk.close();
   if([320,600,900].includes(p.view?.width)){
@@ -418,15 +410,15 @@ function openProject(p,restoring=false){
     dark=!!p.view.dark;
     theme();
   }
-  layout(p.view?.studio===true);
-  document.querySelectorAll('[data-width]').forEach(btn=>btn.setAttribute('aria-pressed',String(+btn.dataset.width===width)));
+  setSize(p.view?.studio||p.options.live||!p.view?0:width);
   project=p;
   render();
 }
+document.body.classList.add('studio');
 const saved=recover();
 if(saved) openProject(saved,true);
 else{
-  layout(true);
+  setSize(0);
   example('wind-and-solar-by-year.csv');
 }
 document.body.classList.add("ready");

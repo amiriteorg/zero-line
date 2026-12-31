@@ -17,6 +17,7 @@ function show(index,w,h,night,time,mode=0,grow=1,phase=.5,focus,playing=false){
   const plan=plans[index];
   const state={time:time*(plan.data.years.length-1),night,mode,grow,phase,focus,playing};
   const scene=frame(plan,w,h,state);
+  if(canvas.height!==scene.h) canvas.height=scene.h;
   paint(ctx,scene);
   view.scene=scene;
 }

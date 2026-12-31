@@ -78,6 +78,21 @@ export function readerTable(project,dark){
     ${project.source?'<p>'+copy.source+': '+esc(project.source)+'</p>':''}</div>`;
 }
 
+export function searchable(area,project,dark){
+  const details=document.createElement('details');
+  const summary=document.createElement('summary');
+  const body=document.createElement('div');
+  summary.textContent='Search and sort rows';
+  body.innerHTML=readerTable(project,dark);
+  details.className='search-table';
+  details.append(summary,body);
+  area.append(details);
+  listenTable(body);
+  details.ontoggle=()=>{
+    if(details.open) body.querySelector('input[type=search]').focus();
+  };
+}
+
 export function listenTable(root){
   const find=s=>root.querySelector(s);
   const copy=labels(find(".reader").lang);

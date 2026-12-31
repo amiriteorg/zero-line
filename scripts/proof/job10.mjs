@@ -75,7 +75,7 @@ await proof(10,'Images and print',async({p,b,check,out,gallery})=>{
   check(note?.text===footnote&&+note.y<+credit.y&&words.includes(footnote)&&(await file(p,'html')).includes(footnote),'separate footnote precedes the source and survives SVG, PDF and HTML export');
   await gallery('pictures');
   await p.type('[data-cell="1:1"]','11.7');
-  await p.click('#theme');
+  await p.click('#switch-paper');
   await p.click('#draft');
   const saved=await file(p,'save-project');
   const path=resolve(out('project.json',saved));
@@ -99,7 +99,7 @@ await proof(10,'Images and print',async({p,b,check,out,gallery})=>{
   try{
     browser.downloads=b.downloads;
     await browser.send('Browser.setDownloadBehavior',{behavior:'allowAndName',downloadPath:b.downloads,eventsEnabled:true});
-    const second=await openPage(browser,{layout:'print'});
+    const second=await openPage(browser,{panels:true,printWidth:600});
     check(await reopen(second)&&!second.errors.length&&!second.outside().length,'second browser reproduces the saved project and drawing',browser.name);
   }finally{await browser.close()}
 });

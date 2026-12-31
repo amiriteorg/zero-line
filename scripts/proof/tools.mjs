@@ -10,14 +10,17 @@ export const points=el=>el.points.trim().split(/\s+/).map(pair=>pair.split(',').
 export const tags=(svg,tag,cls)=>[...svg.matchAll(new RegExp('<'+tag+' ([^>]+)>([^<]*)','g'))].map(m=>({
   text:m[2],...Object.fromEntries([...m[1].matchAll(/([\w:-]+)="([^"]*)"/g)].map(a=>[a[1],a[2]]))
 })).filter(t=>!cls||t.class===cls);
-export const size=(p,width,height=900)=>p.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+export async function size(p,width,height=900){
+  await p.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+  await p.eval('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
+}
 export const width=(p,n)=>p.click('[data-width="'+n+'"]');
 export async function proof(n,title,run){
   const t=checker('Job '+n+' — '+title);
   const b=await startBrowser();
   const out=(name,data)=>save('out/job'+n+'/'+name,data);
   try{
-    const p=await openPage(b,{width:1280,height:800,layout:'print'});
+    const p=await openPage(b,{width:1280,height:800,panels:true,printWidth:600});
     const shot=async name=>out(name+'.png',await p.screenshot());
     async function gallery(name){
       const samples=[];
@@ -26,7 +29,7 @@ export async function proof(n,title,run){
           await width(p,w);
           samples.push(await p.eval("document.querySelector('#preview').innerHTML"));
         }
-        await p.click('#theme');
+        await p.click('#switch-paper');
       }
       const css=await p.eval("document.querySelector('style').textContent");
       const path=out(name+'-views.html',`<!doctype html><meta charset="utf-8"><style>${css}

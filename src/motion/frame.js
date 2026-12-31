@@ -1,3 +1,4 @@
+import {range} from '../intervals.js';
 import {geographic,regions} from './regions.js';
 import {table} from './table.js';
 import {columns} from './columns.js';
@@ -27,7 +28,10 @@ export function prepare(project){
     const rank=i=>fuels.indexOf(data.series[i].name);
     energy.sort((i,j)=>rank(i)-rank(j));
   }
-  const scale=domain(data.series.flatMap(s=>s.values||[]));
+  const values=data.series.flatMap(s=>s.values||[]);
+  if(data.interval) values.push(...project.table.rows.flatMap(row=>range(row,project.options)));
+  if(['lines','area'].includes(data.kind)) values.push(project.options.reference);
+  const scale=domain(values);
   const requested=project.options.highlight;
   const chosen=data.series.findIndex(s=>s.name===requested||!requested&&s.column!=null&&s.column===project.options.focus);
   const change=i=>data.series[i].values.at(-1)-data.series[i].values[0];

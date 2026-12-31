@@ -40,7 +40,7 @@ const find = (what) => (what.startsWith('text=')
   ? `[...document.querySelectorAll('button, summary')].find((x) => x.offsetParent && x.textContent.trim().startsWith(${JSON.stringify(what.slice(5))}))`
   : `document.querySelector(${JSON.stringify(what)})`);
 
-export async function openPage(b, { width = 1400, height = 1000, url, layout } = {}) {
+export async function openPage(b, { width = 1400, height = 1000, url, panels, printWidth } = {}) {
   const p = await b.newPage();
   p.errors = [];
   b.on((m) => { if (m.sessionId === p.sessionId && m.method === 'Runtime.exceptionThrown') p.errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); });
@@ -130,7 +130,16 @@ export async function openPage(b, { width = 1400, height = 1000, url, layout } =
   });
   /** Requests that went to anywhere but the page's own file. */
   p.outside = () => p.requests.filter((r) => !/^(file|blob|data):/.test(r.url)).map((r) => r.url);
-  if(layout==='print'&&await p.eval("document.body.classList.contains('studio')")) await p.click('#fixed-layout');
+  if(panels){
+    for(const id of ['show-data','show-settings']){
+      if(await p.eval('document.getElementById("'+id+'").getAttribute("aria-expanded")==="false"')) await p.click('#'+id);
+    }
+  }
+  if(printWidth){
+    await p.click('#quick-export');
+    await p.choose('#print-size',printWidth+' px');
+    await p.key('Escape');
+  }
   return p;
 }
 

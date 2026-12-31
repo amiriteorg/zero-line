@@ -3,11 +3,11 @@ export function previewFit(article,button){
   const toolbar=article.previousElementSibling;
   let actual=false;
   function refresh(){
-    if(document.body.classList.contains('studio')){
+    if(article.hasAttribute('data-full')){
       article.style.zoom=1;
       return;
     }
-    const available=toolbar.clientWidth;
+    const available=Math.floor(toolbar.getBoundingClientRect().width)-1;
     const natural=parseInt(article.style.width);
     const fit=Math.min(1,available/natural);
     const scale=actual?1:fit;

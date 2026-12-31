@@ -50,7 +50,7 @@ async function drawings(){
 }
 
 async function editor(){
-  const p=await openPage(b,{layout:'print'});
+  const p=await openPage(b,{panels:true});
   for(const [i,name] of labels.entries()){
     await p.choose('#example',names[i]);
     await p.choose('#kind',name);

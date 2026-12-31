@@ -102,3 +102,32 @@ body.studio{
 @media(prefers-reduced-motion:reduce){
   .studio #settings-panel,.studio #data-panel{transition:none}
 }
+
+.studio #studio-bar{flex-wrap:nowrap;background:var(--paper)}
+.studio #exports label{padding:8px 10px 12px;border-bottom:1px solid var(--border)}
+.studio .tool button[hidden]{display:none}
+.studio .stage{height:calc(100dvh - var(--bar) - var(--desk) - var(--tray,0px));overflow:auto}
+.studio .sized .stage>.row{display:flex;padding:5px 8px;border-bottom:1px solid var(--border)}
+.studio .sized #preview{margin:12px auto;height:auto;min-height:0;padding:0;display:block}
+.studio #preview .reader{width:100%;justify-self:stretch}
+.studio #preview:not(.moving):has(.reader){padding:0;display:block;overflow:auto;color:var(--ink)}
+.studio #studio-bar #actions{gap:0}
+.studio .tool{z-index:7}
+.studio #exports{width:242px}
+@media(min-width:981px){
+  .studio main{display:flex;align-items:stretch}
+  .studio .stage{flex:1}
+  .studio #data-panel,.studio #settings-panel{
+    position:relative;inset:auto;display:none;transform:none;width:clamp(282px,24vw,365px);
+    height:calc(100dvh - var(--bar) - var(--desk));max-height:none;box-shadow:none;
+    border-radius:0;border-width:0 1px 0 0;padding-top:0;transition:none;
+  }
+  .studio #settings-panel{border-width:0 0 0 1px}
+  .studio #data-panel.open,.studio #settings-panel.open{display:block}
+  .studio #data-panel>.row:first-child,.studio #settings-panel>.row:first-child{top:0}
+  .studio #data-panel .grid-wrap{max-height:52vh}
+}
+@media(max-width:980px){
+  .studio #studio-bar #actions{z-index:8}
+  .studio #studio-bar #actions button{display:block;text-align:left}
+}

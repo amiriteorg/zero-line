@@ -11,10 +11,10 @@ import {map} from './map.js';
 export function draw(project,w=600,dark=false,options={}){
   const {title,subtitle,source,table,options:o}=project;
   const {rows,columns}=table;
-  const ink=dark?'#f1f3f5':'#161b23';
-  const muted=dark?'#bcc5d0':'#505c69';
-  const grid=dark?'#414852':'#dde1e6';
-  const bg=dark?'#171b21':'#ffffff';
+  const ink=dark?'#f1f0ec':'#18181b';
+  const muted=dark?'#aaaab1':'#636369';
+  const grid=dark?'#303035':'#dedbd3';
+  const bg=dark?'#0b0b0d':'#fbf9f4';
   const colors=seriesColors(columns,dark,o.theme);
   const color=i=>{
     const chosen=o.colors?.[i];
@@ -49,7 +49,7 @@ export function draw(project,w=600,dark=false,options={}){
   if(source) paragraph(labels(language(project)).source+': '+source,12,muted);
   const h=top+pad;
   const background=options.transparent?'':`<rect width="${w}" height="${h}" fill="${bg}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="${o.theme?.serif?'Times New Roman, Times, serif':'Arial, Helvetica, sans-serif'}" role="img" aria-label="${esc(title)}">${background}${parts.join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="${o.theme?.serif?'Times New Roman, Times, serif':'Host Grotesk, Arial, Helvetica, sans-serif'}" role="img" aria-label="${esc(title)}">${background}${parts.join('')}</svg>`;
 }
 
 function lines(ctx){
@@ -108,7 +108,7 @@ function lines(ctx){
     const handle=id=>`tabindex="0" data-move="${id}" class="${id}"`;
     if(!small&&o.band){
       const [a,b]=o.band;
-      add(`<rect ${handle('band')} x="${round(x(a))}" y="${y0}" width="${round(x(b)-x(a))}" height="${height}" fill="${color(1)}" opacity=".14"/>`);
+      add(`<rect ${handle('band')} x="${round(Math.min(x(a),x(b)))}" y="${y0}" width="${round(Math.abs(x(b)-x(a)))}" height="${height}" fill="${color(1)}" opacity=".14"/>`);
     }
     if(interval) paintIntervals(ctx,x,y,color(series[0]?.i||1));
     if(small) group[0].heading.forEach((s,i)=>text(x0,y0-heading+2+i*18,s,color(group[0].i),'start',13,'font-weight="bold"'));

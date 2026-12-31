@@ -1,3 +1,4 @@
+import {guides} from './guides.js';
 import {at,mix} from './data.js';
 import {distribute,width,wrap} from './scene.js';
 import {grid,ink} from './axes.js';
@@ -45,7 +46,7 @@ function paths(f,i,x,y,base,small=false){
     }
     const last=s.values[j-1];
     const segment=Number.isFinite(last)?[x(j-1),y(last)]:null;
-    f.target(...p,i,s.name,v,{time:end?j:undefined,segment});
+    f.target(...p,i,s.name,v,{time:end?j:undefined,segment,observation:data.order?.[j]});
   }
   flush();
   let last=Math.floor(now);
@@ -60,6 +61,7 @@ function paths(f,i,x,y,base,small=false){
 export function lines(f){
   const {c,data,plan,phone,grow}=f;
   const space=phone?Math.min(108,f.w*.29):Math.min(210,f.w*.22);
+  const annotate=guides(f);
   const gap=phone?7:9;
   const labels=data.series.map((s,i)=>{
     const lit=f.focus===i;
@@ -67,9 +69,10 @@ export function lines(f){
     const names=wrap(s.name,space-14,size);
     return {size,names,height:names.length*(size+3)+(lit?21:0)};
   });
-  room(f,labels.reduce((h,r)=>h+r.height+gap,0));
+  room(f,Math.max(145,labels.reduce((h,r)=>h+r.height+gap,0)));
   f.right-=space;
   const {left,y}=grid(f,plan.scale);
+  annotate(left,y);
   f.baseline=left;
   const x=j=>mix(left,f.right,at(data.positions,j)??0);
   const position=v=>mix(y(0),y(v),grow);

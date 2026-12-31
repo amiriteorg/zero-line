@@ -63,7 +63,7 @@ export function audit(project,update){
       label.append(field);
       panel.append(label);
       if(!/^#[a-f0-9]{6}$/i.test(c)) return;
-      if(contrast(c,'#ffffff')<4.5||contrast(night[i],'#171b21')<4.5) issues.push('Low contrast for '+name+'.');
+      if(contrast(c,'#fbf9f4')<4.5||contrast(night[i],'#0b0b0d')<4.5) issues.push('Low contrast for '+name+'.');
       for(let j=0;j<i;j++){
         const custom=o.colors?.[i+1]||o.colors?.[j+1];
         if(!custom&&o.focus&&[i+1,j+1].every(k=>k!==o.focus)) continue;

@@ -43,7 +43,7 @@ await proof(9,'Accessibility',async({p,check,out,shot,gallery})=>{
       const marks=kind==='Lines'?tags(svg,'polyline','series').map(t=>t.stroke):tags(svg,'rect','bar').map(t=>t.fill);
       check(marks.length===(kind==='Lines'?8:27)&&marks.every(c=>contrast(c,bg)>=3)&&tags(svg,'text').every(t=>contrast(t.fill,bg)>=4.5),kind+' against '+bg+', marks at least 3 and text at least 4.5');
       if(kind==='Lines') check(new Set(marks).size===8&&marks[0]!==marks[1]&&!marks.includes('#ff0000'),'eight distinct colours after repair');
-      await p.click('#theme');
+      await p.click('#switch-paper');
     }
     if(kind==='Lines') await gallery('checked');
   }

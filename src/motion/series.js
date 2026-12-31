@@ -48,14 +48,14 @@ function lines(table,fields){
   const axis=horizontal(table);
   const order=table.rows.map((_,j)=>j).sort((a,b)=>axis.at(a)-axis.at(b));
   const series=fields.map(c=>({name:c.name,column:c.i,values:order.map(j=>table.rows[j][c.i])}));
-  return {years:[null],labels:order.map(j=>axis.dates&&table.rawRows?.[j]?.[0]||axis.label(j)),positions:order.map(axis.at),series,measure:fields[0]};
+  return {years:[null],order,labels:order.map(j=>axis.dates&&table.rawRows?.[j]?.[0]||axis.label(j)),positions:order.map(axis.at),series,measure:fields[0]};
 }
 
 export function ordinary({options,table}){
   const {kind}=options;
   if(!Object.hasOwn(types,kind)) return;
   const {columns,rows}=table;
-  const {lines:fields}=measures({table,options});
+  const {lines:fields,interval}=measures({table,options});
   const all=columns.map((c,i)=>({...c,i})).filter(c=>c.i&&['number','percent'].includes(c.type));
   if(!all.length) return;
   const timeline=seriesTable(table);
@@ -78,6 +78,7 @@ export function ordinary({options,table}){
   }else if(annual&&(list||['bars','map','vertical','table'].includes(kind)||compare)){
     data=timeline;
     if(!wide){
+      data.order=rows.map((_,j)=>j).sort((a,b)=>rows[a][0]-rows[b][0]);
       const ids=fields.map(c=>c.name);
       data.series=data.series.filter(s=>ids.includes(s.name));
       data.series.forEach((s,i)=>s.column=fields[i].i);
@@ -108,6 +109,7 @@ export function ordinary({options,table}){
   const percent=options.percent||data.measure.type==='percent'||data.measure.name.includes('%')||wide&&columns[2]?.name.includes('%');
   data.unit=data.measure.currency||data.measure.unit||(percent?'%':'');
   data.digits=Math.max(0,...(wide?all.filter(c=>year(c.name)):fields).map(c=>c.digits||0));
+  data.interval=interval;
   data.fields??=fields;
   data.kind=kind;
   return data;

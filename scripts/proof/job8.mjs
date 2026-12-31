@@ -77,7 +77,7 @@ async function checkArticle(p,b,check,out,saved,html){
     const dark=html.replace('<figure class="zero-line"','<figure style="color-scheme:dark" class="zero-line"');
     await p.goto(pathToFileURL(out('dark.html',dark)).href);
   }
-  await p.waitFor(`document.querySelector('svg rect')?.getAttribute('fill')==='#171b21'`);
+  await p.waitFor(`document.querySelector('svg rect')?.getAttribute('fill')==='#0b0b0d'`);
   check(await p.eval(`new Set([...document.querySelectorAll('.series')].map(e=>e.getAttribute('stroke'))).size>1&&document.querySelectorAll('.name').length===8`),'dark chart keeps the highlight and all eight direct labels');
   await shot('dark');
   // Use a separate page for the deliberate browser policy violation.

@@ -26,9 +26,10 @@ export function publication(project,features){
     rawRows:table.columns[0].type==='date'?table.rawRows.map(row=>[row[0]]):undefined},features};
   const json=JSON.stringify(data).replaceAll('<','\\u003c');
   const moving=live(options);
-  const css=moving?MOTION_CSS+MOTION_FONTS:READER_CSS;
+  const css=moving?MOTION_CSS+MOTION_FONTS+(options.kind==='table'?READER_CSS:''):READER_CSS;
   const script=moving?MOTION_READER:READER;
-  const fallback=moving?'<noscript><style>.zero-line .alternative{position:static;width:auto;height:auto;clip-path:none;overflow:auto}</style></noscript>':
+  const inert=moving&&['lines','area'].includes(options.kind)?draw(project,600,false):'';
+  const fallback=moving?'<noscript>'+inert+'<style>.zero-line .alternative{position:static;width:auto;height:auto;clip-path:none;overflow:auto}</style></noscript>':
     options.kind==='table'?readerTable(project,false):draw(project,600,false,{features});
   const embed=`<figure class="zero-line"><style>${css}</style><div class="image">${fallback}</div>${alternative(data)}<script type="application/json">${json}</script><script>${script}</script></figure>`;
   const html=`<!doctype html><html lang="${language(project)}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'"><title>${esc(title)}</title>${moving?'<meta name="description" content="'+esc([options.description||title,interpolation].join(' '))+'">':''}<body style="margin:0">${embed}</body></html>`;

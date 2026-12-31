@@ -19,11 +19,10 @@ const cases=[
 ];
 const b=await startBrowser();
 try{
-  const p=await openPage(b,{layout:'print'});
+  const p=await openPage(b,{panels:true});
   for(const [sample,name,role,count] of cases){
     await p.choose('#example',sample);
     await p.choose('#kind',name);
-    await p.click('#live');
     const svg=await file(p);
     let marks=svg.split('class="'+role+'"').length-1;
     if(name==='Small multiples'){

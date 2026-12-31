@@ -12,7 +12,7 @@ if(!pages.length) throw Error('Provide paths to previous builds.');
 const {check,done}=checker('Previously saved projects');
 const browser=await startBrowser();
 try{
-  const p=await openPage(browser,{width:1280,height:800});
+  const p=await openPage(browser,{width:1280,height:800,panels:true});
   for(const [index,path] of pages.entries()){
     const width=[900,600,320][index%3];
     const title='Earlier chart '+(index+1);
@@ -24,6 +24,9 @@ try{
     await old.click('#colour-settings summary');
     await old.type('#color-1',chosen);
     await old.type('[data-cell="1:1"]','13.5');
+    await old.click('#annotations summary');
+    await old.choose('#anchor','2017');
+    await old.type('#note','A saved note');
     const before=await file(old,'save-project');
     const original=JSON.parse(before);
     const filename=resolve(save('out/reopen/'+index+'.json',before));
@@ -37,9 +40,9 @@ try{
     check(isDeepStrictEqual(after.table.rows,original.table.rows)&&isDeepStrictEqual(after.corrections,original.corrections)&&
       isDeepStrictEqual(after.table.columns.map(c=>c.name),original.table.columns.map(c=>c.name)),title+' retains every number, name and correction');
     const drawing=await file(p);
-    check(drawing.includes(title)&&drawing.includes(chosen)&&Number(tags(drawing,'svg')[0].width)===width&&
+    check(drawing.includes(title)&&drawing.includes(chosen)&&drawing.includes('A saved note')&&after.options.anchor===17&&drawing.includes('Host Grotesk')&&Number(tags(drawing,'svg')[0].width)===width&&
       isDeepStrictEqual(after.view,original.view)&&isDeepStrictEqual(after.options.colors,original.options.colors),title+' saved drawing keeps title, size and chosen colour');
-    await p.click('#studio-layout');
+    check(await p.eval("document.querySelector('#show-settings').offsetWidth>0&&!document.querySelector('#fixed-layout')"),title+' opens in the current editor');
   }
   check(!p.errors.length&&!p.outside().length,'no errors or external requests',p.errors.join(', '));
 }finally{await browser.close()}

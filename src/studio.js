@@ -1,3 +1,4 @@
+import {printPlot} from './print-tools.js';
 import {prepare,frame} from './motion/frame.js';
 import {paint} from './motion/canvas.js';
 import {selectPoint,width} from './motion/scene.js';
@@ -5,7 +6,6 @@ import {choices,seriesTable} from './motion/data.js';
 import {suggestion,numericField} from './suggest.js';
 
 const $=s=>document.querySelector(s);
-const editor=()=>document.body.classList.contains('studio');
 const label=kind=>[...$('#kind').options].find(o=>o.value===kind)?.textContent||kind;
 
 function suggestions(project){
@@ -67,8 +67,33 @@ function button(text,action){
   return el;
 }
 
-export function studio({scene,plan,project,update,importData,switchLayout,removeCaptions}){
+export function studio({scene,plan,project,update,importData,addNote,removeCaptions}){
+  const wide=matchMedia('(min-width:981px)');
+  const panels=new Map();
   let panel,trigger,timer;
+  function dock(el,source){
+    const show=!el.classList.contains('open');
+    el.classList.toggle('open',show);
+    source.setAttribute('aria-expanded',String(show));
+    try{sessionStorage.setItem('zero-line/'+el.id,String(show))}catch{ /* Private session */ }
+    if(show){
+      panels.set(el,source);
+      el.querySelector('button').focus({preventScroll:true});
+    }else{
+      panels.delete(el);
+      source.focus({preventScroll:true});
+    }
+  }
+  let docked=[];
+  wide.onchange=()=>{
+    close();
+    if(!wide.matches){
+      docked=[...panels.entries()];
+      for(const [el,source] of docked) dock(el,source);
+    }else{
+      for(const [el,source] of docked) dock(el,source);
+    }
+  };
   const edit=$('#edit-mark');
   const preview=$('#preview');
   const cards=$('#previews');
@@ -99,7 +124,14 @@ export function studio({scene,plan,project,update,importData,switchLayout,remove
     timer=setTimeout(()=>$('#notice').textContent='',5000);
   }
   document.addEventListener('keydown',e=>{
-    if(!editor()||!panel) return;
+    if(!panel&&e.key==='Escape'&&panels.size){
+      const last=[...panels.keys()].at(-1);
+      const el=e.target.closest('aside,section');
+      const target=panels.has(el)?el:last;
+      dock(target,panels.get(target));
+      return;
+    }
+    if(!panel) return;
     if(e.key==='Escape'){
       e.preventDefault();
       close(true);
@@ -117,20 +149,25 @@ export function studio({scene,plan,project,update,importData,switchLayout,remove
     if(!panel||panel.contains(e.target)||trigger?.contains(e.target)) return;
     close();
   });
-  for(const el of document.querySelectorAll('[data-dismiss]')) el.onclick=()=>close(true);
+  for(const el of document.querySelectorAll('[data-dismiss]')) el.onclick=()=>{
+    const parent=el.closest('section,aside');
+    if(panels.has(parent)) dock(parent,panels.get(parent));
+    else close(true);
+  };
   for(const el of document.querySelectorAll('[data-run]')){
     el.onclick=()=>{
       const id=el.dataset.run;
       if(panel?.classList.contains('tool')||id==='start-again') close();
       $('#'+id).click();
-      if(['html','svg','png','save-project'].includes(id)) warn('Download started.');
+      if(['html','svg','png','pdf','save-project'].includes(id)) warn('Download started.');
     };
   }
   function refresh(p,empty){
-    $('#switch-paper').textContent=p.options.night===false?'Night':'Paper';
+    $('#switch-paper').textContent=document.documentElement.classList.contains('dark')?'Paper':'Night';
     $('#show-types').textContent=label(p.options.kind);
     for(const el of document.querySelectorAll('[data-run]')) el.disabled=$('#'+el.dataset.run).disabled;
     $('#quick-export').disabled=empty;
+    for(const el of document.querySelectorAll('#exports [data-run]')) el.hidden=$('#'+el.dataset.run).hidden||!!$('#'+el.dataset.run).closest('[hidden]');
     if(empty) warn(preview.textContent);
     if(panel===cards) suggest(p);
     $('#choose-highlight')?.remove();
@@ -152,17 +189,16 @@ export function studio({scene,plan,project,update,importData,switchLayout,remove
     const menu=$('#kind');
     if(empty&&panel!==$('#settings-panel')) menu.closest('details').open=true;
   }
-  function toggle(e){
-    close();
-    switchLayout(e.target.id==='studio-layout');
-  }
-  $('#fixed-layout').onclick=toggle;
-  $('#studio-layout').onclick=toggle;
-  $('#switch-paper').onclick=()=>update('night',project().options.night===false);
+  $('#switch-paper').onclick=()=>update('night',!document.documentElement.classList.contains('dark'));
   for(const [id,target] of [['show-data','data-panel'],['show-settings','settings-panel'],['quick-export','exports']]){
     const source=$('#'+id);
     const el=$('#'+target);
     source.onclick=()=>{
+      if(wide.matches&&id!=='quick-export'){
+        close();
+        dock(el,source);
+        return;
+      }
       if(show(el,source)){
         el.scrollTop=0;
         const focus=()=>{
@@ -173,7 +209,15 @@ export function studio({scene,plan,project,update,importData,switchLayout,remove
       }
     };
   }
-  $('#example').addEventListener('change',()=>close());
+  for(const id of ['show-data','show-settings']){
+    const source=$('#'+id);
+    try{
+      if(wide.matches&&sessionStorage.getItem('zero-line/'+source.getAttribute('aria-controls'))==='true') source.click();
+    }catch{ /* The first screen needs no storage. */ }
+  }
+  $('#example').addEventListener('change',()=>{
+    if(!wide.matches) close();
+  });
   $('#paste-start').onclick=e=>{
     if(show($('#quick-paste'),e.currentTarget)) $('#clipboard').focus();
   };
@@ -182,7 +226,7 @@ export function studio({scene,plan,project,update,importData,switchLayout,remove
     if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)) $('#use-clipboard').click();
   };
   document.addEventListener('paste',e=>{
-    if(!editor()||e.target!==$('#clipboard')&&e.target.closest('input,textarea,select,[contenteditable]')) return;
+    if(e.target!==$('#clipboard')&&e.target.closest('input,textarea,select,[contenteditable]')) return;
     const text=e.clipboardData?.getData('text/plain');
     if(!text) return;
     e.preventDefault();
@@ -297,23 +341,92 @@ export function studio({scene,plan,project,update,importData,switchLayout,remove
     pin(e.currentTarget.getBoundingClientRect().left,innerHeight);
     select.focus();
   };
+  function surface(event){
+    if(event.target.tagName==='CANVAS'){
+      const box=preview.querySelector('canvas').getBoundingClientRect();
+      return {box,f:scene()};
+    }
+    const svg=event.target.closest('svg');
+    if(!svg||event.target.closest('[data-move]')) return {};
+    return {box:{left:0,top:0},f:printPlot(svg,project())};
+  }
+  let drag,marked=false;
+  preview.addEventListener('pointerdown',event=>{
+    marked=false;
+    const {box,f}=surface(event);
+    if(!f?.plot) return;
+    const y=event.clientY-box.top;
+    if(y<f.bottom-11||y>f.bottom+32) return;
+    event.target.setPointerCapture(event.pointerId);
+    const {left,right,axis}=f.plot;
+    drag={x:event.clientX,at:x=>axis.nearest((x-box.left-left)/(right-left))};
+  });
+  preview.addEventListener('pointercancel',()=>drag=null);
+  preview.addEventListener('pointerup',event=>{
+    if(!drag) return;
+    const {x,at}=drag;
+    drag=null;
+    if(Math.abs(x-event.clientX)<5) return;
+    marked=true;
+    update('band',[at(x),at(event.clientX)]);
+  });
+  function noteEditor(anchor,noteSeries){
+    edit.replaceChildren();
+    const label=document.createElement('label');
+    label.textContent='Note';
+    const input=document.createElement('input');
+    input.id='quick-note';
+    label.append(input);
+    function save(){
+      const note=input.value.trim();
+      if(!note) return;
+      close();
+      addNote({anchor,noteSeries,note});
+    }
+    input.onkeydown=e=>{
+      if(e.key==='Enter') save();
+    };
+    edit.append(label,button('Save note',save));
+    input.focus();
+  }
   preview.addEventListener('click',event=>{
-    if(!editor()||event.target.tagName!=='CANVAS') return;
-    const f=scene();
-    const box=preview.querySelector('canvas').getBoundingClientRect();
+    if(marked) return;
+    const {box,f}=surface(event);
+    if(!f) return;
     const x=event.clientX-box.left,y=event.clientY-box.top;
     const text=textAt(f,x,y);
     if(text?.role==='title'){
       headline(event.clientX,event.clientY);
       return;
     }
-    const axis=['tick','axis','year'].includes(text?.role)||Math.abs(y-f.bottom)<10;
+    const axis=event.target.matches('.xtick,.ytick')||['tick','axis','year'].includes(text?.role)||Math.abs(y-f.bottom)<10;
     const hit=selectPoint(f.targets,x,y);
     const index=text?.record?.[0]??hit?.index;
     const series=f.data.series[index]||f.data.series.find(s=>s.name===text?.label);
     if(!axis&&!series&&!hit) return;
     edit.replaceChildren();
     if(axis){
+      if(f.plot){
+        const label=document.createElement('label');
+        label.textContent='Comparison value';
+        const input=document.createElement('input');
+        input.id='quick-reference';
+        input.type='number';
+        input.step='any';
+        input.value=project().options.reference??'';
+        label.append(input);
+        function apply(){
+          close();
+          update('reference',input.value===''?null:+input.value);
+        }
+        input.onkeydown=e=>{
+          if(e.key==='Enter') apply();
+        };
+        edit.append(label,button('Apply comparison line',apply));
+        const hint=document.createElement('p');
+        hint.textContent='Drag along the bottom axis to mark a range.';
+        edit.append(hint);
+      }
       for(const id of ['decimals','numbers','percent']){
         const field=$('#'+id);
         if(!field) continue;
@@ -336,13 +449,19 @@ export function studio({scene,plan,project,update,importData,switchLayout,remove
       caption.textContent=name;
       edit.append(caption,button('Highlight',()=>{
         close();
-        if(parts&&!f.data.fieldsFromRows) update('stackFocus',f.data.fields[index].i);
+        if(series?.column) update('focus',series.column);
+        else if(parts&&!f.data.fieldsFromRows) update('stackFocus',f.data.fields[index].i);
         else update('highlight',name);
       }),button('Clear highlight',()=>{
         close();
-        if(parts&&!f.data.fieldsFromRows) update('stackFocus',0);
+        if(series?.column) update('focus',0);
+        else if(parts&&!f.data.fieldsFromRows) update('stackFocus',0);
         else update('highlight','');
       }));
+      if(f.plot&&series?.column){
+        const row=hit?.observation??f.data.order?.[Math.round(f.time)]??0;
+        edit.append(button('Add a note',()=>noteEditor(row,series.column)));
+      }
     }
     show(edit);
     pin(event.clientX,event.clientY);
