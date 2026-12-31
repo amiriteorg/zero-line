@@ -53,10 +53,18 @@ export function stream(f){
       const point=(layer,j)=>[x(j),y(mix(layer.lo,layer.hi,n/steps))];
       const points=slices.map((s,j)=>point(s[k],j));
       const edge=n===0||n===steps;
-      if(time<f.end) f.shape(curve(points),ink,1,opacity*.18);
-      const past=points.slice(0,Math.floor(time)+1);
-      if(f.between) past.push(point(now[k],time));
-      f.shape(curve(past),ink,edge?1.55:1,opacity*(edge?1:.78),null,
+      // The completed part and its faint continuation share all the
+      // curved segments except the one currently being drawn.
+      const contour=curve(points);
+      if(time<f.end) f.shape(contour,ink,1,opacity*.18);
+      const last=Math.floor(time);
+      const past=contour.slice(0,last+1);
+      if(f.between){
+        const [u,v]=point(now[k],time);
+        const mid=(points[last][0]+u)*.5;
+        past.push([mid,points[last][1],mid,v,u,v]);
+      }
+      f.shape(past,ink,edge?1.55:1,opacity*(edge?1:.78),null,
         edge?{role:'boundary',record:[i,n===0?'lower':'upper',value]}:{});
     }
     for(const [j,slice] of slices.entries()){
@@ -68,7 +76,7 @@ export function stream(f){
     const size=phone?12:14;
     const lines=wrap(name,limit-16,size);
     const separate=phone||width(name,size)+width(label,13,true)>limit-32;
-    const depth=lines.length*(size+2)+(separate?16:0);
+    const depth=lines.length*(size+3)+(separate?17:0);
     rows.push({i,lines,depth,label,separate,ink,size,ideal:y((lo+hi)/2),height:depth});
   }
   f.line(x(time),f.top,x(time),bottom,c.quiet,1);
@@ -88,7 +96,7 @@ export function stream(f){
     f.line(x(time),row.ideal,f.right+6,row.y,ink,1,active?.65:.18);
     f.dot(x(time),row.ideal,active?3:2,ink);
     f.line(start-5,row.y-6,start-5,row.y+6,ink,2.5);
-    lines.forEach((s,j)=>f.text(s,start,top+j*(size+2),size,foreground,'start',{weight:570}));
+    lines.forEach((s,j)=>f.text(s,start,top+j*(size+3),size,foreground,'start',{weight:570}));
     f.text(label,separate?start:f.w-f.pad,separate?row.y+row.depth/2-8:row.y,
       phone?11:13,active?c.ink:c.quiet,separate?'start':'end',{mono:true,role:'value'});
     f.target(start,row.y,i,data.series[i].name,label);

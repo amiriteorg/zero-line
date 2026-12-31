@@ -49,14 +49,13 @@ export function spring(t){
 }
 
 export function curve(points){
-  const path=[];
-  for(const [x,y] of points){
-    const prev=path.at(-1);
-    if(!prev) path.push([x,y]);
-    else{
-      const mid=(prev.at(-2)+x)*.5;
-      path.push([mid,prev.at(-1),mid,y,x,y]);
-    }
+  if(!points.length) return [];
+  const path=[points[0]];
+  for(let i=1;i<points.length;i++){
+    const [x,y]=points[i];
+    const prev=points[i-1];
+    const mid=(prev[0]+x)*.5;
+    path.push([mid,prev[1],mid,y,x,y]);
   }
   return path;
 }

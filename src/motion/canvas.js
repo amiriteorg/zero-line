@@ -43,9 +43,11 @@ export function paint(ctx,frame,scale=1){
       ctx.fillRect(x,y,item.width,item.height);
     }else{
       ctx.beginPath();
-      for(const [i,p] of item.points.entries()){
-        if(!i) ctx.moveTo(p[0],p[1]);
-        else if(p.length===6) ctx.bezierCurveTo(...p);
+      const points=item.points;
+      ctx.moveTo(points[0][0],points[0][1]);
+      for(let i=1;i<points.length;i++){
+        const p=points[i];
+        if(p.length===6) ctx.bezierCurveTo(p[0],p[1],p[2],p[3],p[4],p[5]);
         else ctx.lineTo(p[0],p[1]);
       }
       if(fill){

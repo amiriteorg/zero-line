@@ -45,11 +45,8 @@ export function climb(f){
         continue;
       }
       const point=[x(j),y(v)];
-      if(j>time) f.target(point[0],point[1],i,s.name,v,{time:j});
-      if(j<=time){
-        path.push(point);
-        f.target(point[0],point[1],i,s.name,v,{time:j});
-      }
+      f.target(point[0],point[1],i,s.name,v,{time:j});
+      if(j<=time) path.push(point);
       if(j>=time) future.push(point);
       if(j===Math.floor(time)&&time!==j&&current!==null){
         const tip=[x(time),y(current)];
