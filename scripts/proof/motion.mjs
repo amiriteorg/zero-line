@@ -72,7 +72,8 @@ async function editor(){
     if(i===1){
       const xy=[344,706];
       if(engine==='webkit'){
-        await r.eval('document.querySelector("canvas").dispatchEvent(new PointerEvent("pointerdown",{pointerType:"touch",clientX:344,clientY:706}))');
+        // A real pointerdown bubbles from the touched canvas to the figure.
+        await r.eval('document.querySelector("canvas").dispatchEvent(new PointerEvent("pointerdown",{pointerType:"touch",clientX:344,clientY:706,bubbles:true}))');
       }else{
         await r.send('Emulation.setTouchEmulationEnabled',{enabled:true});
         await r.touch(xy);
