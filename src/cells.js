@@ -1,5 +1,5 @@
-export const months='January February March April May June July August September October November December'.split(' ');
-export const monthIndex=s=>months.findIndex(m=>[m,m.slice(0,3)].includes(s));
+import {calendarDate} from './calendar.js';
+export {months,monthIndex} from './calendar.js';
 
 export function dateValue(s,order='day') {
   const slash=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
@@ -8,11 +8,12 @@ export function dateValue(s,order='day') {
     const day=slash[order==='day'?1:2].padStart(2,'0');
     s=slash[3]+'-'+month+'-'+day;
   }
+  s=s.replace(/^Q([1-4])[- ]?(\d{4})$/i,(_,q,y)=>y+'-Q'+q);
   const quarter=s.match(/^(\d{4})[- ]?Q([1-4])$/i);
   if(quarter) s=quarter[1]+'-'+String(quarter[2]*3-2).padStart(2,'0');
   if(/^\d{4}-\d{2}$/.test(s)) s+='-01';
   const m = s.match(/^(?:(\d{4})-(\d{2})-(\d{2})|(\d{2})-(\d{2})-(\d{4}))$/);
-  if (!m) return null;
+  if (!m) return calendarDate(s);
   const [y, mo, d] = m[1] ? [+m[1], +m[2], +m[3]] : [+m[6], +m[5], +m[4]];
   const v = new Date(Date.UTC(y, mo - 1, d));
   return v.getUTCFullYear() === y && v.getUTCMonth() === mo - 1 && v.getUTCDate() === d ? v.toISOString().slice(0, 10) : null;

@@ -92,8 +92,9 @@ export function parseTable(original, { restore = false, locale: givenLocale } = 
     if(money&&type==='number') col.currency=money;
     if(type==='date'){
       if(slashes.length) Object.assign(col,{order,askOrder});
-      if(values.every(s=>/Q[1-4]$/i.test(s))) col.period='quarter';
-      if(values.every(s=>/^\d{4}-\d\d$/.test(s))) col.period='month';
+      if(values.every(s=>/Q[1-4]/i.test(s))) col.period='quarter';
+      if(values.every(s=>/^(?:\d{4}-\d\d|[\p{L}.]+\s+\d{4})$/u.test(s))) col.period='month';
+      if(values.every(s=>/^\d{4}-W\d\d$/i.test(s))) col.period='week';
     }
     if(values.length&&values.every(v=>monthIndex(v)>=0)) col.period='monthName';
     return col;

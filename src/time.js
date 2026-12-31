@@ -18,7 +18,17 @@ export function horizontal(table){
   function label(i){
     const value=values[i];
     if(!value||!dates) return named?String(value).slice(0,3):String(value??'');
-    const [year,month,day]=value.split('-').map(Number);
+    const [iso,clock]=value.split('T');
+    const [year,month,day]=iso.split('-').map(Number);
+    if(clock){
+      const sameDay=values.every(v=>v?.startsWith(iso));
+      return (sameDay?'':day+' '+months[month-1].slice(0,3)+' ')+clock.slice(0,clock.endsWith(':00Z')?5:8);
+    }
+    if(first.period==='week'){
+      const thursday=new Date(Date.parse(value)+3*86400000);
+      const y=thursday.getUTCFullYear();
+      return 'W'+Math.ceil((+thursday-Date.UTC(y,0,1)+86400000)/604800000)+' '+y;
+    }
     if(first.period==='quarter') return 'Q'+Math.ceil(month/3)+' '+year;
     if(annual&&first.period!=='month') return String(year);
     return (monthly?'':day+' ')+months[month-1].slice(0,3)+' '+year;

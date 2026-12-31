@@ -1,3 +1,4 @@
+import {orderedLabels} from './calendar.js';
 import {numericField} from './suggest.js';
 import {horizontal} from './time.js';
 import {measure,wrap,round,domain} from './layout.js';
@@ -47,7 +48,7 @@ export function bars(ctx){
     const sum=values.reduce((s,v)=>Number.isFinite(v)?s+Math.abs(v):s,0);
     return {name:axis.label(index),values:values.map(v=>!Number.isFinite(v)?null:stack&&sum?v*100/sum:v)};
   });
-  if(o.kind==='bars') data.sort((a,b)=>(b.values[0]??-Infinity)-(a.values[0]??-Infinity));
+  if(o.kind==='bars'&&!axis.time&&!orderedLabels(rows.map(r=>r[0]))) data.sort((a,b)=>(b.values[0]??-Infinity)-(a.values[0]??-Infinity));
   const totals=data.flatMap(({values})=>grouped?values:[
     values.reduce((a,v)=>a+Math.max(v,0),0),values.reduce((a,v)=>a+Math.min(v,0),0)
   ]);
