@@ -35,7 +35,6 @@ export function wrap(value, room, size=12){
 export const palette = dark => dark ?
  ['#68caff','#ffae70','#557df5','#199b19','#af739b','#f5f5c3','#e1a5b9','#419be1','#9bc323']:
  ['#005999','#a34105','#191937','#695ff5','#557d5f','#194b4b','#c323b9','#2d2373','#731919'];
-export const fmt = (n,unit='')=> Number.isFinite(n)?n.toFixed(1)+unit:'—';
 export const round = x=>Math.round(x*1000)/1000;
 
 export function domain(values){

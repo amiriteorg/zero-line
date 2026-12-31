@@ -59,13 +59,17 @@ function lines(ctx){
   const stacked=labelWidth>w*.37;
   const below=!small&&w<285;
   const room=below?20:small?22:Math.min(w*.49,stacked?widest+14:labelWidth);
+  const axisWidth=Math.max(...ticks.map(t=>measure(number(t)+unit)))+6;
+  const category=columns[0].type==='text';
+  const slot=(cell-room-axisWidth)/Math.max(1,rows.length-1);
+  const indexed=category&&rows.some(r=>measure(r[0])+10>Math.min(slot,2*room,2*axisWidth));
   const height=small?125:Math.max(w<450?285:345,series.length*(stacked?40:20));
   let foot=0;
   const panels=small?series.map(s=>[s]):[series];
   panels.forEach((group,n)=>{
     const x0=pad+cell*(n%cols);
     const y0=top+(compact?0:extra)+Math.floor(n/cols)*(height+72)+(small?22:0);
-    const left=x0+Math.max(...ticks.map(t=>measure(number(t)+unit)))+6;
+    const left=x0+axisWidth;
     const right=x0+cell-room;
     const bottom=y0+height;
     const x=j=>left+(right-left)*j/Math.max(1,rows.length-1);
@@ -83,9 +87,10 @@ function lines(ctx){
     }
     const count=Math.max(1,Math.floor((right-left)/Math.max(52,measure(rows[0]?.[0])+10)));
     const years=rows.every((r,i)=>Number.isInteger(r[0])&&r[0]===rows[0][0]+i);
-    const interval=years?(count>=5?5:10):Math.max(1,Math.ceil((rows.length-1)/count));
+    const stride=category?Math.max(1,Math.ceil(24/Math.max(1,slot))):Math.max(1,Math.ceil((rows.length-1)/count));
+    const interval=years?(count>=5?5:10):stride;
     for(let index=0;index<rows.length;index+=interval){
-      text(x(index),bottom+21,rows[index][0],muted,'middle',12,'class="xtick"');
+      text(x(index),bottom+21,indexed?index+1:rows[index][0],muted,'middle',12,'class="xtick"');
     }
     if(!small&&Number.isFinite(o.reference)){
       line(left,y(o.reference),right,y(o.reference),muted,'class="reference" stroke-width="2" stroke-dasharray="6 3"');
@@ -151,5 +156,12 @@ function lines(ctx){
       if(stacked) text(right+13,yy+16,l.value,l.c,'start',12,`class="value" data-series="${l.i}"`);
     }
   });
-  return top+extra+foot+Math.ceil(panels.length/cols)*(height+72)-(small?22:46);
+  let last=top+extra+foot+Math.ceil(panels.length/cols)*(height+72)-(small?22:46);
+  if(indexed) rows.forEach((row,i)=>{
+    for(const s of wrap((i+1)+'. '+row[0],w-2*pad)){
+      last+=19;
+      text(pad,last,s,muted);
+    }
+  });
+  return last;
 }

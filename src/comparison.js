@@ -1,4 +1,4 @@
-import {measure,round,domain} from './layout.js';
+import {measure,round,domain,wrap} from './layout.js';
 import {escapeHTML as esc} from './data.js';
 
 const both=row=>Number.isFinite(row[1])&&Number.isFinite(row[2]);
@@ -7,30 +7,50 @@ export function changes(ctx){
   const {w,pad,rows,top,text,line,add,columns,colors,muted,ink,unit,o,bg,number,value}=ctx;
   const data=rows.filter(both).sort((a,b)=>(b[2]-b[1])-(a[2]-a[1]));
   const {min,max,ticks}=domain(data.flatMap(r=>r.slice(1,3)));
-  const narrow=w<500;
-  const left=pad+(narrow?14:110);
-  const right=w-pad-(narrow?14:116);
+  const amount=([,a,b])=>value(a,1,'')+' → '+value(b,2,'');
+  const nameWidth=Math.max(0,...data.map(r=>measure(r[0])))+15;
+  const amountWidth=Math.max(0,...data.map(r=>measure(amount(r))))+15;
+  const inset=Math.max(...ticks.map(v=>measure(number(v))))/2;
+  const narrow=w-2*pad-nameWidth-amountWidth<150;
+  const left=pad+(narrow?inset:Math.max(inset,nameWidth));
+  const right=w-pad-(narrow?inset:Math.max(inset,amountWidth));
   const x=v=>left+(v-min)*(right-left)/(max-min);
-  const step=narrow?44:27;
-  const first=top+46;
-  text(pad,top,(columns[1]?.name||'')+' → '+(columns[2]?.name||'')+unit,muted);
-  for(const v of ticks){
-    text(x(v),top+22,number(v),muted,'middle',12,'class="xtick"');
-    line(x(v),top+30,x(v),first+data.length*step);
+  let y=top;
+  for(const s of wrap((columns[1]?.name||'')+' → '+(columns[2]?.name||'')+unit,w-2*pad)){
+    text(pad,y,s,muted);
+    y+=20;
   }
-  data.forEach(([name,a,b],i)=>{
-    const y=first+i*step+(narrow?17:0);
-    const label=narrow?y-14:y+4;
-    text(pad,label,name,ink,'start',12,'class="category"');
-    text(w-pad,label,value(a,1,'')+' → '+value(b,2,''),ink,'end',12,'class="amount"');
+  const axis=y;
+  const spacing=(right-left)/(ticks.length-1);
+  const stride=Math.max(1,Math.ceil((inset*2+8)/spacing));
+  const visible=ticks.filter((v,i)=>i===ticks.length-1||(i%stride===0&&ticks.length-1-i>=stride));
+  for(const v of visible) text(x(v),axis,v===0?'0':number(v),muted,'middle',12,'class="xtick"');
+  y+=25;
+  data.forEach(row=>{
+    const [name,a,b]=row;
+    if(narrow){
+      const separate=amountWidth>(w-2*pad)*.55;
+      const lines=wrap(name,w-2*pad-(separate?0:amountWidth));
+      for(const s of lines){
+        text(pad,y,s,ink,'start',12,'class="category"');
+        y+=18;
+      }
+      if(separate) y+=18;
+      text(w-pad,y-18,amount(row),ink,'end',12,'class="amount"');
+    }else{
+      text(pad,y+4,name,ink,'start',12,'class="category"');
+      text(w-pad,y+4,amount(row),ink,'end',12,'class="amount"');
+    }
+    for(const v of visible) line(x(v),y-(narrow?7:14),x(v),y+(narrow?7:13));
     const c=colors[0];
     line(x(a),y,x(b),y,c,'class="change" stroke-width="2"');
     add(`<circle cx="${round(x(a))}" cy="${y}" r="3" stroke="${c}" fill="${bg}"/>`);
     const head=round(x(b)-Math.sign(b-a)*Math.min(7,Math.abs(x(b)-x(a))));
     if(o.kind==='dots') add(`<circle cx="${round(x(b))}" cy="${y}" r="4" fill="${c}"/>`);
     else add(`<polygon points="${head},${y-4} ${round(x(b))},${y} ${head},${y+4}" fill="${c}"/>`);
+    y+=narrow?28:27;
   });
-  return first+data.length*step;
+  return y-6;
 }
 
 function regression(data){

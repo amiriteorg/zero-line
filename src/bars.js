@@ -1,4 +1,4 @@
-import {measure,wrap,fmt,round,domain} from './layout.js';
+import {measure,wrap,round,domain} from './layout.js';
 
 export function key(ctx,items){
   const {w,pad,add,text,ink}=ctx;
@@ -23,7 +23,7 @@ function stackColors(dark){
 
 export function bars(ctx){
   const {rows,columns,o,w,pad,muted,grid,ink,text,line,add,unit,number,value}=ctx;
-  const vertical=['columns','vertical'].includes(o.kind);
+  let vertical=['columns','vertical'].includes(o.kind);
   const stack=o.kind==='stacked';
   const colors=stack||o.kind==='columns'?stackColors(ctx.dark):ctx.colors;
   const grouped=o.kind==='grouped';
@@ -42,9 +42,17 @@ export function bars(ctx){
   const {min,max,ticks}=stack?domain(totals.some(v=>v<0)?[-100,100]:[0,100]):domain(totals);
   const items=columns.slice(1,grouped?3:undefined).map((c,i)=>[c.name,colors[i%colors.length]]);
   const names=Math.max(...data.map(d=>measure(d.name)));
+  const categories=columns[0].type==='text';
+  const fallback=vertical&&categories&&(names+8)*data.length>w-2*pad-64;
+  if(fallback){
+    vertical=false;
+    text(pad,ctx.top,'Horizontal bars leave room for every name.',muted);
+    ctx.top+=26;
+  }
+  const combined=stack||o.kind==='columns';
   const above=w<460||names>w*.32;
   const left=pad+(above?0:names+14);
-  const end=w-pad-(stack?0:Math.max(...data.flatMap(d=>d.values.map((v,i)=>measure(value(v,single?metric:i+1)))))+10);
+  const end=w-pad-(combined?0:Math.max(...data.flatMap(d=>d.values.map((v,i)=>measure(value(v,single?metric:i+1)))))+10);
   const x=v=>left+(end-left)*(v-min)/(max-min);
   const direct=items.map(([name],i)=>stack&&x(data[0]?.values[i])-x(0)>measure(name)+8);
   const keys=items.filter((_,i)=>!direct[i]);
@@ -103,13 +111,13 @@ export function bars(ctx){
       if(stack){
         const center=(x(start)+x(start+v))/2;
         if(!index&&direct[i]) text(center,top-(above?24:8),items[i][0],ink,'middle',12,'class="key"');
-        const label=fmt(rows[index][i+1]);
+        const label=number(v,1)+' %';
         if(Math.abs(x(start+v)-x(start))>measure(label)+8){
           const foreground=ctx.dark||i%2?'#000000':'#ffffff';
           text(center,at+13,label,foreground,'middle',12,'class="part"');
         }
       }
-      if(!stack) text(Math.max(x(0),x(v))+6,at+(grouped?11:13),value(v,single?metric:i+1),ink,'start',12,'class="amount"');
+      if(!combined) text(Math.max(x(0),x(v))+6,at+(grouped?11:13),value(v,single?metric:i+1),ink,'start',12,'class="amount"');
     });
     y+=grouped?49:32;
   });
