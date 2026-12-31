@@ -27,11 +27,12 @@ async function record(p,title,w,h,story=false){
   console.log(title,await p.text('#film-status'));
   save(base+'-editor.png',await p.screenshot());
   for(const [name,n] of [['first',0],['middle',story?555:120],['last',count-1]]){
-    await p.eval('document.querySelector("#film-frame").focus()');
     if(name==='middle'){
       const box=await p.rect('#film-frame');
       await p.point([box.left+box.width*n/count,box.top+box.height/2]);
     }
+    // WebKit returns focus to the dialog after clicking the track.
+    await p.eval('document.querySelector("#film-frame").focus()');
     if(name==='last') await p.key('End');
     let position=+await p.value('#film-frame');
     if(Math.abs(position-n)>10) throw Error('Slider stopped at '+position+' instead of '+n);
