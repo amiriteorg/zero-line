@@ -2,11 +2,13 @@
 // pointer, which Chrome leaves out of headless screenshots.
 import {spawn,execFileSync} from 'node:child_process';
 import {once} from 'node:events';
+import {mkdirSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {startBrowser,openPage,sleep} from '../lib/person.mjs';
 import {save} from '../lib/node-io.mjs';
 
-const folder='out/editions-chrome';
+const folder=process.argv[2]||'out/editions-chrome';
+mkdirSync(folder,{recursive:true});
 const data=`Year,North,West,Central,East,South,Coast
 2019,14,24,31,20,19,12
 2020,18,26,29,25,20,13
