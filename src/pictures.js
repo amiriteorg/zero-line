@@ -42,7 +42,7 @@ export function pdf(markup){
   const emit=s=>commands.push(s);
   const position=(x,y)=>decimal(dx+x*scale)+' '+decimal(h-dy-y*scale);
   const canvas=document.createElement('canvas').getContext('2d');
-  const bg=svg.firstElementChild.getAttribute('fill');
+  const bg=svg.querySelector(':scope > rect')?.getAttribute('fill')||'#ffffff';
   emit(rgb(bg)+' rg');
   emit('0 0 '+decimal(w)+' '+decimal(h)+' re f');
   for(const node of svg.children){

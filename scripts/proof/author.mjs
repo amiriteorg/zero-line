@@ -51,6 +51,9 @@ try{
   const ref=tags(svg,'path','reference')[0].d.match(/-?[\d.]+/g).map(Number);
   check(near(ref[1],tick.y)&&near(ref[3],tick.y),'comparison line at the selected scale value');
   const pdf=await get('pdf');
+  const pageColour=new TextDecoder().decode(pdf).match(/^([\d.]+) ([\d.]+) ([\d.]+) rg\n0 0 [\d.]+ [\d.]+ re f/m);
+  const paper=tags(svg,'rect')[0].fill.slice(1).match(/../g).map(c=>parseInt(c,16));
+  check(pageColour&&paper.every((v,i)=>Math.round(pageColour[i+1]*255)===v),'PDF margins match the chart background');
   const [sheet]=parsePDF(pdf);
   const words=sheet.texts.map(t=>t.text).join(' ');
   check(!sheet.images.length&&sheet.paths.some(t=>t.points.length===7)&&words.includes(note)&&words.includes('Cycle survey'),'vector PDF keeps the series, annotation and source');
