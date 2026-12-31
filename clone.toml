@@ -116,6 +116,12 @@ text = "(b[2]-b[1])-(a[2]-a[1])"
 instead = "(a[2]-a[1])-(b[2]-b[1])"
 why = "The smallest change comes first"
 
+[[jobs.mistakes]]
+file = "src/motion/ranks.js"
+text = "first+(falling?9:-9)"
+instead = "Math.min(first,to)-9"
+why = "The first value on a falling arrow is printed beside its head instead of its starting dot"
+
 [[jobs]]
 does = "Point out what matters with notes, marked stretches and lines of comparison."
 done = "On the lines of job 2 somebody puts a note at Denmark in 2015, \"More than half from wind and sun\", with a line to its point, marks the years 2020 to 2022, and draws a line across at 50 %. At widths of 900 and 600 pixels the note's line ends at that point, within 2 pixels, and the note covers no line, name or number. At 320 pixels the note becomes a number at the point, and its words stand below the chart. The marked years reach from 2020 to 2022 on the scale. When the numbers change, all three move along. Each can be moved with the mouse and with the arrow keys, and undo takes back each step."

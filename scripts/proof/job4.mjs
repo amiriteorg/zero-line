@@ -41,4 +41,26 @@ await proof(4,'Changes and correlation',async({p,shot,gallery,check})=>{
     await shot(w===320?'scatter-320':'scatter');
   }
   await gallery('scatter');
+
+  // Measure both directions in the responsive editor, including the
+  // actual glyph boxes of the numbers relative to their starting dots.
+  await p.click('#start-again');
+  await p.click('#quick-export');
+  await p.choose('#print-size','Fit the screen');
+  await p.key('Escape');
+  await p.type('#paste-data','Party,2021,2025\nEast,10.2,32.8\nWest,36.5,12.4');
+  await p.click('#import-data');
+  const responsive=await file(p);
+  const glyphs=await boxes(p,responsive);
+  const pairs=tags(responsive,'path','arrows');
+  const starts=tags(responsive,'circle').filter(t=>+t.r===3.8);
+  for(const [a,b] of [[10.2,32.8],[36.5,12.4]]){
+    const words=glyphs.find(t=>t.cls==='start-value'&&+t.label===a);
+    const y=words&&(words.y+words.bottom)/2;
+    const points=pairs.map(t=>t.d.match(/-?[\d.]+/g).map(Number)).find(q=>near(q[1],y,4));
+    const gap=points&&(a<b?points[0]-words.right:words.x-points[0]);
+    check(points&&starts.some(t=>near(t.cx,points[0])&&near(t.cy,points[1]))&&
+      Math.sign(points[2]-points[0])===Math.sign(b-a)&&gap>4&&gap<14,
+      'starting value '+a+' sits outside the dot, away from '+b,'gap '+gap+' px');
+  }
 });

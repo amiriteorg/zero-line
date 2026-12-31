@@ -63,7 +63,12 @@ export function ranks(f){
   const middle=i=>f.top+(i+.5)*pitch+offset/2;
   const floor=f.bottom=f.top+pitch*visible.length;
   const thick=Math.min(35,(pitch-offset)*(pair?.23:.48));
-  for(const v of plan.scale.ticks) f.line(x(v),f.top,x(v),floor,v===0?c.quiet:c.hair,1,1,{role:'grid'});
+  for(const v of plan.scale.ticks){
+    const rule=(a,b)=>f.line(x(v),a,x(v),b,v===0?c.quiet:c.hair,1,1,{role:'grid'});
+    if(above){
+      for(let j=0;j<visible.length;j++) rule(f.top+pitch*j+offset,f.top+pitch*(j+1));
+    }else rule(f.top,floor);
+  }
   const crowded=new Set();
   const drawn=[];
   for(const row of visible.slice().sort((a,b)=>Number(b.i===f.focus)-Number(a.i===f.focus))){
@@ -99,12 +104,14 @@ export function ranks(f){
     lines[i].forEach((line,j)=>f.text(line,f.left,labelY+j*(labelSize+4),labelSize,muted?c.quiet:c.ink,'start',
       {weight:selected?650:470,role:'name',record:[i],halo:above?4:0}));
     const tip=!change&&!pair&&v>=0;
-    f.text(f.format(v),tip?to+9:f.right,y,size,selected?c.blue:c.quiet,tip?'start':'end',{mono:true,role:'value',record:[i],halo:3});
+    const falling=change&&first>to;
+    const valueX=falling?to-9:tip?to+9:f.right;
+    f.text(f.format(v),valueX,y,size,selected?c.blue:c.quiet,tip?'start':'end',{mono:true,role:'value',record:[i],halo:3});
     f.target(f.left+names/2,labelY,i,name,v,{span:names/2,half:above?offset/2:pitch*.35});
     if(change||pair){
       const label=f.format(from);
-      const px=change?Math.min(first,to)-9:left-8;
-      f.text(label,px,y,size,c.quiet,'end',{mono:true,halo:3,role:'start-value'});
+      const px=change?first+(falling?9:-9):left-8;
+      f.text(label,px,y,size,c.quiet,falling?'start':'end',{mono:true,halo:3,role:'start-value'});
     }
   }
   numericLabels(f,plan.scale,left,right);
