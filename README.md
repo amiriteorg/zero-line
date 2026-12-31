@@ -72,6 +72,23 @@ before leaving. The published reader files use no storage.
    chart settings and preview size. **Open project** restores them. On phones,
    open **Menu** to access these actions.
 
+## Make a chart story
+
+Open **Story**, write a headline and a sentence, and choose a year if the
+chart has a timeline. **Add a step** copies the current chart. Change the
+copy, paste another table or pick a new example. Choose a step by its
+headline to edit it again. The first step sets the story’s theme.
+
+**Preview story** opens the same reader as **Save story HTML**. Scroll,
+swipe, press the left or right arrow key, or use the buttons below the chart.
+**View data** opens the current chart’s description and values. With reduced
+motion on, the reader shows the finished charts in order. Story files run
+offline with JavaScript enabled.
+
+**Save project** keeps the editable steps together. Images, PDF and the
+embed code use the current step. Removing all but one step brings back
+single-chart HTML export.
+
 ## Preparing the chart
 
 With years across the top, **Swap and show lines** puts time on the horizontal
@@ -183,6 +200,13 @@ five groups. Equal values share a colour even if group sizes then differ.
 Run one with a command such as `node scripts/proof/job2.mjs`. Each proof builds
 the editor, operates a browser with networking disabled and writes examples
 under `out/jobN/`. A failed check gives a nonzero exit code.
+
+Run `node scripts/proof/story.mjs` to make two three-step stories from the
+Ember examples. The proof saves editable projects, HTML and pictures under
+`out/stories-chrome/` or the corresponding browser folder. It checks thumb
+scrolling in Chrome, navigation, rotation and reduced motion. For the latter
+it uses Chrome’s media override and a local copy with the preference set in
+Firefox and WebKit.
 
 The test suite includes 200 seeded tables. Run `npm run many` for all
 3,000, or `npm run many -- 1 43` to replay case 43. The check loads projects,
