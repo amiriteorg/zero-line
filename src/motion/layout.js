@@ -23,7 +23,7 @@ export function header(plan,w,h,state){
   const room=w-2*pad;
   for(const s of wrap(title,phone?room:Math.min(room*.74,760),titleSize)){
     text(s,pad,y+titleSize*.5,titleSize,c.ink,'start',{weight:590,role:'title'});
-    y+=Math.ceil(titleSize*1.08);
+    y+=Math.ceil(titleSize*1.14);
   }
   y+=10;
   const size=phone?14:16;
