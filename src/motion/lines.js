@@ -3,6 +3,7 @@ import {guides} from './guides.js';
 import {at,mix} from './data.js';
 import {distribute,width,wrap} from './scene.js';
 import {grid,ink} from './axes.js';
+import {amountWidth} from './format.js';
 import {room,ticks} from './layout.js';
 
 function paths(f,i,x,y,base,small=false){
@@ -64,7 +65,7 @@ export function lines(f){
   // Reserve the widest endpoint, so neither the plot nor the label moves
   // sideways when playback reaches a longer number.
   const valueSize=phone?13:15;
-  const amount=Math.max(...[plan.scale.min,plan.scale.max].map(v=>width(f.format(v),valueSize,true)));
+  const amount=amountWidth(f,valueSize);
   const space=Math.max(amount+14,phone?Math.min(108,f.w*.29):Math.min(210,f.w*.22));
   const annotate=guides(f);
   const gap=phone?7:9;

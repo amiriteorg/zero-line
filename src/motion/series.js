@@ -1,5 +1,5 @@
-import {scalePolicy} from '../suggest.js';
-import {measures} from '../numbers.js';
+import {scalePolicy,unit} from '../suggest.js';
+import {measures,rowFormats} from '../numbers.js';
 import {horizontal} from '../time.js';
 import {domain} from '../layout.js';
 import {seriesTable,year} from './data.js';
@@ -56,7 +56,7 @@ export function ordinary({options,table}){
   const {kind}=options;
   if(!Object.hasOwn(types,kind)) return;
   const {columns,rows}=table;
-  const {lines:fields,interval}=measures({table,options});
+  const {lines:fields,interval,percent}=measures({table,options});
   const all=columns.map((c,i)=>({...c,i})).filter(c=>c.i&&['number','percent'].includes(c.type));
   if(!all.length) return;
   const timeline=seriesTable(table);
@@ -107,19 +107,26 @@ export function ordinary({options,table}){
     data.series.sort((a,b)=>b.values[0]-a.values[0]);
     data.series=data.series.slice(0,20);
   }
-  const percent=options.percent||data.measure.type==='percent'||data.measure.name.includes('%')||wide&&columns[2]?.name.includes('%');
-  data.unit=data.measure.currency||data.measure.unit||(percent?'%':'');
+  const share=percent||wide&&columns[2]?.name.includes('%');
+  data.unit=unit(data.measure)||(share?'%':'');
   const displayed=wide?all.filter(c=>year(c.name)):fields;
   const one=['scatter','table','map'].includes(kind)||!annual&&['bars','vertical'].includes(kind);
   data.digits=one?data.measure.digits:Math.max(0,...displayed.map(c=>c.digits||0));
+  if(annual&&data===timeline&&wide){
+    const formats=rowFormats({table,options});
+    if(formats){
+      data.series.forEach((s,i)=>Object.assign(s,formats[i]));
+      data.unit=formats.every(s=>s.unit===formats[0].unit)?formats[0].unit:'';
+    }
+  }
   if(kind==='small'||kind==='table'&&annual){
     const policy=scalePolicy(table);
     if(policy.units||policy.time&&policy.apart){
       data.independent=true;
       for(const [i,s] of data.series.entries()){
         s.scale=domain(s.values);
-        s.unit=policy.symbols[i]||(!policy.units&&percent?'%':'');
-        s.digits=columns[s.column]?.digits??data.digits;
+        s.unit??=policy.symbols[i]||(!policy.units&&percent?'%':'');
+        s.digits??=columns[s.column]?.digits??data.digits;
       }
     }
   }

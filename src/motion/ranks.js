@@ -1,5 +1,6 @@
 import {at,clamp,mix} from './data.js';
 import {width,wrap} from './scene.js';
+import {amountWidth} from './format.js';
 import {room} from './layout.js';
 import {ink,numericLabels,position} from './axes.js';
 
@@ -47,17 +48,25 @@ export function ranks(f){
   if(!visible.length) return;
   const labelSize=phone?13:visible.length>20?14:17;
   const widest=Math.max(...data.series.map(r=>width(r.name,labelSize)))+6;
-  const numbers=Math.max(...plan.scale.ticks.map(v=>width(f.format(v),size,true)))+12;
-  const before=change||pair?numbers:0;
-  const above=f.w<=340||widest+numbers+before>(f.right-f.left)*.65;
+  const labelFor=(i,v)=>f.format(v,data.series[i].unit,data.series[i].digits);
+  const numbers=amountWidth(f,size)+12;
+  // Long amounts can squeeze an arrow to a few pixels on a phone.
+  // Place its labels above and below their dots, leaving the full axis.
+  const stacked=change&&2*numbers>(f.right-f.left)*.6;
+  const before=stacked?5:change||pair?numbers:0;
+  const above=stacked||f.w<=340||widest+numbers+before>(f.right-f.left)*.65;
   const names=above?f.right-f.left:widest;
   const lines=data.series.map(r=>wrap(r.name,names,labelSize));
   const offset=above?Math.max(...lines.map(a=>a.length))*(labelSize+4)+5:0;
-  const minimum=offset+(pair?37:change?26:24);
+  const minimum=offset+(stacked?2*size+40:pair?37:change?26:24);
   room(f,minimum*visible.length+4);
   const pitch=Math.min(Math.max(155,minimum),(f.bottom-f.top)/visible.length);
   const left=f.left+(above?0:names+12)+before;
-  const right=f.right-numbers-(change?9:0);
+  const right=stacked?f.right-5:f.right-numbers-(change?9:0);
+  const centered=(x,label)=>{
+    const half=width(label,size,true)/2;
+    return Math.max(f.left+half,Math.min(f.right-half,x));
+  };
   const x=position(plan.scale,left,right);
   const zero=x(0);
   const middle=i=>f.top+(i+.5)*pitch+offset/2;
@@ -103,13 +112,20 @@ export function ranks(f){
     const labelY=above?y-(pitch+offset)/2+labelSize/2+3:y;
     lines[i].forEach((line,j)=>f.text(line,f.left,labelY+j*(labelSize+4),labelSize,muted?c.quiet:c.ink,'start',
       {weight:selected?650:470,role:'name',record:[i],halo:above?4:0}));
+    f.target(f.left+names/2,labelY,i,name,v,{span:names/2,half:above?offset/2:pitch*.35});
+    if(stacked){
+      const start=labelFor(i,from);
+      const finish=labelFor(i,v);
+      f.text(start,centered(first,start),y-size-5,size,c.quiet,'middle',{mono:true,halo:3,role:'start-value'});
+      f.text(finish,centered(to,finish),y+size+5,size,selected?c.blue:c.quiet,'middle',{mono:true,halo:3,role:'value',record:[i]});
+      continue;
+    }
     const tip=!change&&!pair&&v>=0;
     const falling=change&&first>to;
     const valueX=falling?to-9:tip?to+9:f.right;
-    f.text(f.format(v),valueX,y,size,selected?c.blue:c.quiet,tip?'start':'end',{mono:true,role:'value',record:[i],halo:3});
-    f.target(f.left+names/2,labelY,i,name,v,{span:names/2,half:above?offset/2:pitch*.35});
+    f.text(labelFor(i,v),valueX,y,size,selected?c.blue:c.quiet,tip?'start':'end',{mono:true,role:'value',record:[i],halo:3});
     if(change||pair){
-      const label=f.format(from);
+      const label=labelFor(i,from);
       const px=change?first+(falling?9:-9):left-8;
       f.text(label,px,y,size,c.quiet,falling?'start':'end',{mono:true,halo:3,role:'start-value'});
     }

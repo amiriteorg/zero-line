@@ -1,5 +1,6 @@
 import {language} from './language.js';
 import {horizontal} from './time.js';
+import {scalePolicy} from './suggest.js';
 import {formatter,measures} from './numbers.js';
 
 const phrases={
@@ -15,12 +16,25 @@ export function draft(project){
   const {rows,columns}=table;
   const code=language(project);
   const [high,low,from,to,singular,plural,lead]=phrases[code];
-  const {value}=formatter(project);
+  const {value,cell}=formatter(project);
   const axis=horizontal(table,code);
   const line=['lines','area','small'].includes(o.kind);
   const bar=['bars','vertical','stacked','columns','clusters','grouped'].includes(o.kind);
   const series=measures(project).lines;
   const fallback=()=>project.title+' — '+rows.length+' '+(rows.length===1?singular:plural)+'.';
+  const policy=scalePolicy(table);
+  if(policy.wide){
+    const fields=columns.map((_,i)=>i).slice(1).sort((a,b)=>columns[a].name-columns[b].name);
+    const summaries=rows.slice(0,3).map(row=>{
+      const at=i=>cell(row,i)+' ('+columns[i].name+')';
+      return row[0]+' '+from+' '+at(fields[0])+' '+to+' '+at(fields.at(-1))+'.';
+    });
+    return summaries.join(' ')||fallback();
+  }
+  if(line&&policy.units&&series.length>1){
+    const last=rows.at(-1);
+    return axis.label(rows.length-1)+' — '+series.slice(0,3).map(c=>c.name+' '+cell(last,c.i)).join(', ')+'.';
+  }
   if(!line&&!bar) return fallback();
   if(line&&series.length>1){
     const j=rows.findLastIndex(r=>series.some(c=>Number.isFinite(r[c.i])));

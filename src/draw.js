@@ -5,7 +5,7 @@ import {labels,language} from './language.js';
 import {escapeHTML as esc} from './data.js';
 import {domain,seriesColors,measure,wrap,round} from './layout.js';
 import {horizontal,calendarTicks,yearStep} from './time.js';
-import {formatter,measures} from './numbers.js';
+import {formatter,measures,rowFormats} from './numbers.js';
 import {bars} from './bars.js';
 import {changes,scatter} from './comparison.js';
 import {map} from './map.js';
@@ -16,7 +16,8 @@ export function draw(project,w=600,dark=false,options={}){
   if(policy.wide){
     // Present the same observations down the page as in the live drawing.
     // Reader files contain typed rows, but may omit the original paste.
-    const fields=rows.map((r,i)=>({...columns[1],name:panelName(String(r[0]),policy.symbols[i])}));
+    const formats=rowFormats(project);
+    const fields=rows.map((r,i)=>({...columns[1],digits:formats[i].digits,name:panelName(String(r[0]),formats[i].unit)}));
     const years=columns.slice(1).map((c,i)=>[+c.name,...rows.map(row=>row[i+1])]);
     const vertical={...table,columns:[{name:'Year',type:'number'},...fields],rows:years};
     return draw({...project,table:vertical},w,dark,options);

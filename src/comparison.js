@@ -5,11 +5,11 @@ import {escapeHTML as esc} from './data.js';
 const both=row=>Number.isFinite(row[1])&&Number.isFinite(row[2]);
 
 export function changes(ctx){
-  const {w,pad,rows,top,text,line,add,columns,colors,muted,ink,unit,o,bg,number,value}=ctx;
+  const {w,pad,rows,top,text,line,add,columns,colors,muted,ink,o,bg}=ctx;
   const last=across(ctx.project.table)?columns.length-1:2;
-  const data=rows.map(r=>[r[0],r[1],r[last]]).filter(both).sort((a,b)=>(b[2]-b[1])-(a[2]-a[1]));
+  const data=rows.map(r=>[r[0],r[1],r[last],r]).filter(both).sort((a,b)=>(b[2]-b[1])-(a[2]-a[1]));
   const {min,max,ticks}=domain(data.flatMap(r=>r.slice(1,3)));
-  const amount=([,a,b])=>value(a,1,'')+' → '+value(b,last,'');
+  const amount=([,,,row])=>ctx.cell(row,1)+' → '+ctx.cell(row,last);
   const nameWidth=Math.max(0,...data.map(r=>measure(r[0])))+15;
   const amountWidth=Math.max(0,...data.map(r=>measure(amount(r))))+15;
   const inset=Math.max(...ticks.map(v=>measure(ctx.tick(v,1,''))))/2;
@@ -18,7 +18,7 @@ export function changes(ctx){
   const right=w-pad-(narrow?inset:Math.max(inset,amountWidth));
   const x=v=>left+(v-min)*(right-left)/(max-min);
   let y=top;
-  for(const s of wrap((columns[1]?.name||'')+' → '+(columns[last]?.name||'')+unit,w-2*pad)){
+  for(const s of wrap((columns[1]?.name||'')+' → '+(columns[last]?.name||''),w-2*pad)){
     text(pad,y,s,muted);
     y+=20;
   }

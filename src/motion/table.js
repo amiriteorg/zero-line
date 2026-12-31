@@ -1,4 +1,5 @@
 import {at,mix} from './data.js';
+import {amountWidth} from './format.js';
 import {wrap} from './scene.js';
 import {page,position,short} from './axes.js';
 
@@ -20,7 +21,8 @@ export function table(f){
   const x=f.left;
   const span=f.right-x;
   const left=x+span*(phone?.39:.30);
-  const right=x+span*(phone?.74:.83);
+  const longest=amountWidth(f,size);
+  const right=Math.min(x+span*(phone?.74:.83),f.right-longest-10);
   const heading=f.top+8;
   const top=f.top+28;
   const line=Math.min(Math.max(65,pitch),(f.bottom-top)/list.length);

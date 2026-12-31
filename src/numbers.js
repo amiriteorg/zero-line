@@ -1,4 +1,5 @@
-import {percentage} from './unit-names.js';
+import {percentage,unit} from './unit-names.js';
+import {rowUnits,yearsAcross} from './suggest.js';
 
 export function precision(n){
   if(!Number.isFinite(n)) return 0;
@@ -27,8 +28,24 @@ export function measures({table,options}){
   return {mixed,lines,percent,interval,available};
 }
 
+// With years across the page, each observation belongs to a row series.
+// Derive precision from the values so the offline reader needs no raw paste.
+export function rowFormats({table,options}){
+  if(!yearsAcross(table)) return;
+  const symbols=rowUnits(table);
+  const money=table.columns.some(c=>c.currency);
+  return table.rows.map((row,i)=>{
+    const places=row.slice(1).reduce((max,n)=>Math.max(max,precision(n)),0);
+    const digits=money&&places?Math.max(2,places):places;
+    const unit=symbols[i]||(options.percent?'%':'');
+    return {unit,digits};
+  });
+}
+
 export function formatter(project){
   const {mixed}=measures(project);
+  const formats=rowFormats(project);
+  const byRow=formats&&new Map(project.table.rows.map((r,i)=>[r,formats[i]]));
   const style=convention(project);
   const mark=style==='en'?'.':',';
   const group=style==='space'?' ':style==='da'?'.':',';
@@ -38,18 +55,25 @@ export function formatter(project){
     const [integer,fraction]=n.toFixed(digits).split('.');
     return integer.replace(/\B(?=(\d{3})+(?!\d))/g,group)+(fraction?mark+fraction:'');
   }
-  function value(n,index,suffix,digits=project.table.columns[index]?.digits){
+  function amount(n,digits,symbol){
     if(!Number.isFinite(n)) return '—';
+    const text=number(n,digits);
+    if(/^[$£€¥₹]$/.test(symbol)) return symbol+text;
+    return symbol?text+' '+symbol:text;
+  }
+  function value(n,index,suffix,digits=project.table.columns[index]?.digits){
     const column=project.table.columns[index];
-    const percent=mixed?!!column&&percentage(column):project.options.percent;
-    const unit=suffix??(percent?' %':'');
-    const amount=number(n,digits);
-    if(column?.currency){
-      const code=column.currency;
-      return code.length===1?code+amount:amount+' '+code;
-    }
-    return amount+(column?.unit?' '+column.unit:unit);
+    const percent=!mixed&&project.options.percent;
+    const fallback=percent?'%':'';
+    const inferred=column&&unit(column)||fallback;
+    const symbol=column?.currency||column?.unit||(suffix?.trim()??inferred);
+    return amount(n,digits,symbol);
+  }
+  function cell(row,index,suffix){
+    const series=byRow?.get(row);
+    if(!series||!index) return value(row[index],index,suffix);
+    return amount(row[index],series.digits,series.unit);
   }
   const tick=(n,i,suffix)=>value(n,i,suffix,precision(n));
-  return {number,value,tick};
+  return {number,value,tick,cell};
 }

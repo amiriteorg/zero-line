@@ -12,7 +12,7 @@ function alternative(data){
   const header=table.columns.map(c=>'<th scope="col">'+esc(c.name)+'</th>').join('');
   const body=table.rows.map(row=>'<tr>'+row.map((v,j)=>{
     if(!j) return '<th scope="row">'+esc(v)+'</th>';
-    const value=typeof v==='number'?format.value(v,j):v??'—';
+    const value=typeof v==='number'?format.cell(row,j):v??'—';
     return '<td>'+esc(value)+'</td>';
   }).join('')+'</tr>').join('');
   return `<div class="alternative"><p>${esc(options.description)}</p><table><caption>${esc(title)}${live(options)?' '+interpolation:''}</caption><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table></div>`;

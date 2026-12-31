@@ -23,6 +23,16 @@ export function formatting(project,data){
   return {format,words,tick};
 }
 
+// Reserve space for both extremes during playback, even when each
+// series has its own precision and suffix.
+export function amountWidth(f,size){
+  const {min,max}=f.plan.scale;
+  return Math.max(...f.data.series.map(s=>{
+    const length=v=>width(f.format(v,s.unit,s.digits),size,true);
+    return Math.max(length(min),length(max));
+  }));
+}
+
 // Find the narrowest measure that retains the original line count.
 // A long word must fit intact unless it already exceeds the whole line.
 export function headline(title,max,size){

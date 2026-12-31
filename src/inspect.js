@@ -5,7 +5,7 @@ export function inspectLines(root,project){
   const grid=root.querySelector('.grid');
   if(!grid) return;
   const axis=horizontal(project.table,project.options.language);
-  const {value}=formatter(project);
+  const {cell}=formatter(project);
   const {rows}=project.table;
   const {lines}=measures(project);
   const svg=root.querySelector('svg');
@@ -19,7 +19,7 @@ export function inspectLines(root,project){
   function show(index){
     current=index;
     const row=rows[index];
-    const strings=lines.map(c=>c.name+' '+value(row[c.i],c.i));
+    const strings=lines.map(c=>c.name+' '+cell(row,c.i));
     output.textContent=[axis.label(index),...strings].join('\n');
     output.style.left=index<rows.length/2?'auto':'6px';
     output.style.right=index<rows.length/2?'6px':'auto';
