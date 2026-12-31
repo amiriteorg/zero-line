@@ -31,3 +31,14 @@ test('one click switches ambiguous dots without changing the original',async()=>
   await p.choose('#numbers','1 234,5');
   assert.match(await file(p),/1,234/);
 });
+test('a map with no matches explains why it cannot be exported',async()=>{
+  await paste('Name,Count\nLocal party,7\nGreen group,8');
+  await p.choose('#kind','Map');
+  const message=await p.text('#chart-options');
+  assert.match(message,/0 matched/);
+  assert.match(message,/Local party/);
+  assert.match(message,/Green group/);
+  assert.ok(await p.eval("['svg','png','pdf','html'].every(id=>document.getElementById(id).disabled) && document.querySelector('#embed').hidden"));
+  await p.type('[data-cell="0:0"]','Denmark');
+  assert.ok(await p.eval("!document.querySelector('#svg').disabled"));
+});

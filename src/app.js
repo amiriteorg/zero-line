@@ -1,7 +1,7 @@
 import { parseTable, transpose, validate, escapeHTML as esc } from "./data.js";
 import {dragNotes} from './notes.js';
 import {readerTable,listenTable} from './table.js';
-import {listenMap} from './map.js';
+import {listenMap,match} from './map.js';
 import {borders} from './geography.js';
 import {publication} from './publish.js';
 import {inspectLines} from './inspect.js';
@@ -69,13 +69,18 @@ function picture(transparent=false){
 }
 function renderPreview(){
   audit(project,update);
+  const map=project.options.kind==='map';
+  const empty=map&&!match(borders(project.options),project.table.rows,project.options).values.size;
+  for(const id of ['svg','png','pdf','html']) $('#'+id).disabled=empty;
+  $('#embed').hidden=empty;
   const table=project.options.kind==='table';
   $('#svg').hidden=table;
   $('#pictures').hidden=table;
   $('#resolution').value=project.options.resolution||1;
   $('#transparent').checked=!!project.options.transparent;
   $('#preview').innerHTML=table?readerTable(project,dark):picture();
-  if(project.options.kind==='map') listenMap($('#preview'));
+  if(empty) $('#preview').textContent='No names matched. Choose the correct names under Map before exporting.';
+  else if(map) listenMap($('#preview'));
   if(['lines','area'].includes(project.options.kind)) inspectLines($('#preview'),project);
   if($('#embed').open) snippet();
   if(table) listenTable($('#preview'));
@@ -105,7 +110,7 @@ function publish(){
   return publication(project,borders(project.options));
 }
 function snippet(){
-  $('#snippet').value=publish().embed;
+  $('#snippet').value=$('#embed').hidden?'':publish().embed;
 }
 $('#resolution').onchange=e=>update('resolution',+e.target.value);
 $('#transparent').onchange=e=>update('transparent',e.target.checked);
