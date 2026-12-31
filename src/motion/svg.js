@@ -32,5 +32,5 @@ export function vector(frame,fonts='',transparent=false){
     const d=item.points.map((p,j)=>(!j?'M':p.length===6?'C':'L')+p.map(round).join(' ')).join('');
     return `<path${meta} d="${d}" stroke="${stroke||'none'}" stroke-width="${size}" fill="${ink}"/>`;
   });
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(frame.title)}" font-family="Host Grotesk,sans-serif" stroke-linejoin="round"><desc>${esc([frame.plan?.project.options.description,frame.end?interpolation:null].filter(Boolean).join(" "))}</desc><rect width="${w}" height="${h}" fill="${transparent?'transparent':c.page}"/><defs><style>${fonts}</style>${defs.join('')}</defs>${shapes.join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(frame.title)}" font-family="Host Grotesk,sans-serif" stroke-linejoin="round"><desc>${esc([frame.plan?.project.options.description,frame.end&&!frame.state.still?interpolation:null].filter(Boolean).join(" "))}</desc><rect width="${w}" height="${h}" fill="${transparent?'transparent':c.page}"/><defs><style>${fonts}</style>${defs.join('')}</defs>${shapes.join('')}</svg>`;
 }

@@ -44,11 +44,14 @@ export function header(plan,w,h,state){
     text(when,w-pad,h*.052+titleSize*.6,size,c.ink,'end',{mono:true,weight:400,role:'year'});
   }
   const source=[project.footnote,project.source?'Source: '+project.source:''].filter(Boolean).join('   ·   ');
-  const credit=wrap(source,room,12);
+  const footerYear=phone&&when&&state.still;
+  const credit=wrap(source,room-(footerYear?68:0),12);
+  if(footerYear) text(when,w-pad,h-20,18,c.ink,'end',{mono:true,role:'year'});
   const footer=h-18-(credit.length-1)*16;
   credit.forEach((s,i)=>text(s,pad,footer+16*i,12,c.quiet,'start',{role:'credit'}));
   const rail=(credit.length?footer-40:h-32);
-  const bottom=rail-(data.kind==='lights'?94:65)+(!end&&data.kind!=='flow'?50:0);
+  const controls=!state.still&&(end||data.kind==='flow');
+  const bottom=rail-(data.kind==='lights'?94:65)+(controls?0:50);
   return Object.assign(f,{title,plan,data,phone,side,pad,left:pad,right:w-pad,top:y+(phone?28:40),
     bottom,rail,time,end,grow,between,when,state,format,tick,focus:state.focus??plan.focus});
 }
@@ -59,13 +62,13 @@ export function room(f,height){
   f.h+=extra;
   f.bottom+=extra;
   f.rail+=extra;
-  for(const item of f.items) if(item.role==='credit') item.y+=extra;
+  for(const item of f.items) if(item.role==='credit'||f.phone&&item.role==='year') item.y+=extra;
 }
 
 export function timeline(f){
   const {c,text,dot,line,pad,w,rail,time,end,phone,between,when,state}=f;
   if(!f.noBaseline) line(f.baseline??pad,f.bottom,w-pad,f.bottom,c.ink,1.15);
-  if(!end&&f.data.kind!=='flow') return;
+  if(state.still||!end&&f.data.kind!=='flow') return;
   const playing=state.playing;
   const x=pad+17;
   dot(x,rail,17,c.ink);

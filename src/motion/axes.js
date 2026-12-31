@@ -38,7 +38,7 @@ export function page(f,count,capacity,offset=0){
   f.pages=pages;
   const y=f.top+8+offset;
   f.text((current*capacity+1)+'–'+Math.min(count,(current+1)*capacity)+' of '+count,f.left,y,12,f.c.quiet,'start',{mono:true});
-  for(const [i,id] of ['previous','next'].entries()){
+  if(!f.state.still) for(const [i,id] of ['previous','next'].entries()){
     const x=f.right-70+48*i;
     f.text(i?'→':'←',x,y,18,f.c.ink,'middle');
     f.control(id,x-21,y-20,42,40,i?'Next rows':'Previous rows');

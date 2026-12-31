@@ -10,6 +10,35 @@ export const points=el=>el.points.trim().split(/\s+/).map(pair=>pair.split(',').
 export const tags=(svg,tag,cls)=>[...svg.matchAll(new RegExp('<'+tag+' ([^>]+)>([^<]*)','g'))].map(m=>({
   text:m[2],...Object.fromEntries([...m[1].matchAll(/([\w:-]+)="([^"]*)"/g)].map(a=>[a[1],a[2]]))
 })).filter(t=>!cls||t.class===cls);
+// A downloaded still uses the space taken by playback in the editor.
+// Read the live baseline from the pixels above the time control, then
+// translate exported y coordinates using the top and bottom grid lines.
+export async function screenY(p,svg){
+  const grid=tags(svg,'path','grid').map(t=>t.d.match(/-?[\d.]+/g).map(Number));
+  const top=Math.min(...grid.map(q=>q[1]));
+  const bottom=Math.max(...grid.map(q=>q[3]));
+  const base=await p.eval(`(()=>{
+    const canvas=document.querySelector('#preview canvas');
+    const box=canvas.getBoundingClientRect();
+    const slider=document.querySelector('#preview [data-motion=year]');
+    const limit=Math.floor((slider.getBoundingClientRect().top-box.top)*canvas.height/box.height);
+    const ctx=canvas.getContext('2d');
+    const w=canvas.width;
+    const pixels=ctx.getImageData(0,0,w,limit).data;
+    let best=-1,row=0;
+    for(let y=Math.floor(limit/2);y<limit;y++){
+      let total=0;
+      for(let x=Math.floor(w*.12);x<w*.88;x+=3) if(Math.abs(pixels[4*(y*w+x)]-pixels[0])>54) total++;
+      if(total>best){
+        best=total;
+        row=y;
+      }
+    }
+    return (row+.5)*box.height/canvas.height;
+  })()`);
+  return y=>y>=bottom?base+(y-bottom):top+(y-top)*(base-top)/(bottom-top);
+}
+
 export async function size(p,width,height=900){
   await p.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
   await p.eval('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');

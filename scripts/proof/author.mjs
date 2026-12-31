@@ -2,7 +2,7 @@ import {pathToFileURL} from 'node:url';
 import {checker,save} from '../lib/node-io.mjs';
 import {parsePDF} from '../lib/pdfparse.mjs';
 import {startBrowser,openPage,sleep} from '../lib/person.mjs';
-import {near,tags} from './tools.mjs';
+import {near,tags,screenY} from './tools.mjs';
 
 const title='Bicycle sales doubled in six years';
 const dataset=title+'\nYear,City bikes,Cargo bikes\n2019,120,21\n2020,144,\n2021,139,46\n2022,195,53\n2023,206,\n2024,228,76\n2025,240,92\nSource: Cycle survey';
@@ -27,7 +27,8 @@ try{
   const path=tags(original,'path','series').find(t=>t['data-record']==='[0]');
   const points=path.d.match(/-?[\d.]+/g).map(Number);
   const rect=await p.rect('#preview canvas');
-  const at=(x,y)=>[rect.left+Number(x),rect.top+Number(y)];
+  let liveY=await screenY(p,original);
+  const at=(x,y)=>[rect.left+Number(x),rect.top+liveY(Number(y))];
   await p.point(at(points[6],points[7]));
   await p.click('text=Add a note');
   await p.type('#quick-note',note);
@@ -37,6 +38,7 @@ try{
   const leader=tags(annotated,'path','leader')[0].d.match(/-?[\d.]+/g).map(Number);
   const line=tags(annotated,'path','series').find(t=>t['data-record']==='[0]').d.match(/-?[\d.]+/g).map(Number);
   check(caption.text.includes(note+' (2022, City bikes)')&&near(leader[2],line[6])&&near(leader[3],line[7]),'note names the selected year and measure and points to its value');
+  liveY=await screenY(p,annotated);
   const years=tags(annotated,'text','tick');
   const start=years.find(t=>t.text==='2021'),end=years.find(t=>t.text==='2024');
   await p.drag(at(start.x,start.y),at(end.x,end.y));

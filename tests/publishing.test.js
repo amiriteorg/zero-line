@@ -32,3 +32,20 @@ test('European land fills the available plot and more countries are labelled',()
     assert.ok(shapes.every(s=>s.rings.flat().every(p=>p.every(Number.isFinite))));
   }
 });
+
+test('static frames give control space back to the plot and retain the selected year',()=>{
+  for(const project of editions){
+    const plan=prepare(project);
+    for(const [w,h] of [[390,844],[1280,800]]){
+      const time=Math.floor((plan.data.years.length-1)/2);
+      const live=frame(plan,w,h,{time});
+      const still=frame(plan,w,h,{time,still:true});
+      const kind=project.options.kind;
+      assert.deepEqual(still.controls,[],kind);
+      if(live.end){
+        assert.ok(still.items.some(t=>t.role==='year'&&t.label===String(plan.data.years[time])),kind);
+        if(['climb','lines','area','zero','stream'].includes(kind)) assert.ok(still.bottom>live.bottom,kind);
+      }
+    }
+  }
+});

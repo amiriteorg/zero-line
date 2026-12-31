@@ -5,7 +5,7 @@ import {once} from 'node:events';
 import {mkdirSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {startBrowser,openPage,sleep} from '../lib/person.mjs';
-import {tags} from './tools.mjs';
+import {tags,screenY} from './tools.mjs';
 import {parsePDF} from '../lib/pdfparse.mjs';
 import {save} from '../lib/node-io.mjs';
 
@@ -91,7 +91,8 @@ try{
     await click('[data-chart=lines]');
     await hold(18);
     const plot=await p.rect('#preview canvas');
-    const target=(x,y)=>({left:plot.left+Number(x),top:plot.top+Number(y),width:0,height:0});
+    const liveY=await screenY(p,svg);
+    const target=(x,y)=>({left:plot.left+Number(x),top:plot.top+liveY(Number(y)),width:0,height:0});
     const line=tags(svg,'path','series').find(t=>t['data-record']==='[0]');
     const path=line.d.match(/-?[\d.]+/g).map(Number);
     await move(target(path[6],path[7]));

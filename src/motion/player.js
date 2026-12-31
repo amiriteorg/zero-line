@@ -290,7 +290,7 @@ export function player(area,plan,night=true,previous){
     plan,
     get current(){return current;},
     still(){
-      return frame(plan,w,h,{...state,time:Math.round(state.time),grow:1,playing:false});
+      return frame(plan,w,h,{...state,time:Math.round(state.time),grow:1,playing:false,still:true});
     },
     destroy(){
       disposed=true;

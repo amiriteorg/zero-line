@@ -1,7 +1,7 @@
 import {pathToFileURL} from 'node:url';
 import {checker,save} from '../lib/node-io.mjs';
 import {startBrowser,openPage,sleep} from '../lib/person.mjs';
-import {tags,size} from './tools.mjs';
+import {tags,size,screenY} from './tools.mjs';
 
 const engine=process.env.ZERO_LINE_BROWSER||'chrome';
 const folder='out/studio-'+engine;
@@ -64,7 +64,8 @@ try{
       const section=tags(lineSVG,'path','series').find(t=>t['data-record']==='[0]').d;
       const coords=section.match(/-?[0-9.]+/g).map(Number);
       const canvas=await p.rect('#preview canvas');
-      await p.point([canvas.left+(coords[4]+coords[6])/2,canvas.top+(coords[5]+coords[7])/2]);
+      const liveY=await screenY(p,lineSVG);
+      await p.point([canvas.left+(coords[4]+coords[6])/2,canvas.top+liveY((coords[5]+coords[7])/2)]);
       check(await shown('#edit-mark button')&&(await p.text('#edit-mark')).includes('North'),'line between observations opens series settings');
       await p.key('Escape');
       await p.click('#show-types');
@@ -78,9 +79,11 @@ try{
     const svg=await saveAs('svg');
     const words=tags(svg,'text');
     check(words.some(t=>t.text===title)&&tags(svg,'rect','bars').length===3&&['44','28','24'].every(v=>words.some(t=>t.text===v)),w+' chosen bars, source values and headline in saved SVG');
+    const liveY=await screenY(p,svg);
     const at=async item=>{
       const c=await p.rect('#preview canvas');
-      await p.point([c.left+Number(item.x)+3,c.top+Number(item.y)]);
+      const y=item.class==='title'?Number(item.y):liveY(Number(item.y));
+      await p.point([c.left+Number(item.x)+3,c.top+y]);
     };
     await at(words.find(t=>t.class==='title'));
     check(await shown('#headline')&&await p.value('#headline')===title,w+' headline can be edited in place');

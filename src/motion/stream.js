@@ -34,7 +34,7 @@ function switcher(f,mode){
 export function stream(f){
   const {c,plan,data,time,phone,grow,bottom}=f;
   const mode=f.state.mode??0;
-  switcher(f,mode);
+  if(!f.state.still) switcher(f,mode);
   const height=bottom-f.top;
   const limit=phone?Math.min(112,f.w*.29):Math.min(225,f.w*.26);
   f.right-=limit;

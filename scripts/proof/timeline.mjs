@@ -1,5 +1,5 @@
 import {sleep} from '../lib/person.mjs';
-import {csv,file,tags} from './tools.mjs';
+import {csv,file,tags,screenY} from './tools.mjs';
 
 // The picture gives the location, the CSV gives the expected reading.
 // No editor state or layout function is available to this test.
@@ -17,7 +17,8 @@ export async function timeline(p,check){
   const points=line.d.match(/-?[\d.]+/g).map(Number);
   const box=await p.rect('#preview canvas');
   const i=18;
-  await p.point([box.left+points[2*i],box.top+points[2*i+1]]);
+  const liveY=await screenY(p,svg);
+  await p.point([box.left+points[2*i],box.top+liveY(points[2*i+1])]);
   const reading=await p.text('#preview [role=status]');
   check(+await p.value(control)===i&&reading.includes('Denmark '+rows[i][1]+'%'),'pointing at the 2018 Danish point selects that year and its actual percentage',reading);
   await p.key('Escape');
