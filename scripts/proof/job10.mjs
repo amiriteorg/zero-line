@@ -82,6 +82,12 @@ await proof(10,'Images and print',async({p,b,check,out,gallery})=>{
   }
   await p.choose('#example','A decade of change');
   check(await reopen(p),'project reopens with data, correction history, lettering, size and theme intact');
+  const malformed=JSON.parse(saved);
+  malformed.table.rowNumbers[0]='invalid';
+  const invalid=out('invalid.json',JSON.stringify(malformed));
+  await p.setFiles('#project-file',[resolve(invalid)]);
+  await p.waitMessage('Could not open');
+  check((await p.text('#message')).includes('Could not open')&&await file(p,'save-project')===saved,'invalid project metadata cannot replace the open chart');
   const other=process.env.ZERO_LINE_BROWSER&&process.env.ZERO_LINE_BROWSER!=='chrome'?chrome:webkit.findWebkit()?webkit:firefox;
   if(other.findFirefox&&!other.findFirefox()) throw Error('A second browser is needed for the project round trip.');
   const browser=await other.launch();

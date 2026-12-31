@@ -27,7 +27,7 @@ export function grid(project,remember,render){
   const headings=t.columns.map(c=>`<th scope="col">${esc(c.name)}<span class="type-tag">${esc(c.type)}</span></th>`);
   const body=t.rows.map((row,r)=>{
     const cells=row.map((_,c)=>gridCell(table,r,c));
-    return `<tr><td>${t.rowNumbers[r]}</td>${cells.join('')}</tr>`;
+    return `<tr><td>${esc(t.rowNumbers[r])}</td>${cells.join('')}</tr>`;
   });
   const el=document.querySelector('#data-grid');
   el.innerHTML=`<thead><tr><th scope="col">Row</th>${headings.join('')}</tr></thead><tbody>${body.join('')}</tbody>`;

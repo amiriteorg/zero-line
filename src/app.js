@@ -7,6 +7,7 @@ import {publication} from './publish.js';
 import {inspectLines} from './inspect.js';
 import {audit} from './audit.js';
 import {png,pdf} from './pictures.js';
+import {readProject} from './project.js';
 import {grid} from './grid.js';
 import {controls} from './controls.js';
 import {draw} from './draw.js';
@@ -220,11 +221,9 @@ $("#project-file").onchange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     if (file.size > 1e7) throw new Error("That project is too large.");
-    const p = JSON.parse(await file.text());
-    if (p.format !== "zero-line" || p.version !== 1 || !Array.isArray(p.table?.rawRows) || !Array.isArray(p.table?.columns) || !Array.isArray(p.corrections) || typeof p.original !== "string") throw new Error("Choose a Zero Line project file.");
+    const p=readProject(await file.text());
+    if(p.options.kind!=='table') draw(p,width,dark,{features:borders(p.options)});
     remember();
-    p.table=validate(p.table);
-    p.options={kind:'lines',...p.options};
     if([320,600,900].includes(p.view?.width)){
       width=p.view.width;
       $('#preview').style.width=width+'px';
