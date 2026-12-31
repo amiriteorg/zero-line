@@ -53,7 +53,9 @@ export function readProject(raw){
      o.band&&(!Array.isArray(o.band)||o.band.length!==2||!o.band.every(row))){
     throw Error('Check the chart settings in this project.');
   }
-  const checked=validate(p.table);
+  // Older saves used the first measurement in each year column and
+  // marked conflicting cells as missing. Preserve their validated rows.
+  const checked=validate(p.table,{legacy:!p.table.rowMeasures});
   if(JSON.stringify(checked.rows)!==JSON.stringify(p.table.rows)) throw Error('Inconsistent table values in this project.');
   p.table=checked;
   return p;

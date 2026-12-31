@@ -16,7 +16,7 @@ export function yearsAcross(table){
 
 export function rowUnits(table){
   const explicit=table.columns.slice(1).map(cellUnit).find(Boolean);
-  return table.rows.map(row=>explicit||namedUnit(String(row[0])));
+  return table.rows.map((row,i)=>(table.rowMeasures?.[i]??explicit)||namedUnit(String(row[0])));
 }
 
 export function panelName(name,symbol){

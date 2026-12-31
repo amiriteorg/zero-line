@@ -3,6 +3,8 @@ import {calculate} from './calculations.js';
 import {guessLanguage} from './language.js';
 import {dateValue,numeric,currency,amount,monthIndex} from './cells.js';
 import {precision} from './numbers.js';
+import {across} from './suggest.js';
+import {categoryAxis} from './motion/data.js';
 export {numeric};
 export function splitTable(text, delimiter) {
   const rows = [];
@@ -123,8 +125,22 @@ export function parseTable(original, { restore = false, locale: givenLocale, hea
   const numbers=candidates.some(s=>/\d[ \u00a0\u202f]\d{3},/.test(s))?'space':columns.some(c=>c.ambiguous)?'da':locale;
   return validate({ columns, hasHeadings, headingLine:start+1, language:guessLanguage(rawRows,numbers), numbers, rawRows, rowNumbers: indices.map((i) => i + 1), locale, delimiter: best.delimiter, excluded, restored: restore });
 }
-export function validate(table) {
+// A year column can contain several different measurements. Read each
+// row separately in that case, using the same conversions as a column.
+function observationUnit(s){
+  return currency(s)||baseUnit(s)||(s.endsWith('%')?'%':'');
+}
+
+function explicitRows(table){
+  if(!across(table)||categoryAxis(table.columns[0])||table.columns[0].type==='date') return;
+  if(table.rawRows.every(row=>/^\d{4}$/.test(row[0]))) return;
+  const symbols=table.rawRows.map(row=>row.slice(1).map(observationUnit).find(Boolean)||'');
+  if(table.rowMeasures||new Set(symbols).size>1) return symbols;
+}
+
+export function validate(table,{legacy=false}={}) {
   const errors = [];
+  const rowMeasures=legacy?undefined:explicitRows(table);
   const rows = table.rawRows.map((r, ri) => table.columns.map((col, ci) => {
     if(col.formula) return null;
     const s = String(r[ci] ?? "").trim();
@@ -132,8 +148,15 @@ export function validate(table) {
     let v=s;
     if(col.type==='date') v=dateValue(s,col.order);
     else if(col.type!=='text'){
-      const other=currency(s)&&currency(s)!==col.currency;
-      v=col.unit?convert(s,col.unit,col.reading||table.locale):other?null:numeric(col.currency?amount(s):s,col.reading||table.locale);
+      const locale=col.reading||table.locale;
+      if(rowMeasures&&ci){
+        const symbol=observationUnit(s);
+        if(symbol&&symbol!==rowMeasures[ri]) v=null;
+        else v=baseUnit(s)?convert(s,symbol,locale):numeric(amount(s),locale);
+      }else{
+        const other=currency(s)&&currency(s)!==col.currency;
+        v=col.unit?convert(s,col.unit,locale):other?null:numeric(col.currency?amount(s):s,locale);
+      }
     }
     if (v === null) errors.push({ row: ri, column: ci, line: table.rowNumbers[ri], value: s });
     return v;
@@ -148,10 +171,14 @@ export function validate(table) {
   });
   const columns=table.columns.map((col,i)=>{
     const places=rows.reduce((max,row)=>Math.max(max,precision(row[i])),0);
+    if(rowMeasures&&i){
+      const {currency,unit,...field}=col;
+      return {...field,type:'number',digits:places};
+    }
     const cents=col.currency&&table.rawRows.some(row=>/[.,]\d{1,2}$/.test(amount(row[i])));
     return {...col,digits:col.currency&&(cents||places)?Math.max(2,places):places};
   });
-  return {...table,columns,rows,errors};
+  return {...table,columns,rows,errors,rowMeasures};
 }
 export function correctCell(project, row, column, value) {
   const before = project.table.rawRows[row][column];

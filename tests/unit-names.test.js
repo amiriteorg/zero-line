@@ -4,6 +4,7 @@ import {parseTable} from '../src/data.js';
 import {scalePolicy,suggestion} from '../src/suggest.js';
 import {prepare,frame} from '../src/motion/frame.js';
 import {readerTable} from '../src/table.js';
+import {readProject} from '../src/project.js';
 
 const cases=[
   ['survey','Svar;2021;2025\nJeg cykler på arbejde, også når det regner;41,5 %;47,2 %\nAldrig;12,3 %;14,7 %',
@@ -38,3 +39,29 @@ for(const [title,text,kind,symbols,values] of cases){
     for(const v of values) assert.ok(html.includes('>'+v.replace(/(\d)%/,'$1 %')+'</td>'),v);
   });
 }
+
+test('units in wide cells apply to their own row and survive publication without raw cells',()=>{
+  const text='Metric;2021;2025\nBudget, mg;43 kr.;44 kr.\nShare, DKK;8%;4%\nRain (in);75 mm;70 mm\nTotal;12;23';
+  const table=parseTable(text);
+  assert.deepEqual(table.errors,[]);
+  assert.deepEqual(scalePolicy(table).symbols,['kr.','%','m','']);
+  assert.equal(suggestion(table)[0],'small');
+  const saved={format:'zero-line',version:1,original:text,table,title:'Metrics',subtitle:'',source:'',corrections:[],options:{kind:'small'}};
+  const {columns,rows,rowMeasures}=readProject(JSON.stringify(saved)).table;
+  assert.deepEqual(rowMeasures,['kr.','%','m','']);
+  const project={title:'Results',table:{columns,rows,rowMeasures},options:{kind:'small'}};
+  const f=frame(prepare(project),320,680,{still:true});
+  assert.deepEqual(f.items.filter(t=>t.role==='value').map(t=>t.label),['44 kr.','4%','0.070 m','23']);
+  const html=readerTable(project,false);
+  for(const v of ['44 kr.','4 %','0.070 m','23']) assert.ok(html.includes('>'+v+'</td>'),v);
+});
+
+test('one known row and one unknown row can use arrows without giving the latter a unit',()=>{
+  const table=parseTable('Name;2021;2025\nShare;8%;4%\nOther;1;2');
+  assert.deepEqual(scalePolicy(table).symbols,['%','']);
+  assert.equal(suggestion(table)[0],'arrows');
+  const options={kind:'arrows',percent:table.columns.some(c=>c.type==='percent')};
+  const f=frame(prepare({table,options}),320,680,{still:true});
+  assert.deepEqual(f.items.filter(t=>t.role==='value').map(t=>t.label).sort(),['2','4%']);
+  assert.ok(f.items.filter(t=>t.role==='axis').every(t=>!t.label.includes('%')));
+});

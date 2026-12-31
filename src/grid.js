@@ -14,8 +14,8 @@ function gridCell(table,r,c,series){
     const digits=series?.digits??column.digits;
     value=table.rows[r][c].toFixed(digits);
     if((column.reading||table.locale)==='da') value=value.replace('.',',');
-    if(column.unit) value+=' '+column.unit;
-    if(column.type==='percent') value+=' %';
+    const symbol=table.rowMeasures?.[r]??column.unit??(column.type==='percent'?'%':column.currency);
+    if(symbol) value+=' '+symbol;
   }
   const width=Math.max(95,measure(value,14)+22);
   return `<td><input ${column.formula?'readonly':''} style="width:${width}px" class="${number?'numeric':''}" data-cell="${r}:${c}" aria-label="${esc(label)}" aria-invalid="${invalid}" value="${esc(value)}"></td>`;
