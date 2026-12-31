@@ -11,7 +11,11 @@ export function draw(project,w=600,dark=false,options={}){
   const grid=dark?'#414852':'#dde1e6';
   const bg=dark?'#171b21':'#ffffff';
   const colors=palette(dark);
-  const color=i=>o.focus && i!==o.focus ? (dark?'#acb0b4':'#666666'):colors[(i-1)%colors.length];
+  const color=i=>{
+    const chosen=o.colors?.[i];
+    if(/^#[a-f0-9]{6}$/i.test(chosen)) return chosen;
+    return o.focus && i!==o.focus ? (dark?'#acb0b4':'#666666'):colors[(i-1)%colors.length];
+  };
   const unit=o.percent?' %':'';
   const pad=w<450?12:20;
   const parts=[];
@@ -52,8 +56,10 @@ function lines(ctx){
   const widest=Math.max(0,...series.map(s=>measure(s.name)));
   const labelWidth=Math.max(0,...series.map(s=>measure(s.name+' '+fmt(rows.at(-1)[s.i],unit))))+14;
   const stacked=labelWidth>w*.37;
-  const room=small?22:Math.min(w*.49,stacked?widest+14:labelWidth);
+  const below=!small&&w<285;
+  const room=below?20:small?22:Math.min(w*.49,stacked?widest+14:labelWidth);
   const height=small?125:Math.max(w<450?285:345,series.length*(stacked?40:20));
+  let foot=0;
   const panels=small?series.map(s=>[s]):[series];
   panels.forEach((group,n)=>{
     const x0=pad+cell*(n%cols);
@@ -124,6 +130,15 @@ function lines(ctx){
       }
     }
     labels.sort((a,b)=>a.at-b.at);
+    if(below){
+      for(const l of labels){
+        for(const s of wrap(l.name+' '+l.value,w-pad*2)){
+          text(pad,bottom+45+foot,s,l.c);
+          foot+=19;
+        }
+      }
+      return;
+    }
     let next=y0;
     for(const [index,l] of labels.entries()){
       const gap=stacked?40:20;
@@ -135,5 +150,5 @@ function lines(ctx){
       if(stacked) text(right+13,yy+16,l.value,l.c,'start',12,`class="value" data-series="${l.i}"`);
     }
   });
-  return top+extra+Math.ceil(panels.length/cols)*(height+72)-(small?22:46);
+  return top+extra+foot+Math.ceil(panels.length/cols)*(height+72)-(small?22:46);
 }

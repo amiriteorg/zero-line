@@ -1,4 +1,3 @@
-
 // Reserve advance widths in ems, rounded up for Arial, Helvetica and Liberation Sans.
 export function measure(value, size=12) {
   let em=0;
@@ -34,8 +33,8 @@ export function wrap(value, room, size=12){
 }
 
 export const palette = dark => dark ?
- ['#68caff','#ffae70','#81d6ae','#d3acff','#ffd46d','#ff99bb','#a4bcff','#acda70','#dfb494']:
- ['#005999','#a34105','#007453','#7344a7','#795900','#aa2b59','#4257a3','#526c10','#794638'];
+ ['#68caff','#ffae70','#557df5','#199b19','#af739b','#f5f5c3','#e1a5b9','#419be1','#9bc323']:
+ ['#005999','#a34105','#191937','#695ff5','#557d5f','#194b4b','#c323b9','#2d2373','#731919'];
 export const fmt = (n,unit='')=> Number.isFinite(n)?n.toFixed(1)+unit:'—';
 export const round = x=>Math.round(x*1000)/1000;
 

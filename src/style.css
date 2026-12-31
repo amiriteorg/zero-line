@@ -72,3 +72,6 @@ td:first-child{padding:3px;color:var(--muted)}
 .reader td{min-width:100px;padding-bottom:10px}
 .reader .meter{position:absolute;bottom:2px;left:0;height:4px;background:var(--accent)}
 .reader svg{display:block}
+#review{font-size:13px;margin:10px 0}
+#colours label{display:flex;align-items:center;justify-content:space-between}
+#colours input{width:98px}

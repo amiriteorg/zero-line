@@ -5,6 +5,7 @@ import {listenMap} from './map.js';
 import {borders} from './geography.js';
 import {publication} from './publish.js';
 import {inspectLines} from './inspect.js';
+import {audit} from './audit.js';
 import {grid} from './grid.js';
 import {controls} from './controls.js';
 import {draw} from './draw.js';
@@ -59,6 +60,7 @@ function picture(){
   return draw(project,width,dark,{features:borders(project.options)});
 }
 function renderPreview(){
+  audit(project,update);
   const table=project.options.kind==='table';
   $('#svg').hidden=table;
   $('#preview').innerHTML=table?readerTable(project,dark):picture();
