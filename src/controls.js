@@ -59,7 +59,9 @@ export function controls(project,update){
   document.querySelector('#kind').value=o.kind;
   const {mixed,lines,available,interval}=measures(project);
   const series=lines.map(c=>[c.i,c.name]);
-  if(['lines','area','small'].includes(o.kind)){
+  const lineChart=['lines','area','small'].includes(o.kind);
+  const wideTable=o.kind==='table'&&lines.length>9&&horizontal(table).time;
+  if(lineChart||wideTable){
     if(mixed){
       const reason=document.createElement('p');
       reason.textContent='Numbers and percentages need separate scales. Choose one group for this chart.';
@@ -76,7 +78,9 @@ export function controls(project,update){
       note.append(focus);
       panel.append(note);
     }
-    if(!moving(o)) choice('focus','Highlight',[[0,'All lines'],...series]);
+    if(!moving(o)) choice('focus','Highlight',[[0,wideTable?'All columns':'All lines'],...series]);
+  }
+  if(lineChart){
     toggle('join','Join gaps');
     if(o.kind==='lines'&&available.length>=3){
       const fields=[[0,'None'],...available.map(c=>[c.i,c.name])];

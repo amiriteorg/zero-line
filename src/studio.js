@@ -4,6 +4,8 @@ import {paint} from './motion/canvas.js';
 import {selectPoint,width} from './motion/scene.js';
 import {choices,seriesTable} from './motion/data.js';
 import {suggestion,numericField} from './suggest.js';
+import {horizontal} from './time.js';
+import {borders} from './geography.js';
 
 const $=s=>document.querySelector(s);
 const label=kind=>[...$('#kind').options].find(o=>o.value===kind)?.textContent||kind;
@@ -15,7 +17,9 @@ function suggestions(project){
   const suitable=choices(table);
   const first=suggestion(table)[0];
   let ideas;
-  if(time){
+  if(first==='scatter'||first==='table'||project.example==='carbon.csv'){
+    ideas=['scatter','table'];
+  }else if(time){
     const n=time.series.length;
     if(n===1) ideas=['lines','columns','climb'];
     else if(n===2) ideas=['lines','small','area'];
@@ -30,11 +34,11 @@ function suggestions(project){
   }else{
     ideas=fields===2?[first,'dots','arrows','scatter']:fields>2?[first,'clusters','stacked','scatter']:['bars','vertical','table'];
   }
-  const kinds=new Set(ideas);
+  const kinds=new Set([options.kind,...ideas]);
   const plans=[];
   for(const kind of kinds){
-    if(kind==='map') continue;
-    const plan=prepare({...project,options:{...options,kind}});
+    const settings={...options,kind};
+    const plan=prepare({...project,options:settings,features:borders(settings)});
     if(!plan) continue;
     plans.push(plan);
     if(plans.length===3) break;
@@ -316,7 +320,7 @@ export function studio({scene,plan,project,update,importData,addNote,removeCapti
       }
     }
     if(t.hasHeadings===false) line.append(button($('#headings').textContent,()=>$('#headings').click()));
-    if(t.rows.length>60&&!seriesTable(t)) line.append('For a long list, try a searchable table. ');
+    if(t.rows.length>60&&!horizontal(t).time&&!seriesTable(t)) line.append('For a long list, try a searchable table. ');
     return line;
   }
   function suggest(p){
@@ -327,9 +331,10 @@ export function studio({scene,plan,project,update,importData,addNote,removeCapti
     cards.replaceChildren(importReview(p),choices);
     for(const plan of suggestions(p)){
       const kind=plan.data.kind;
-      const name=kind==='columns'&&plan.data.fields.length===1?'Columns':label(kind);
+      const name=kind!==p.options.kind&&kind==='columns'&&plan.data.fields.length===1?'Columns':label(kind);
       const option=button(name,()=>choose(kind));
       option.dataset.chart=kind;
+      option.setAttribute('aria-pressed',String(kind===p.options.kind));
       option.prepend(miniature(plan));
       choices.append(option);
     }

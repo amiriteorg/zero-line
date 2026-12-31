@@ -77,13 +77,24 @@ function newProject(text, name = "Your data") {
     if(source) project.source=source.replace(/^[^:]+:\s*/,'');
     if(title||source) project.captions={title:!!title,source:!!source};
     const [kind,why]=suggestion(table);
-    project.options.kind=chosen||kind;
-    if(chosen) project.options.manual=true;
-    message(chosen?'Kept your choice of chart.':why);
+    project.options.kind=kind;
+    const kept=keepChoice(chosen,kind);
+    message(kept?'Kept your choice of chart.':why);
   }
   return project;
 }
+function keepChoice(kind,recommended){
+  if(!kind) return false;
+  if(['scatter','table'].includes(recommended)&&!['scatter','table'].includes(kind)) return false;
+  if(recommended==='lines'&&project.table.rows.length>60&&['bars','vertical','columns'].includes(kind)) return false;
+  const options={...project.options,kind};
+  const plan=prepare({...project,options,features:borders(options)});
+  if(!plan||plan.map&&!plan.map.shapes.some(s=>s.index>=0)) return false;
+  Object.assign(project.options,{kind,manual:true});
+  return true;
+}
 function refused(reason){
+  desk.close();
   $('#import-report').replaceChildren();
   $('#restore-excluded').hidden=true;
   desk.warn(reason);
@@ -304,7 +315,7 @@ function example(name,text=examples[name],chosen) {
     project.subtitle='Share of electricity generated in 2025, %';
     Object.assign(project.options,{kind:'map',percent:true});
   }
-  if(chosen) Object.assign(project.options,{kind:chosen,manual:true});
+  keepChoice(chosen,suggestion(project.table)[0]);
   project.example = name;
   $("#example").value = name;
   $("#paste-data").value = "";

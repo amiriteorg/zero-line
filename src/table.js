@@ -52,6 +52,7 @@ export function readerTable(project,dark){
       const v=row[i];
       if(!i) return `<th scope="row">${esc(v)}</th>`;
       let content=Number.isFinite(v)?esc(value(v,i,columns[i].type==='percent'?' %':'')):esc(v??'—');
+      if(project.options.focus===i) content='<strong>'+content+'</strong>';
       let style='';
       if(history&&i===2&&Number.isFinite(v)){
         content=`<span class="meter" style="width:${Math.max(0,Math.min(100,v))}%"></span>`+value(v,i,' %');
