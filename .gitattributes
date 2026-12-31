@@ -1,0 +1,2 @@
+# The same line endings on every system. Git for Windows would change them, and the page and its checks count characters.
+* text=auto eol=lf
