@@ -23,7 +23,7 @@ export function readProject(raw){
   }
   p.options={kind:'lines',...p.options};
   const o=p.options;
-  const options=['lines','area','small','bars','stacked','columns','vertical','grouped','dots','arrows','scatter','table','map'];
+  const options=['lines','area','small','bars','stacked','columns','clusters','vertical','grouped','dots','arrows','scatter','table','map'];
   if(o.numbers!==undefined&&!['en','da','space'].includes(o.numbers)||
      !options.includes(o.kind)||o.region&&!['europe','world','custom'].includes(o.region)||
      o.region==='custom'&&!Array.isArray(o.geo)||

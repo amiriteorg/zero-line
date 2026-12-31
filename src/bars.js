@@ -24,15 +24,17 @@ function stackColors(dark){
 
 export function bars(ctx){
   const {rows,columns,o,w,pad,muted,grid,ink,text,line,add,unit,number,value}=ctx;
-  let vertical=['columns','vertical'].includes(o.kind);
+  const clusters=o.kind==='clusters';
+  let vertical=clusters||['columns','vertical'].includes(o.kind);
   const stack=o.kind==='stacked';
   const colors=stack||o.kind==='columns'?stackColors(ctx.dark):ctx.colors;
-  const grouped=o.kind==='grouped';
+  const pairs=o.kind==='grouped';
+  const grouped=pairs||clusters;
   const single=o.kind==='bars'||o.kind==='vertical';
   const metric=o.metric||columns.length-1;
   const axis=horizontal(ctx.project.table);
   const data=rows.map((row,index)=>{
-    const values=single?[row[metric]]:row.slice(1,grouped?3:undefined);
+    const values=single?[row[metric]]:row.slice(1,pairs?3:undefined);
     const sum=values.reduce((s,v)=>Number.isFinite(v)?s+Math.abs(v):s,0);
     return {name:axis.label(index),values:values.map(v=>!Number.isFinite(v)?null:stack&&sum?v*100/sum:v)};
   });
@@ -42,10 +44,12 @@ export function bars(ctx){
   ]);
   // A normalized row can sum to 100.00000000001. Keep its axis exact.
   const {min,max,ticks}=stack?domain(totals.some(v=>v<0)?[-100,100]:[0,100]):domain(totals);
-  const items=columns.slice(1,grouped?3:undefined).map((c,i)=>[c.name,colors[i%colors.length]]);
+  const items=columns.slice(1,pairs?3:undefined).map((c,i)=>[c.name,colors[i%colors.length]]);
   const names=Math.max(...data.map(d=>measure(d.name)));
   const categories=columns[0].type==='text';
-  const fallback=vertical&&categories&&(names+8)*data.length>w-2*pad-64;
+  const axisWidth=Math.max(...ticks.map(t=>measure(number(t)+unit)))+12;
+  const slot=(w-2*pad-axisWidth)/data.length;
+  const fallback=vertical&&(categories&&names+8>slot||clusters&&items.length*7>slot);
   if(fallback){
     vertical=false;
     text(pad,ctx.top,'Horizontal bars leave room for every name.',muted);
@@ -63,7 +67,7 @@ export function bars(ctx){
     add(`<rect class="bar" x="${round(x)}" y="${round(y)}" width="${round(width)}" height="${round(height)}" fill="${colors[i%colors.length]}" stroke="${ctx.bg}" stroke-width="0.8"/>`);
   };
   if(vertical){
-    const left=pad+Math.max(...ticks.map(t=>measure(number(t)+unit)))+12;
+    const left=pad+axisWidth;
     const bottom=top+310;
     const step=(w-pad-left)/data.length;
     const y=v=>bottom-310*(v-min)/(max-min);
@@ -77,6 +81,12 @@ export function bars(ctx){
       let pos=0,neg=0;
       values.forEach((v,i)=>{
         if(v===null) return;
+        if(clusters){
+          // Reserve the same slot for each series, even when a value is missing.
+          const span=step*.78/values.length;
+          rect(x-step*.39+span*(i+.04),y(Math.max(0,v)),span*.92,Math.abs(y(v)-y(0)),i);
+          return;
+        }
         const start=v<0?neg:pos;
         if(v<0) neg+=v;
         else pos+=v;
@@ -87,12 +97,13 @@ export function bars(ctx){
       const showYear=axis.years;
       const interval=step*5>=length+8?5:10;
       if((!showYear||name%interval===0)&&center-length/2>previous+7){
-        text(center,bottom+20,name,muted,'middle');
+        text(center,bottom+20,name,muted,'middle',12,'class="category"');
         previous=center+length/2;
       }
     });
     return bottom+24;
   }
+  const groupHeight=grouped?items.length*19-5:18;
   let y=top;
   data.forEach(({name,values},index)=>{
     if(above){
@@ -101,7 +112,7 @@ export function bars(ctx){
         y+=18;
       }
       y-=9;
-    }else text(pad,y+(grouped?20:13),name,ink,'start',12,'class="category"');
+    }else text(pad,y+groupHeight/2+4,name,ink,'start',12,'class="category"');
     let pos=0,neg=0;
     values.forEach((v,i)=>{
       if(v===null) return;
@@ -121,8 +132,8 @@ export function bars(ctx){
       }
       if(!combined) text(Math.max(x(0),x(v))+6,at+(grouped?11:13),value(v,single?metric:i+1),ink,'start',12,'class="amount"');
     });
-    if(above) line(x(0),y,x(0),y+(grouped?33:18),muted,'class="zero"');
-    y+=(grouped?49:32)+(above?16:0);
+    if(above) line(x(0),y,x(0),y+groupHeight,muted,'class="zero"');
+    y+=groupHeight+16+(above?16:0);
   });
   if(!above) line(x(0),top,x(0),y-13,muted,'class="zero"');
   if(stack){

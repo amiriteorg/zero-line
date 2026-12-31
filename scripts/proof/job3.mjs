@@ -56,4 +56,26 @@ await proof(3,'Bars and columns',async({p,shot,gallery,check})=>{
   const negative=await file(p);
   const [a,b]=bars(negative);
   check(+b.x<+a.x&&near(+b.x+ +b.width,a.x)&&near(+a.width,2*b.width)&&!collisions(await boxes(p,negative),900,+tags(negative,'svg')[0].height).length,'negative values extend left of zero with space for labels');
+  await p.type('#paste-data','Region,2023,2024,2025\nEast,24,12,30\nWest,-10,5,20\nSouth,15,,25');
+  await p.click('#import-data');
+  await p.choose('#kind','Grouped columns');
+  for(const w of [320,600,900]){
+    await width(p,w);
+    const svg=await file(p);
+    const grid=tags(svg,'line','grid');
+    const ticks=tags(svg,'text','ytick');
+    const zero=+grid[ticks.findIndex(t=>t.text==='0')].y1;
+    const px=(zero-grid.at(-1).y1)/+ticks.at(-1).text;
+    const marks=bars(svg);
+    const expected=[24,12,30,-10,5,20,15,25];
+    check(px>0&&marks.length===8&&marks.every((r,i)=>near(r.height,Math.abs(expected[i])*px)&&
+      near(+r.y+Math.max(0,expected[i])*px,zero)&&(!i||+r.x>+marks[i-1].x+ +marks[i-1].width)),
+      w+' px, grouped columns start at zero on one scale, with a missing observation and a negative');
+    check(tags(svg,'text','key').map(t=>t.text).join()==='2023,2024,2025'&&
+      tags(svg,'text','category').map(t=>t.text).join()==='East,West,South'&&
+      !collisions(await boxes(p,svg),w,+tags(svg,'svg')[0].height).length&&
+      marks[7].x-marks[6].x>1.9*(marks[1].x-marks[0].x),
+      w+' px, headings, legends and an empty slot for the missing value');
+  }
+  await gallery('grouped-columns');
 });

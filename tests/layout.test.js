@@ -42,7 +42,7 @@ test('browser text bounds on difficult tables at three widths',async()=>{
     const css=readFileSync('src/style.css','utf8');
     await p.eval(`document.head.innerHTML='<style>'+ ${JSON.stringify(css)} +'</style>'`);
     for(const [sample,input] of Object.entries({party,words,people,tiny,many})){
-      for(const type of ['lines','area','small','vertical','bars','stacked','columns','grouped','arrows','dots','scatter','map','table']){
+      for(const type of ['lines','area','small','vertical','bars','stacked','columns','clusters','grouped','arrows','dots','scatter','map','table']){
         const data=project(input,type);
         for(const width of [320,600,900]){
           const id=sample+' '+type+' '+width;

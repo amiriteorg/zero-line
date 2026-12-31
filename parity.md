@@ -14,9 +14,9 @@ tracking and dual axes. **Does not apply** covers index material, advice,
 accounts, plans and team administration. These counts describe the supplied
 index, not a percentage of either product.
 
-- **can** 104
+- **can** 110
 - **partly** 92
-- **cannot** 253
+- **cannot** 247
 - **does not apply** 189
 
 ## Ten gaps ranked for a weekly article
@@ -25,7 +25,7 @@ Rank reflects how often the work recurs and how easily a mistake can change
 what a reader sees. The order records the assessment before this round of additions.
 
 1. **Delivered.** Remove rows and columns before publication. A spreadsheet can include private fields or totals that would be counted twice.
-2. Group columns on a common zero line. Compare several surveys or years without combining their values into a stack.
+2. **Delivered.** Group columns on a common zero line. Compare several surveys or years without combining their values into a stack.
 3. Calculate changes and shares from existing columns. Avoid copying formulas between sheets.
 4. Save a reusable publication theme. Repeat the same type and colours across a series.
 5. Add several notes to a chart. Explain multiple events on one timeline.
@@ -237,14 +237,14 @@ what a reader sees. The order records the assessment before this round of additi
 | 196 | Edit | does not apply | Navigation or illustration |
 | 197 | Stacked column chart | can | Vertical stacks by year (`scripts/proof/job3.mjs`) |
 | 198 | Stacked columns to 100% | cannot | No automatic vertical normalisation |
-| 199 | Multiple columns | cannot | No side-by-side vertical groups |
-| 200 | Grouped columns | cannot | No side-by-side vertical groups |
+| 199 | Multiple columns | can | Group series side by side with a slot for each value (`scripts/proof/job3.mjs`) |
+| 200 | Grouped columns | can | Group series side by side with a slot for each value (`scripts/proof/job3.mjs`) |
 | 201 | Column chart with comparison columns | cannot | No special comparison overlay |
 | 202 | How to create a column chart | can | Single series columns with localised axis ticks (`tests/numbers.test.js`) |
-| 203 | Grouped column chart | cannot | No side-by-side vertical groups |
-| 204 | How to create a grouped column chart | cannot | No side-by-side vertical groups |
-| 205 | Multiple column chart | cannot | No side-by-side vertical groups |
-| 206 | How to create a multiple column chart | cannot | No side-by-side vertical groups |
+| 203 | Grouped column chart | can | Group series side by side with a slot for each value (`scripts/proof/job3.mjs`) |
+| 204 | How to create a grouped column chart | can | Group series side by side with a slot for each value (`scripts/proof/job3.mjs`) |
+| 205 | Multiple column chart | can | Group series side by side with a slot for each value (`scripts/proof/job3.mjs`) |
+| 206 | How to create a multiple column chart | can | Group series side by side with a slot for each value (`scripts/proof/job3.mjs`) |
 | 207 | How to create a stacked column chart | can | Vertical stacks by year (`scripts/proof/job3.mjs`) |
 | 208 | Dos and don’ts for stacked column charts | partly | Zero baseline, no editorial review |
 | 209 | Blog What to consider when creating stacked column charts | does not apply | Editorial advice or personal accounts |

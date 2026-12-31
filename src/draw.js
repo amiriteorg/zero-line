@@ -37,7 +37,7 @@ export function draw(project,w=600,dark=false,options={}){
   paragraph(subtitle,14,muted);
   top+=22;
   const ctx={...formatter(project),project,w,dark,pad,top,ink,bg,grid,muted,colors,color,text,line,add,unit,rows,columns,o,options};
-  const renderers={map,arrows:changes,dots:changes,scatter,bars,columns:bars,stacked:bars,grouped:bars,vertical:bars};
+  const renderers={map,arrows:changes,dots:changes,scatter,bars,columns:bars,stacked:bars,clusters:bars,grouped:bars,vertical:bars};
   top=(renderers[o.kind]||lines)(ctx)+18;
   if(source) paragraph('Source: '+source,12,muted);
   const h=top+pad;
