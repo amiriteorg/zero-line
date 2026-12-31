@@ -2,6 +2,20 @@ import {at,mix} from './data.js';
 import {color,curve,distribute,width,wrap,yearX} from './scene.js';
 import {ticks} from './layout.js';
 
+// At a settled scale the full contours are fixed. Scrubbing only changes
+// how much is exposed and the end segment between observations.
+const stored=new WeakMap();
+function contours(f,mode){
+  if(f.grow!==1||!Number.isInteger(mode)) return [];
+  const key=[f.left,f.right,f.top,f.bottom].join();
+  let view=stored.get(f.plan);
+  if(view?.key!==key){
+    view={key,modes:[[],[],[]]};
+    stored.set(f.plan,view);
+  }
+  return view.modes[mode];
+}
+
 const modes=['Amount','Share','Stream'];
 function switcher(f,mode){
   const w=f.phone?82:96;
@@ -39,6 +53,7 @@ export function stream(f){
       return {lo,hi:offset,value};
     });
   };
+  const cache=contours(f,mode);
   const slices=data.years.map((_,j)=>layout(j));
   const now=layout(time);
   const rows=[];
@@ -49,20 +64,21 @@ export function stream(f){
     const {lo,hi,value}=now[k];
     const opacity=selected==null||i===selected?1:.27;
     const steps=Math.max(2,Math.round(height*Math.max(...slices.map(s=>s[k].hi-s[k].lo))/(phone?5.4:5)));
+    const layerCache=cache[k]??=[];
     for(let n=0;n<=steps;n++){
       const point=(layer,j)=>[x(j),y(mix(layer.lo,layer.hi,n/steps))];
-      const points=slices.map((s,j)=>point(s[k],j));
+      const contour=layerCache[n]??=curve(slices.map((s,j)=>point(s[k],j)));
       const edge=n===0||n===steps;
       // The completed part and its faint continuation share all the
       // curved segments except the one currently being drawn.
-      const contour=curve(points);
-      if(time<f.end) f.shape(contour,ink,1,opacity*.18);
+      if(time<f.end) f.shape(contour,ink,1,opacity*.18,null,{fixed:grow===1&&Number.isInteger(mode)});
       const last=Math.floor(time);
       const past=contour.slice(0,last+1);
       if(f.between){
         const [u,v]=point(now[k],time);
-        const mid=(points[last][0]+u)*.5;
-        past.push([mid,points[last][1],mid,v,u,v]);
+        const previous=contour[last];
+        const mid=(previous.at(-2)+u)*.5;
+        past.push([mid,previous.at(-1),mid,v,u,v]);
       }
       f.shape(past,ink,edge?1.55:1,opacity*(edge?1:.78),null,
         edge?{role:'boundary',record:[i,n===0?'lower':'upper',value]}:{});

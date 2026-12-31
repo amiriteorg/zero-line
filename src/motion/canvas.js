@@ -1,3 +1,13 @@
+const strokes=new WeakMap();
+function trace(path,points){
+  path.moveTo(points[0][0],points[0][1]);
+  for(let i=1;i<points.length;i++){
+    const p=points[i];
+    if(p.length===6) path.bezierCurveTo(p[0],p[1],p[2],p[3],p[4],p[5]);
+    else path.lineTo(p[0],p[1]);
+  }
+}
+
 export function paint(ctx,frame,scale=1){
   const {w,h,items,c}=frame;
   ctx.setTransform(scale,0,0,scale,0,0);
@@ -42,14 +52,20 @@ export function paint(ctx,frame,scale=1){
       ctx.fillStyle=fill;
       ctx.fillRect(x,y,item.width,item.height);
     }else{
-      ctx.beginPath();
-      const points=item.points;
-      ctx.moveTo(points[0][0],points[0][1]);
-      for(let i=1;i<points.length;i++){
-        const p=points[i];
-        if(p.length===6) ctx.bezierCurveTo(p[0],p[1],p[2],p[3],p[4],p[5]);
-        else ctx.lineTo(p[0],p[1]);
+      if(item.fixed){
+        let path=strokes.get(item.points);
+        if(!path){
+          path=new Path2D();
+          trace(path,item.points);
+          strokes.set(item.points,path);
+        }
+        ctx.lineWidth=size;
+        ctx.strokeStyle=stroke;
+        ctx.stroke(path);
+        continue;
       }
+      ctx.beginPath();
+      trace(ctx,item.points);
       if(fill){
         if(item.fade){
           const gradient=ctx.createLinearGradient(...item.fade);

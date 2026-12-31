@@ -87,3 +87,15 @@ test('moving lights and countries keep distinct positions and identities',()=>{
     }
   }
 });
+
+test('scrubbing, switching scales and resizing reuse only matching contours',()=>{
+  const stream=examples[2];
+  const plan=prepare(stream);
+  for(const [w,h,mode,time,grow] of [[390,844,0,9,1],[390,844,0,4.4,1],[390,844,1,7,1],
+    [390,844,2,7.8,1],[390,844,0,4.4,.4],[1280,800,0,8.5,1],[390,844,0,1.1,1]]){
+    const state={time,mode,grow};
+    const stored=vector(frame(plan,w,h,state));
+    const fresh=vector(frame(prepare(stream),w,h,state));
+    assert.equal(stored,fresh);
+  }
+});
