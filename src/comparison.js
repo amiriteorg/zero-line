@@ -1,0 +1,85 @@
+import {measure,round,domain,fmt} from './layout.js';
+import {escapeHTML as esc} from './data.js';
+
+const both=row=>Number.isFinite(row[1])&&Number.isFinite(row[2]);
+
+export function changes(ctx){
+  const {w,pad,rows,top,text,line,add,columns,colors,muted,ink,unit,o,bg}=ctx;
+  const data=rows.filter(both).sort((a,b)=>(b[2]-b[1])-(a[2]-a[1]));
+  const {min,max,ticks}=domain(data.flatMap(r=>r.slice(1,3)));
+  const narrow=w<500;
+  const left=pad+(narrow?14:110);
+  const right=w-pad-(narrow?14:116);
+  const x=v=>left+(v-min)*(right-left)/(max-min);
+  const step=narrow?44:27;
+  const first=top+46;
+  text(pad,top,(columns[1]?.name||'')+' → '+(columns[2]?.name||'')+unit,muted);
+  for(const v of ticks){
+    text(x(v),top+22,v,muted,'middle',12,'class="xtick"');
+    line(x(v),top+30,x(v),first+data.length*step);
+  }
+  data.forEach(([name,a,b],i)=>{
+    const y=first+i*step+(narrow?17:0);
+    const label=narrow?y-14:y+4;
+    text(pad,label,name,ink,'start',12,'class="category"');
+    text(w-pad,label,fmt(a)+' → '+fmt(b),ink,'end',12,'class="amount"');
+    const c=colors[0];
+    line(x(a),y,x(b),y,c,'class="change" stroke-width="2"');
+    add(`<circle cx="${round(x(a))}" cy="${y}" r="3" stroke="${c}" fill="${bg}"/>`);
+    const head=round(x(b)-Math.sign(b-a)*Math.min(7,Math.abs(x(b)-x(a))));
+    if(o.kind==='dots') add(`<circle cx="${round(x(b))}" cy="${y}" r="4" fill="${c}"/>`);
+    else add(`<polygon points="${head},${y-4} ${round(x(b))},${y} ${head},${y+4}" fill="${c}"/>`);
+  });
+  return first+data.length*step;
+}
+
+function regression(data){
+  const mean=i=>data.reduce((sum,row)=>sum+row[i],0)/data.length;
+  const x=mean(1),y=mean(2);
+  const variance=data.reduce((s,r)=>s+(r[1]-x)**2,0);
+  if(!variance) return;
+  const slope=data.reduce((s,r)=>s+(r[1]-x)*(r[2]-y),0)/variance;
+  return v=>y+slope*(v-x);
+}
+
+export function scatter(ctx){
+  const {w,pad,rows,top,text,line,add,columns,colors,muted,ink,o,bg}=ctx;
+  const data=rows.filter(both).sort((a,b)=>b[3]-a[3]);
+  const dx=domain(data.map(r=>r[1])),dy=domain(data.map(r=>r[2]));
+  const radius=w<450?14:24;
+  const left=pad+57,right=w-pad-radius;
+  const start=top+36,bottom=start+355;
+  const x=v=>left+(v-dx.min)*(right-left)/(dx.max-dx.min);
+  const y=v=>bottom-(v-dy.min)*(bottom-start)/(dy.max-dy.min);
+  text(pad,top,columns[2]?.name,muted);
+  text(right,bottom+52,columns[1]?.name,muted,'end');
+  for(const v of dx.ticks) text(x(v),bottom+31,v,muted,'middle',12,'class="xtick"');
+  for(const v of dy.ticks){
+    line(left,y(v),right,y(v));
+    text(left-radius-5,y(v)+4,v,muted,'end',12,'class="ytick"');
+  }
+  const predict=regression(data);
+  if(o.trend&&predict) line(left,y(predict(dx.min)),right,y(predict(dx.max)),ink,'class="trend" stroke-dasharray="6 4"');
+  const circles=data.map(([name,a,b,z])=>({
+    name,x:x(a),y:y(b),r:z==null?4:radius*Math.sqrt(Math.max(0,z)/(data[0][3]||1))
+  }));
+  for(const c of circles){
+    add(`<circle class="bubble" cx="${round(c.x)}" cy="${round(c.y)}" r="${round(c.r)}" fill="${colors[0]}" stroke="${bg}"><title>${esc(c.name)}</title></circle>`);
+  }
+  const taken=[];
+  for(const c of circles){
+    const len=measure(c.name);
+    const gap=c.r+5;
+    const anchors=[[gap,0],[-gap-len,0],[-len/2,-gap-8],[-len/2,gap+8],[gap,-15],[gap,15],[-gap-len,-15],[-gap-len,15]];
+    for(const [a,b] of anchors){
+      const l=c.x+a,r=l+len,t=c.y+b-10,d=t+20;
+      if(l<left-3||r>w-pad||t<start-12||d>bottom+14) continue;
+      if(taken.some(box=>l<=box.r&&r>=box.l&&t<=box.d&&d>=box.t)) continue;
+      if(circles.some(q=>q.x+q.r+2>=l&&q.x-q.r-2<=r&&q.y+q.r+2>=t&&q.y-q.r-2<=d)) continue;
+      taken.push({l,r,t,d});
+      text(l,t+14,c.name,ink,'start',12,'class="country"');
+      break;
+    }
+  }
+  return bottom+56;
+}

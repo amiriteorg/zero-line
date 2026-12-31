@@ -87,6 +87,10 @@ function example(name) {
   if(name==='ten-years.csv') project.title='Wind and solar as a share of electricity';
   if(name==='mix-2025.csv') project.subtitle='Share of generation by source, 2025';
   if(name==='denmark-by-source.csv') project.subtitle='Electricity generated, TWh';
+  if(name==='carbon.csv'){
+    project.options.kind='scatter';
+    project.subtitle='Each circle shows electricity generated in TWh, 2025';
+  }
   project.example = name;
   $("#example").value = name;
   $("#paste-data").value = "";

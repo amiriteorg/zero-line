@@ -32,5 +32,6 @@ export function controls(project,update){
     note.textContent='Each row is scaled to 100 % to account for rounding. Missing entries get no width.';
     panel.append(note);
   }
+  if(o.kind==='scatter') toggle('trend','Show trend line');
   toggle('percent','Show percentages');
 }

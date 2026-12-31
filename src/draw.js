@@ -1,6 +1,7 @@
 import {escapeHTML as esc} from './data.js';
 import {domain,fmt,palette,measure,wrap,round} from './layout.js';
 import {bars} from './bars.js';
+import {changes,scatter} from './comparison.js';
 export function draw(project,w=600,dark=false,options={}){
   const {title,subtitle,source,table,options:o}=project;
   const {rows,columns}=table;
@@ -29,7 +30,7 @@ export function draw(project,w=600,dark=false,options={}){
   paragraph(subtitle,14,muted);
   top+=22;
   const ctx={project,w,dark,pad,top,ink,bg,grid,muted,colors,color,text,line,add,unit,rows,columns,o,options};
-  const renderers={bars,columns:bars,stacked:bars,grouped:bars,vertical:bars};
+  const renderers={arrows:changes,dots:changes,scatter,bars,columns:bars,stacked:bars,grouped:bars,vertical:bars};
   top=(renderers[o.kind]||lines)(ctx)+18;
   if(source) paragraph('Source: '+source,12,muted);
   const h=top+pad;
