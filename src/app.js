@@ -1,3 +1,7 @@
+import {isMotion,kinds} from './motion/data.js';
+import {player} from './motion/player.js';
+import {prepare} from './motion/frame.js';
+import {vector} from './motion/svg.js';
 import {themes} from './themes.js';
 import {previewFit} from './fit.js';
 import {notation} from './language.js';
@@ -121,13 +125,20 @@ $('#theme').onclick=()=>{
   theme();
   renderPreview();
 };
+let active;
 function picture(transparent=false){
+  if(active) return vector(active.still(),MOTION_FONTS,transparent);
   return draw(project,width,dark,{features:borders(project.options),transparent});
 }
 function renderPreview(){
   audit(project,update);
+  const previous=active?.current;
+  active?.destroy();
+  active=null;
+  const moving=isMotion(project.options.kind);
+  const plan=moving&&prepare(project);
   const map=project.options.kind==='map';
-  const empty=map&&!match(borders(project.options),project.table.rows,project.options).values.size;
+  const empty=moving?!plan:map&&!match(borders(project.options),project.table.rows,project.options).values.size;
   for(const id of ['svg','png','pdf','html']) $('#'+id).disabled=empty;
   $('#embed').hidden=empty;
   const table=project.options.kind==='table';
@@ -135,8 +146,11 @@ function renderPreview(){
   $('#pictures').hidden=table;
   $('#resolution').value=project.options.resolution||1;
   $('#transparent').checked=!!project.options.transparent;
-  $('#preview').innerHTML=table?readerTable(project,dark):picture();
-  if(empty) $('#preview').textContent='No names matched. Choose the correct names under Map before exporting.';
+  $('#pdf').hidden=moving;
+  if(plan) active=player($('#preview'),plan,project.options.night!==false,previous);
+  else if(moving) $('#preview').textContent=kinds[project.options.kind];
+  else $('#preview').innerHTML=table?readerTable(project,dark):picture();
+  if(empty&&map) $('#preview').textContent='No names matched. Choose the correct names under Map before exporting.';
   else if(map) listenMap($('#preview'),project);
   if(['lines','area'].includes(project.options.kind)) inspectLines($('#preview'),project);
   if($('#embed').open) snippet();
@@ -188,7 +202,7 @@ $('#transparent').onchange=e=>update('transparent',e.target.checked);
 $('#png').onclick=async()=>{
   try{
     const clear=$('#transparent').checked;
-    const image=await png(picture(clear),+$('#resolution').value,clear,dark);
+    const image=await png(picture(clear),+$('#resolution').value,clear,dark,active?.current.c.page);
     save('chart.png',image,'image/png');
   }catch(error){
     message('Could not save this image. '+error.message);
@@ -327,7 +341,7 @@ $("#project-file").onchange = async (e) => {
     if (!file) return;
     if (file.size > 1e7) throw new Error("That project is too large.");
     const p=readProject(await file.text());
-    if(p.options.kind!=='table') draw(p,width,dark,{features:borders(p.options)});
+    if(p.options.kind!=='table'&&!isMotion(p.options.kind)) draw(p,width,dark,{features:borders(p.options)});
     remember();
     openProject(p);
     message("Project opened.");

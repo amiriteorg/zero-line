@@ -1,3 +1,4 @@
+import {isMotion} from './motion/data.js';
 import {languages} from './language.js';
 import {validate} from './data.js';
 
@@ -34,7 +35,7 @@ export function readProject(raw){
   const options=['lines','area','small','bars','stacked','columns','clusters','vertical','grouped','dots','arrows','scatter','table','map'];
   const row=i=>Number.isSafeInteger(i)&&i>=0&&i<p.table.rows.length;
   const column=i=>Number.isSafeInteger(i)&&i>=0&&i<p.table.columns.length;
-  const flags=['mapNames','descending','manual','percent','shade','join','trend','transparent'];
+  const flags=['mapNames','descending','manual','percent','shade','join','trend','transparent','night'];
   if(o.theme&&(typeof o.theme.serif!=='boolean'||!/^#[a-f0-9]{6}$/i.test(o.theme.accent))) throw Error('Invalid theme.');
   if([o.language,p.table.language].some(code=>code!==undefined&&!languages.some(([key])=>code===key))||
      o.measureType!==undefined&&!['number','percent'].includes(o.measureType)||
@@ -44,7 +45,7 @@ export function readProject(raw){
      ['anchor','from','to'].some(key=>o[key]!==undefined&&!row(o[key]))||
      ['focus','stackFocus','metric','noteSeries','lower','upper','heat','sparkFrom','sparkTo'].some(key=>o[key]!==undefined&&!column(o[key]))||
      o.numbers!==undefined&&!['en','da','space'].includes(o.numbers)||
-     !options.includes(o.kind)||o.region&&!['europe','world','custom'].includes(o.region)||
+     !options.includes(o.kind)&&!isMotion(o.kind)||o.region&&!['europe','world','custom'].includes(o.region)||
      o.region==='custom'&&!Array.isArray(o.geo)||
      o.colors&&Object.values(o.colors).some(c=>!string(c)||!/^#[\da-f]{6}$/i.test(c))||
      o.band&&(!Array.isArray(o.band)||o.band.length!==2||!o.band.every(row))){

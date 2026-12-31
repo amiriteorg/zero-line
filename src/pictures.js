@@ -5,13 +5,13 @@ function fit(width,height,w,h){
   return {scale,dx:(width-scale*w)/2,dy:(height-scale*h)/2};
 }
 
-export async function png(svg,resolution,clear,dark){
+export async function png(svg,resolution,clear,dark,background){
   const canvas=document.createElement('canvas');
   canvas.width=1200*resolution;
   canvas.height=675*resolution;
   const context=canvas.getContext('2d');
   if(!clear){
-    context.fillStyle=dark?'#171b21':'#fff';
+    context.fillStyle=background||(dark?'#171b21':'#fff');
     context.fillRect(0,0,canvas.width,canvas.height);
   }
   const image=new Image();

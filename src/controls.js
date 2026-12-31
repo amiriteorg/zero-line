@@ -1,3 +1,4 @@
+import {kinds,choices,isMotion} from './motion/data.js';
 import {tableOptions} from './table-options.js';
 import {range} from './intervals.js';
 import {additionalNotes} from './annotations.js';
@@ -36,6 +37,22 @@ export function controls(project,update){
     el.onchange=()=>update(key,numeric?(el.value.trim()===''?null:Number(el.value)):el.value);
     panel.append(wrapper);
   }
+  const group=document.querySelector('#motion-types');
+  const compatible=choices(table);
+  group.replaceChildren();
+  for(const name of compatible){
+    group.append(new Option(name[0].toUpperCase()+name.slice(1),name));
+  }
+  group.hidden=!compatible.length&&!isMotion(o.kind);
+  document.querySelector('#publication-theme').hidden=isMotion(o.kind);
+  if(isMotion(o.kind)){
+    if(!compatible.includes(o.kind)) group.append(new Option(o.kind,o.kind));
+    const note=document.createElement('p');
+    note.textContent=kinds[o.kind];
+    panel.append(note);
+    choice('night','Background',[[true,'Night'],[false,'Paper']]);
+  }
+  document.querySelector('#kind').value=o.kind;
   const {mixed,lines,available,interval}=measures(project);
   const series=lines.map(c=>[c.i,c.name]);
   if(['lines','area','small'].includes(o.kind)){

@@ -1,0 +1,211 @@
+import {clamp,mix} from './data.js';
+import {frame} from './frame.js';
+import {spring,selectPoint} from './scene.js';
+import {dimensions} from './layout.js';
+import {paint} from './canvas.js';
+
+function control(area,id,action){
+  const range=id==='year';
+  const el=document.createElement(range?'input':'button');
+  if(range){
+    el.type='range';
+    el.min=0;
+    el.step=1;
+    el.oninput=()=>action(id,+el.value);
+  }else{
+    el.type='button';
+    el.onclick=()=>action(id);
+  }
+  el.dataset.motion=id;
+  area.append(el);
+  return el;
+}
+
+// A native overlay shares its bounds with the marks. The canvas stays
+// keyboard accessible even when used outside the editor.
+export function player(area,plan,night=true,previous){
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const canvas=document.createElement('canvas');
+  const status=document.createElement('span');
+  status.setAttribute('role','status');
+  canvas.tabIndex=0;
+  canvas.setAttribute('role','group');
+  area.classList.add('moving');
+  area.replaceChildren(canvas,status);
+  const ctx=canvas.getContext('2d');
+  const end=plan.data.years.length-1;
+  const elements=new Map();
+  const switching=previous&&previous.data.kind!==plan.data.kind;
+  const prior=switching?previous:null;
+  const same=previous&&!switching;
+  const state={night,phase:0,mode:0,playing:false,grow:motion.matches||same?1:0,time:end};
+  if(same){
+    state.time=Math.min(end,previous.time);
+    state.phase=previous.state.phase;
+    state.mode=Math.round(previous.state.mode);
+  }
+  if(previous?.state.focus!=null){
+    const name=previous.data.series[previous.focus]?.name;
+    const index=plan.data.series.findIndex(s=>s.name===name);
+    if(index>=0) state.focus=index;
+  }
+  const description=plan.project.options.description||plan.project.title;
+  canvas.setAttribute('aria-label',description+'. Up and down select a name. Left and right change the year. Space plays or pauses.');
+  let current,w,h,scale,request,visible=false,disposed=false;
+  let introStart,last,transition;
+  function draw(){
+    const elapsed=last==null||introStart==null?0:(last-introStart)/1000;
+    const leaving=prior&&!motion.matches&&elapsed<.42&&state.grow<1;
+    if(leaving){
+      current=frame(prior.plan,w,h,{...prior.state,grow:prior.grow*spring(1-elapsed/.42),playing:false});
+    }else current=frame(plan,w,h,{...state});
+    paint(ctx,current,scale);
+    if(leaving) return;
+    for(const bounds of current.controls){
+      const {id,x,y,width,height,label}=bounds;
+      if(!elements.has(id)) elements.set(id,control(area,id,action));
+      const el=elements.get(id);
+      const rect=[x,y,width,height].join();
+      if(el.dataset.bounds!==rect){
+        el.dataset.bounds=rect;
+        Object.assign(el.style,{left:x+'px',top:y+'px',width:width+'px',height:height+'px'});
+      }
+      if(el.getAttribute('aria-label')!==label) el.setAttribute('aria-label',label);
+      if(id==='year'){
+        el.max=end;
+        el.value=Math.round(state.time);
+        el.setAttribute('aria-valuetext',current.when+(current.between?' interpolated':''));
+      }else if(id.startsWith('mode')) el.setAttribute('aria-pressed',String(+id.at(-1)===Math.round(state.mode)));
+    }
+  }
+  function schedule(){
+    if(!request&&visible&&!disposed) request=requestAnimationFrame(step);
+  }
+  function step(now){
+    request=0;
+    introStart??=now;
+    const dt=Math.max(0,now-(last??now))/1000;
+    last=now;
+    if(state.grow<1){
+      state.grow=motion.matches?1:spring(((now-introStart)/1000-(prior ? .42 : 0))/1.05);
+    }
+    if(transition){
+      const progress=motion.matches?1:spring((now-transition.start)/650);
+      state.mode=mix(transition.from,transition.to,progress);
+      if(progress===1) transition=null;
+    }
+    if(state.playing){
+      state.phase+=dt*.32;
+      if(end){
+        state.time=Math.min(end,state.time+dt*Math.max(1,end/11));
+        if(state.time===end) state.playing=false;
+      }
+    }
+    draw();
+    if(state.grow<1||state.playing||transition) schedule();
+  }
+  function action(id,value){
+    state.grow=1;
+    if(id==='year'){
+      state.playing=false;
+      state.time=clamp(value,0,end);
+    }else if(id==='play'){
+      state.playing=!state.playing;
+      if(state.playing&&state.time===end) state.time=0;
+      last=performance.now();
+    }else{
+      transition={from:state.mode,to:+id.at(-1),start:performance.now()};
+    }
+    draw();
+    schedule();
+  }
+  function select(index){
+    state.focus=index;
+    draw();
+    const hit=current.targets.find(t=>t.index===index&&t.time==null);
+    if(hit) status.textContent=hit.name+' '+(typeof hit.value==='string'?hit.value:current.format(hit.value,plan.data.kind==='lights'?'%':plan.data.unit));
+    else status.textContent='';
+  }
+  function point(event){
+    if(state.grow<1) return;
+    const box=canvas.getBoundingClientRect();
+    const x=(event.clientX-box.left)*w/box.width;
+    const y=(event.clientY-box.top)*h/box.height;
+    const hit=selectPoint(current.targets,x,y);
+    if(hit?.time!=null&&!state.playing) state.time=hit.time;
+    if(hit?.index!==state.focus||current.time!==state.time) select(hit?.index);
+  }
+  canvas.onpointermove=canvas.onpointerdown=point;
+  canvas.onpointerleave=e=>{
+    if(e.pointerType==='mouse'&&state.focus!=null) select(undefined);
+  };
+  canvas.onkeydown=e=>{
+    const key=e.key;
+    if(key===' '||key==='Enter') action('play');
+    else if(key==='ArrowLeft'||key==='ArrowRight'){
+      action('year',key==='ArrowLeft'?Math.ceil(state.time)-1:Math.floor(state.time)+1);
+    }else if(key==='ArrowDown'||key==='ArrowUp'){
+      const ids=[...new Set(current.targets.map(t=>t.index))].sort((a,b)=>a-b);
+      const i=ids.indexOf(state.focus);
+      select(ids[(i+(key==='ArrowUp'?(i<0?0:-1):1)+ids.length)%ids.length]);
+    }else if(key==='Escape') select(undefined);
+    else return;
+    e.preventDefault();
+  };
+  function resize(){
+    w=Math.max(280,area.clientWidth);
+    h=dimensions(w);
+    scale=Math.min(3,window.devicePixelRatio||1);
+    canvas.width=Math.round(w*scale);
+    canvas.height=Math.round(h*scale);
+    canvas.style.height=h+'px';
+    draw();
+  }
+  function reduce(){
+    if(motion.matches){
+      state.grow=1;
+      state.playing=false;
+      if(transition) state.mode=transition.to;
+      transition=null;
+      draw();
+    }
+  }
+  // Updating the canvas height from a ResizeObserver callback would
+  // immediately resize the element being observed, especially in WebKit.
+  let pendingSize;
+  const size=new ResizeObserver(()=>{
+    if(area.clientWidth===w||pendingSize) return;
+    pendingSize=requestAnimationFrame(()=>{
+      pendingSize=0;
+      resize();
+    });
+  });
+  size.observe(area);
+  const observer=new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;
+    last=undefined;
+    if(visible) schedule();
+  });
+  observer.observe(canvas);
+  motion.addEventListener('change',reduce);
+  resize();
+  Promise.all(['500 14px "Host Grotesk"','500 14px "Geist Mono"'].map(s=>document.fonts.load(s))).then(()=>{
+    if(!disposed) draw();
+  });
+  return {
+    get current(){return current;},
+    still(){
+      return frame(plan,w,h,{...state,grow:1,playing:false});
+    },
+    destroy(){
+      disposed=true;
+      cancelAnimationFrame(request);
+      cancelAnimationFrame(pendingSize);
+      size.disconnect();
+      observer.disconnect();
+      motion.removeEventListener('change',reduce);
+      area.classList.remove('moving');
+      area.replaceChildren();
+    }
+  };
+}
