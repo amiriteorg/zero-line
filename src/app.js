@@ -31,8 +31,14 @@ function newProject(text, name = "Your data") {
 }
 function importData(text) {
   try {
-    newProject(text);
-    render();
+    const normal=s=>s.trim().replaceAll('\r\n','\n');
+    const sample=Object.keys(examples).find(name=>normal(examples[name])===normal(text));
+    if(sample) example(sample,text);
+    else{
+      newProject(text);
+      $('#example').selectedIndex=-1;
+      render();
+    }
     message("Your table is ready.");
   } catch (e) {
     message(e.message);
@@ -132,8 +138,8 @@ function render() {
   $("#undo").disabled = !history.length;
 }
 $("#example").innerHTML = Object.keys(examples).map((k) => '<option value="' + k + '">' + esc(titles[k] || k) + "</option>").join("");
-function example(name) {
-  newProject(examples[name], name === "wind-and-solar-by-year.csv" ? "Wind and sun are changing Europe’s power" : titles[name]);
+function example(name,text=examples[name]) {
+  newProject(text,titles[name]);
   project.source = "Ember, CC BY 4.0";
   project.subtitle = name === "wind-and-solar-by-year.csv" ? "Share of electricity from wind and solar, 2000–2025" : "";
   if(name==='wind-and-solar-by-year.csv'){

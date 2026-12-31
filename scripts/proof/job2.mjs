@@ -1,6 +1,13 @@
+import {resolve} from 'node:path';
 import {proof, csv, width, file, tags, points, near, boxes, collisions, scales} from './tools.mjs';
 const rows=csv('wind-and-solar-by-year');
 await proof(2,'Change over time',async({p,out,shot,gallery,check})=>{
+  await p.choose('#example','A decade of change');
+  await p.setFiles('#data-file',[resolve('examples/wind-and-solar-by-year.csv')]);
+  await p.waitFor("document.querySelector('#row-count').textContent.includes('26 rows')");
+  const imported=await file(p);
+  check(imported.includes('Ember, CC BY 4.0')&&imported.includes('71.0 %'),'the example opened from disk retains its units and source');
+  await p.choose('#example','Wind and solar over time');
   for(const w of [320,600,900]){
     await width(p,w);
     const svg=await file(p);
