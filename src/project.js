@@ -25,7 +25,7 @@ function shape(table){
 export function readProject(raw){
   const p=JSON.parse(raw);
   if(p?.format!=='zero-line'||p.version!==1||!p.table||!shape(p.table)||
-      !Array.isArray(p.corrections)||![p.original,p.title,p.subtitle,p.source].every(string)){
+      p.footnote!==undefined&&!string(p.footnote)||!Array.isArray(p.corrections)||![p.original,p.title,p.subtitle,p.source].every(string)){
     throw Error('Choose a valid Zero Line project file.');
   }
   p.options={kind:'lines',...p.options};

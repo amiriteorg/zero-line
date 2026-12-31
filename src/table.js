@@ -65,6 +65,7 @@ export function readerTable(project,dark){
     <div role="status"></div><div class="scroll" tabindex="0" aria-label="Data">
     <table><thead><tr>${heading}${trend}</tr></thead><tbody>${body.join('')}</tbody></table></div>
     <div class="row"><button class="prev">${copy.prev}</button><button class="next">${copy.next}</button></div>
+    ${project.footnote?'<p class="footnote">'+esc(project.footnote)+'</p>':''}
     ${project.source?'<p>'+copy.source+': '+esc(project.source)+'</p>':''}</div>`;
 }
 

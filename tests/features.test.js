@@ -32,3 +32,10 @@ test('two notes on the same measurement remain separate',()=>{
   assert.match(svg,/2. Second event/);
   assert.equal(new Set(tags(svg,'text','note').map(t=>t.x)).size,2);
 });
+test('footnotes are escaped and separate from sources',()=>{
+  const p={...sample(),footnote:'A < B',source:'Report'};
+  for(const markup of [draw(p),readerTable(p)]){
+    assert.match(markup,/A &lt; B/);
+    assert.match(markup,/Source: Report/);
+  }
+});

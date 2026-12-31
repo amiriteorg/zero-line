@@ -44,6 +44,7 @@ export function draw(project,w=600,dark=false,options={}){
     const cell=rows.find(row=>row.slice(1).some(Boolean))?.slice(1).find(Boolean);
     paragraph('No numbers to draw. '+(cell?'Check “'+cell+'” in the table.':'Enter a measurement.'),14,ink);
   }else top=(renderers[o.kind]||lines)(ctx)+18;
+  if(project.footnote) paragraph(project.footnote,12,muted,'class="footnote"');
   if(source) paragraph(labels(language(project)).source+': '+source,12,muted);
   const h=top+pad;
   const background=options.transparent?'':`<rect width="${w}" height="${h}" fill="${bg}"/>`;

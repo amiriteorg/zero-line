@@ -200,6 +200,7 @@ function render() {
   renderChart();
   $("#chart-title").value = project.title;
   $("#chart-subtitle").value = project.subtitle;
+  $("#footnote").value = project.footnote||"";
   $("#source").value = project.source;
   $("#undo").disabled = !history.length;
 }
@@ -311,7 +312,7 @@ $("#project-file").onchange = async (e) => {
     message("Could not open this project. " + e2.message);
   }
 };
-for (const [id, key] of [["chart-title", "title"], ["chart-subtitle", "subtitle"], ["source", "source"]]) $("#" + id).onchange = (e) => {
+for (const [id, key] of [["chart-title", "title"], ["chart-subtitle", "subtitle"], ["source", "source"], ["footnote","footnote"]]) $("#" + id).onchange = (e) => {
   remember();
   project[key] = e.target.value;
   renderPreview();

@@ -37,6 +37,8 @@ async function raster(p,bytes,expected,w,h){
 await proof(10,'Images and print',async({p,b,check,out,gallery})=>{
   const title='Wind and solar · å ø ß ł';
   await p.type('#chart-title',title);
+  const footnote='Shares are rounded to one decimal place.';
+  await p.type('#footnote',footnote);
   await width(p,900);
   const svg=await file(p);
   out('lines.svg',svg);
@@ -68,6 +70,9 @@ await proof(10,'Images and print',async({p,b,check,out,gallery})=>{
   const chars=new Map([...pdf.matchAll(/^<([\da-f]{2})> <([\da-f]{4})>$/gm)].map(m=>[parseInt(m[1],16),String.fromCharCode(parseInt(m[2],16))]));
   const words=page.texts.map(t=>[...t.text].map(c=>chars.get(c.charCodeAt(0))).join(''));
   check(words.includes(title)&&words.includes('Source: Ember, CC BY 4.0')&&pdf.includes('/ToUnicode'),'selectable PDF title and source, including å ø ß ł');
+  const note=tags(svg,'text','footnote')[0];
+  const credit=tags(svg,'text').find(t=>t.text.startsWith('Source:'));
+  check(note?.text===footnote&&+note.y<+credit.y&&words.includes(footnote)&&(await file(p,'html')).includes(footnote),'separate footnote precedes the source and survives SVG, PDF and HTML export');
   await gallery('pictures');
   await p.type('[data-cell="1:1"]','11.7');
   await p.click('#theme');

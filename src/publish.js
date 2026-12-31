@@ -20,7 +20,7 @@ export function publication(project,features){
   // Publish only the displayed table. Discard originals, omitted rows and undo history.
   const {title,subtitle,source,options,table}=project;
   const {geo,...settings}=options;
-  const data={title,subtitle,source,options:{...settings,language:language(project)},table:{columns:table.columns,rows:table.rows,numbers:convention(project)},features};
+  const data={title,subtitle,source,footnote:project.footnote,options:{...settings,language:language(project)},table:{columns:table.columns,rows:table.rows,numbers:convention(project)},features};
   const json=JSON.stringify(data).replaceAll('<','\\u003c');
   const fallback=options.kind==='table'?readerTable(project,false):draw(project,600,false,{features});
   const embed=`<figure class="zero-line"><style>${READER_CSS}</style><div class="image">${fallback}</div>${alternative(data)}<script type="application/json">${json}</script><script>${READER}</script></figure>`;
