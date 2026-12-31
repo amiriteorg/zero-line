@@ -81,6 +81,12 @@ function example(name) {
   project.source = "Ember, CC BY 4.0";
   project.subtitle = name === "wind-and-solar-by-year.csv" ? "Share of electricity from wind and solar, 2000–2025" : "";
   project.options.percent=name==='wind-and-solar-by-year.csv'||project.options.percent;
+  if(name==='ten-years.csv') Object.assign(project.options,{kind:'bars',percent:true});
+  if(name==='mix-2025.csv') Object.assign(project.options,{kind:'stacked',percent:true});
+  if(name==='denmark-by-source.csv') project.options.kind='columns';
+  if(name==='ten-years.csv') project.title='Wind and solar as a share of electricity';
+  if(name==='mix-2025.csv') project.subtitle='Share of generation by source, 2025';
+  if(name==='denmark-by-source.csv') project.subtitle='Electricity generated, TWh';
   project.example = name;
   $("#example").value = name;
   $("#paste-data").value = "";

@@ -24,5 +24,13 @@ export function controls(project,update){
     choice('focus','Highlight',[[0,'All lines'],...table.columns.slice(1).map((c,j)=>[j+1,c.name])]);
     toggle('join','Join gaps');
   }
+  if(['bars','vertical'].includes(o.kind)){
+    choice('metric','Values',table.columns.map((c,i)=>[i,c.name]).slice(1).reverse());
+  }
+  if(o.kind==='stacked'){
+    const note=document.createElement('p');
+    note.textContent='Each row is scaled to 100 % to account for rounding. Missing entries get no width.';
+    panel.append(note);
+  }
   toggle('percent','Show percentages');
 }

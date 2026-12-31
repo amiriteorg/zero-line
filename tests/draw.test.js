@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {draw,domain,measure,wrap} from '../src/draw.js';
+import {draw} from '../src/draw.js';
+import {domain,measure,wrap} from '../src/layout.js';
 import {parseTable} from '../src/data.js';
 test('drawing is deterministic, escaped and includes zero',()=>{
   const table=parseTable('Year,Value\n2024,-9\n2025,2');
