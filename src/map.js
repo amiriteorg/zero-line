@@ -1,5 +1,5 @@
 import {escapeHTML as esc} from './data.js';
-import {fmt,round} from './layout.js';
+import {round} from './layout.js';
 import {key} from './bars.js';
 
 const aliases=new Map([['uk','gbr'],['czech republic','cze'],['macedonia','mkd'],['xkx','kos'],['bosnia herzegovina','bih']]);
@@ -52,7 +52,7 @@ export function map(ctx){
   const europe=!o.region||o.region==='europe';
   const colors=dark?['#305377','#427cad','#68aacf','#97d4e5','#defaff']:['#d8eaf3','#92c5dd','#4692be','#145e91','#072e51'];
   const limits=breaks(o,rows.map(r=>r[1]));
-  const labels=['< '+limits[0],...limits.slice(1).map((v,i)=>limits[i]+'–<'+v),'≥ '+limits[3]];
+  const labels=['< '+ctx.number(limits[0]),...limits.slice(1).map((v,i)=>ctx.number(limits[i])+'–<'+ctx.number(v)),'≥ '+ctx.number(limits[3])];
   const id='map'+w+(dark?'d':'l');
   const stripe='url(#'+id+'missing)';
   add(`<defs><pattern id="${id}missing" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="${bg}"/><path d="M0 5L5 0" stroke="${muted}" stroke-width=".65" opacity=".65"/></pattern></defs>`);
@@ -84,7 +84,7 @@ export function map(ctx){
     const path=rings.filter(ring=>ring.some(([x,y])=>x>=l&&x<=r&&y>=t&&y<=b)).map(ring=>
       'M'+ring.map(([x,y])=>[round(pad+(x-l)*scale),round(top+(y-t)*scale)]).join('L')+'Z').join('');
     if(!path) continue;
-    const title=esc(label+', '+(valid?fmt(value,unit):'no data'));
+    const title=esc(label+', '+(valid?ctx.value(value,1):'no data'));
     add(`<path data-region="${esc(label)}" tabindex="${first?0:-1}" aria-label="${title}" d="${path}" fill="${fill}" fill-rule="evenodd" stroke="${bg}" stroke-width=".65"><title>${title}</title></path>`);
     first=false;
   }

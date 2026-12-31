@@ -2,7 +2,8 @@ import {proof,csv,width,file,tags,near,boxes,collisions} from './tools.mjs';
 function scale(svg,axis){
   const ticks=tags(svg,'text',axis+'tick');
   const [a,b]=[ticks[0],ticks.at(-1)];
-  return v=>+a[axis]+(v-a.text)*(b[axis]-a[axis])/(b.text-a.text)-(axis==='y'?4:0);
+  const [min,max]=[a,b].map(t=>Number(t.text.replaceAll(',','')));
+  return v=>+a[axis]+(v-min)*(b[axis]-a[axis])/(max-min)-(axis==='y'?4:0);
 }
 await proof(4,'Changes and correlation',async({p,shot,gallery,check})=>{
   await p.choose('#example','A decade of change');

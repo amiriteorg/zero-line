@@ -1,4 +1,4 @@
-import {escapeHTML as esc,correctCell} from './data.js';
+import {escapeHTML as esc,correctCell,validate} from './data.js';
 
 function gridCell(table,r,c){
   const column=table.columns[c];
@@ -7,9 +7,9 @@ function gridCell(table,r,c){
   const label=column.name+', row '+table.rowNumbers[r];
   let value=table.rawRows[r][c];
   if(number && !invalid && value!=='' && c>0){
-    const digits=table.precision[c];
+    const digits=column.digits;
     value=table.rows[r][c].toFixed(digits);
-    if(table.locale==='da') value=value.replace('.',',');
+    if((column.reading||table.locale)==='da') value=value.replace('.',',');
     if(column.type==='percent') value+=' %';
   }
   return `<td><input class="${number?'numeric':''}" data-cell="${r}:${c}" aria-label="${esc(label)}" aria-invalid="${invalid}" value="${esc(value)}"></td>`;
@@ -18,12 +18,7 @@ function gridCell(table,r,c){
 export function grid(project,remember,render){
   const t=project.table;
   document.querySelector('#row-count').textContent=t.rows.length+' rows · '+t.columns.length+' columns';
-  const precision=t.columns.map((_,c)=>t.rawRows.reduce((max,row)=>{
-    const decimal=t.locale==='da'?',':'.';
-    const digits=row[c].split(decimal)[1]?.match(/^\d+/)?.[0].length||0;
-    return Math.min(15,Math.max(max,digits));
-  },0));
-  const table={...t,precision};
+  const table=t;
   const headings=t.columns.map(c=>`<th scope="col">${esc(c.name)}<span class="type-tag">${esc(c.type)}</span></th>`);
   const body=t.rows.map((row,r)=>{
     const cells=row.map((_,c)=>gridCell(table,r,c));
@@ -41,5 +36,20 @@ export function grid(project,remember,render){
   const omitted=t.excluded.length&&!t.restored?'Left out a '+kinds.join(' and a ')+'. ':'';
   const problems=t.errors.map(e=>'Check row '+e.line+', '+t.columns[e.column].name+' ('+e.value+'). Expected '+t.columns[e.column].type+'. This cell stays out of the chart.');
   document.querySelector('#import-report').textContent=omitted+problems.join(' ');
+  const report=document.querySelector('#import-report');
+  t.columns.forEach((column,i)=>{
+    if(!column.ambiguous) return;
+    const thousands=column.reading==='da';
+    const change=document.createElement('button');
+    change.textContent=thousands?'Read dots as decimals':'Read dots as thousands';
+    change.onclick=()=>{
+      remember();
+      column.reading=thousands?'en':'da';
+      t.numbers=column.reading;
+      project.table=validate(t);
+      render();
+    };
+    report.append(column.name+' uses dots for '+(thousands?'thousands. ':'decimals. '),change);
+  });
   document.querySelector('#restore-excluded').hidden=!t.excluded.length||t.restored;
 }

@@ -1,4 +1,5 @@
-import {fmt,palette} from './layout.js';
+import {formatter} from './numbers.js';
+import {palette} from './layout.js';
 
 const rgb=hex=>hex.slice(1).match(/../g).map(s=>parseInt(s,16)/255);
 const linear=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
@@ -35,7 +36,7 @@ function draft(project){
   const ranked=last.slice(1).map((v,i)=>[v,columns[i+1].name]).filter(([v])=>Number.isFinite(v)).sort((a,b)=>b[0]-a[0]);
   if(!ranked.length||!['lines','area','small'].includes(project.options.kind)) return project.title+' — '+rows.length+' rows.';
   const [value,name]=ranked[0];
-  return name+' has the most in '+last[0]+', '+fmt(value,project.options.percent?' %':'');
+  return name+' has the most in '+last[0]+', '+formatter(project).value(value,columns.findIndex(c=>c.name===name));
 }
 
 export function audit(project,update){

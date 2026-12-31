@@ -1,4 +1,5 @@
 import {dateValue,numeric} from './cells.js';
+import {precision} from './numbers.js';
 export {numeric};
 export function splitTable(text, delimiter) {
   const rows = [];
@@ -64,29 +65,37 @@ export function parseTable(original, { restore = false, locale: givenLocale } = 
   });
   const candidates = rows.slice(start + 1, end + 1).flat();
   const da = candidates.some((s) => /\d\.\d{3},\d|\d,\d+\s*%$/.test(s)) || best.delimiter !== "," && candidates.filter((s) => /^[-+]?\d+,\d+$/.test(s)).length > candidates.filter((s) => /^[-+]?\d+\.\d+$/.test(s)).length;
-  const locale = givenLocale || (da ? "da" : "en");
+  const dotted=best.delimiter===';'&&!da;
+  const locale=givenLocale||(da?'da':'en');
   const indices = rows.map((r, i) => i).filter((i) => i !== start && rows[i].some(Boolean) && (restore || i > start && i <= end));
   if (indices.some((i) => rows[i].length > width)) throw new Error("Some rows have more cells than the headings. Check the separators or quote cells containing commas.");
   const rawRows = indices.map((i) => Array.from({ length: width }, (_, c) => rows[i][c] ?? ""));
   const columns = Array.from({ length: width }, (_, c) => {
     const values = rows.slice(start + 1, end + 1).map((r) => r[c] ?? "").filter(Boolean);
     const dates = values.filter((s) => dateValue(s)).length;
-    const nums = values.filter((s) => numeric(s, locale) !== null).length;
+    const dots=values.filter(s=>s.includes('.'));
+    const ambiguous=dotted&&dots.length>0&&dots.every(s=>/^[+-]?[1-9]\d{0,2}\.\d{3}$/.test(s));
+    const reading=ambiguous?'da':locale;
+    const nums=values.filter(s=>numeric(s,reading)!==null).length;
     const type = dates > 0 && dates >= values.length / 2 ? "date" : nums > 0 && (c > 0 || nums >= values.length / 2) ? values.some((s) => /%$/.test(s)) ? "percent" : "number" : "text";
-    return { name: rows[start][c] || "Column " + (c + 1), type };
+    return {name:rows[start][c]||'Column '+(c+1),type,...(ambiguous?{ambiguous,reading}:{})};
   });
-  return validate({ columns, rawRows, rowNumbers: indices.map((i) => i + 1), locale, delimiter: best.delimiter, excluded, restored: restore });
+  const numbers=candidates.some(s=>/\d[ \u00a0\u202f]\d{3},/.test(s))?'space':columns.some(c=>c.ambiguous)?'da':locale;
+  return validate({ columns, numbers, rawRows, rowNumbers: indices.map((i) => i + 1), locale, delimiter: best.delimiter, excluded, restored: restore });
 }
 export function validate(table) {
   const errors = [];
   const rows = table.rawRows.map((r, ri) => table.columns.map((col, ci) => {
     const s = String(r[ci] ?? "").trim();
     if (!s) return null;
-    const v = col.type === "text" ? s : col.type === "date" ? dateValue(s) : numeric(s, table.locale);
+    const v = col.type === "text" ? s : col.type === "date" ? dateValue(s) : numeric(s, col.reading||table.locale);
     if (v === null) errors.push({ row: ri, column: ci, line: table.rowNumbers[ri], value: s });
     return v;
   }));
-  return { ...table, rows, errors };
+  const columns=table.columns.map((col,i)=>({
+    ...col,digits:rows.reduce((max,row)=>Math.max(max,precision(row[i])),0)
+  }));
+  return {...table,columns,rows,errors};
 }
 export function correctCell(project, row, column, value) {
   const before = project.table.rawRows[row][column];

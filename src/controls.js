@@ -1,5 +1,6 @@
 import {escapeHTML as esc} from './data.js';
 
+import {convention} from './numbers.js';
 import {mapControls} from './geography.js';
 export function controls(project,update){
   const {options:o,table}=project;
@@ -9,7 +10,7 @@ export function controls(project,update){
     const wrapper=document.createElement('label');
     wrapper.innerHTML=esc(label)+'<select id="'+key+'">'+items.map(([v,s])=>`<option value="${esc(v)}">${esc(s)}</option>`).join('')+'</select>';
     const el=wrapper.lastChild;
-    el.value=o[key]??items[0][0];
+    el.value=key==='numbers'?convention(project):o[key]??items[0][0];
     el.onchange=()=>update(key,items[el.selectedIndex][0]);
     panel.append(wrapper);
   }
@@ -43,6 +44,7 @@ export function controls(project,update){
   }
   if(o.kind==='scatter') toggle('trend','Show trend line');
   if(o.kind==='map') mapControls(panel,project,update,choice,field);
+  choice('numbers','Numbers written as',[['en','1,234.5'],['da','1.234,5'],['space','1 234,5']]);
   if(o.kind!=='table') toggle('percent','Show percentages');
   panel=document.querySelector('#annotation-fields');
   panel.replaceChildren();

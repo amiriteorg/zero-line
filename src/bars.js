@@ -22,7 +22,7 @@ function stackColors(dark){
 }
 
 export function bars(ctx){
-  const {rows,columns,o,w,pad,muted,grid,ink,text,line,add,unit}=ctx;
+  const {rows,columns,o,w,pad,muted,grid,ink,text,line,add,unit,number,value}=ctx;
   const vertical=['columns','vertical'].includes(o.kind);
   const stack=o.kind==='stacked';
   const colors=stack||o.kind==='columns'?stackColors(ctx.dark):ctx.colors;
@@ -44,7 +44,7 @@ export function bars(ctx){
   const names=Math.max(...data.map(d=>measure(d.name)));
   const above=w<460||names>w*.32;
   const left=pad+(above?0:names+14);
-  const end=w-pad-(stack?0:measure(fmt(Math.max(-min,max),unit))+10);
+  const end=w-pad-(stack?0:Math.max(...data.flatMap(d=>d.values.map((v,i)=>measure(value(v,single?metric:i+1)))))+10);
   const x=v=>left+(end-left)*(v-min)/(max-min);
   const direct=items.map(([name],i)=>stack&&x(data[0]?.values[i])-x(0)>measure(name)+8);
   const keys=items.filter((_,i)=>!direct[i]);
@@ -53,13 +53,13 @@ export function bars(ctx){
     add(`<rect class="bar" x="${round(x)}" y="${round(y)}" width="${round(width)}" height="${round(height)}" fill="${colors[i%colors.length]}" stroke="${ctx.bg}" stroke-width="0.8"/>`);
   };
   if(vertical){
-    const left=pad+measure(max+unit)+12;
+    const left=pad+Math.max(...ticks.map(t=>measure(number(t)+unit)))+12;
     const bottom=top+310;
     const step=(w-pad-left)/data.length;
     const y=v=>bottom-310*(v-min)/(max-min);
     for(const v of ticks){
       line(left,y(v),w-pad,y(v),v?grid:muted,'class="grid"');
-      text(left-7,y(v)+4,v+unit,muted,'end',12,'class="ytick"');
+      text(left-7,y(v)+4,number(v)+unit,muted,'end',12,'class="ytick"');
     }
     let previous=-Infinity;
     data.forEach(({name,values},j)=>{
@@ -109,7 +109,7 @@ export function bars(ctx){
           text(center,at+13,label,foreground,'middle',12,'class="part"');
         }
       }
-      if(!stack) text(Math.max(x(0),x(v))+6,at+(grouped?11:13),fmt(v,unit),ink,'start',12,'class="amount"');
+      if(!stack) text(Math.max(x(0),x(v))+6,at+(grouped?11:13),value(v,single?metric:i+1),ink,'start',12,'class="amount"');
     });
     y+=grouped?49:32;
   });

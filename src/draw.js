@@ -1,5 +1,6 @@
 import {escapeHTML as esc} from './data.js';
-import {domain,fmt,palette,measure,wrap,round} from './layout.js';
+import {domain,palette,measure,wrap,round} from './layout.js';
+import {formatter} from './numbers.js';
 import {bars} from './bars.js';
 import {changes,scatter} from './comparison.js';
 import {map} from './map.js';
@@ -34,7 +35,7 @@ export function draw(project,w=600,dark=false,options={}){
   paragraph(title,w<450?20:22,ink,'font-weight="bold"');
   paragraph(subtitle,14,muted);
   top+=22;
-  const ctx={project,w,dark,pad,top,ink,bg,grid,muted,colors,color,text,line,add,unit,rows,columns,o,options};
+  const ctx={...formatter(project),project,w,dark,pad,top,ink,bg,grid,muted,colors,color,text,line,add,unit,rows,columns,o,options};
   const renderers={map,arrows:changes,dots:changes,scatter,bars,columns:bars,stacked:bars,grouped:bars,vertical:bars};
   top=(renderers[o.kind]||lines)(ctx)+18;
   if(source) paragraph('Source: '+source,12,muted);
@@ -44,7 +45,7 @@ export function draw(project,w=600,dark=false,options={}){
 }
 
 function lines(ctx){
-  const {w,pad,top,rows,columns,o,text,line,add,muted,color,unit,grid}=ctx;
+  const {w,pad,top,rows,columns,o,text,line,add,muted,color,unit,grid,value,number}=ctx;
   const small=o.kind==='small';
   const series=columns.slice(1).map((col,j)=>({name:col.name,i:j+1})).filter(s=>rows.some(r=>Number.isFinite(r[s.i])));
   const {min,max,ticks}=domain(rows.flatMap(r=>r.slice(1)).concat(o.reference));
@@ -54,7 +55,7 @@ function lines(ctx){
   const cols=small?Math.min(series.length||1,Math.max(1,Math.floor(w/200))):1;
   const cell=(w-pad*2)/cols;
   const widest=Math.max(0,...series.map(s=>measure(s.name)));
-  const labelWidth=Math.max(0,...series.map(s=>measure(s.name+' '+fmt(rows.at(-1)[s.i],unit))))+14;
+  const labelWidth=Math.max(0,...series.map(s=>measure(s.name+' '+value(rows.at(-1)[s.i],s.i))))+14;
   const stacked=labelWidth>w*.37;
   const below=!small&&w<285;
   const room=below?20:small?22:Math.min(w*.49,stacked?widest+14:labelWidth);
@@ -64,7 +65,7 @@ function lines(ctx){
   panels.forEach((group,n)=>{
     const x0=pad+cell*(n%cols);
     const y0=top+(compact?0:extra)+Math.floor(n/cols)*(height+72)+(small?22:0);
-    const left=x0+Math.max(...ticks.map(t=>measure(t+unit)))+6;
+    const left=x0+Math.max(...ticks.map(t=>measure(number(t)+unit)))+6;
     const right=x0+cell-room;
     const bottom=y0+height;
     const x=j=>left+(right-left)*j/Math.max(1,rows.length-1);
@@ -78,7 +79,7 @@ function lines(ctx){
     for(const v of ticks){
       if(small && v!==min && v!==max) continue;
       line(left,y(v),right,y(v),v===0?muted:grid,'class="grid"');
-      text(left-6,y(v)+4,v+unit,muted,'end',12,'class="ytick"');
+      text(left-6,y(v)+4,number(v)+unit,muted,'end',12,'class="ytick"');
     }
     const count=Math.max(1,Math.floor((right-left)/Math.max(52,measure(rows[0]?.[0])+10)));
     const years=rows.every((r,i)=>Number.isInteger(r[0])&&r[0]===rows[0][0]+i);
@@ -111,7 +112,7 @@ function lines(ctx){
       }
       if(!small){
         const [end,at]=paths.at(-1).at(-1);
-        labels.push({i,name,c,end,at,value:fmt(rows.at(-1)[i],unit)});
+        labels.push({i,name,c,end,at,value:value(rows.at(-1)[i],i)});
       }
     }
     if(note.length){

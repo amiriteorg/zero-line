@@ -1,10 +1,10 @@
-import {measure,round,domain,fmt} from './layout.js';
+import {measure,round,domain} from './layout.js';
 import {escapeHTML as esc} from './data.js';
 
 const both=row=>Number.isFinite(row[1])&&Number.isFinite(row[2]);
 
 export function changes(ctx){
-  const {w,pad,rows,top,text,line,add,columns,colors,muted,ink,unit,o,bg}=ctx;
+  const {w,pad,rows,top,text,line,add,columns,colors,muted,ink,unit,o,bg,number,value}=ctx;
   const data=rows.filter(both).sort((a,b)=>(b[2]-b[1])-(a[2]-a[1]));
   const {min,max,ticks}=domain(data.flatMap(r=>r.slice(1,3)));
   const narrow=w<500;
@@ -15,14 +15,14 @@ export function changes(ctx){
   const first=top+46;
   text(pad,top,(columns[1]?.name||'')+' → '+(columns[2]?.name||'')+unit,muted);
   for(const v of ticks){
-    text(x(v),top+22,v,muted,'middle',12,'class="xtick"');
+    text(x(v),top+22,number(v),muted,'middle',12,'class="xtick"');
     line(x(v),top+30,x(v),first+data.length*step);
   }
   data.forEach(([name,a,b],i)=>{
     const y=first+i*step+(narrow?17:0);
     const label=narrow?y-14:y+4;
     text(pad,label,name,ink,'start',12,'class="category"');
-    text(w-pad,label,fmt(a)+' → '+fmt(b),ink,'end',12,'class="amount"');
+    text(w-pad,label,value(a,1,'')+' → '+value(b,2,''),ink,'end',12,'class="amount"');
     const c=colors[0];
     line(x(a),y,x(b),y,c,'class="change" stroke-width="2"');
     add(`<circle cx="${round(x(a))}" cy="${y}" r="3" stroke="${c}" fill="${bg}"/>`);
@@ -43,7 +43,7 @@ function regression(data){
 }
 
 export function scatter(ctx){
-  const {w,pad,rows,top,text,line,add,columns,colors,muted,ink,o,bg}=ctx;
+  const {w,pad,rows,top,text,line,add,columns,colors,muted,ink,o,bg,number}=ctx;
   const data=rows.filter(both).sort((a,b)=>b[3]-a[3]);
   const dx=domain(data.map(r=>r[1])),dy=domain(data.map(r=>r[2]));
   const radius=w<450?14:24;
@@ -53,10 +53,10 @@ export function scatter(ctx){
   const y=v=>bottom-(v-dy.min)*(bottom-start)/(dy.max-dy.min);
   text(pad,top,columns[2]?.name,muted);
   text(right,bottom+52,columns[1]?.name,muted,'end');
-  for(const v of dx.ticks) text(x(v),bottom+31,v,muted,'middle',12,'class="xtick"');
+  for(const v of dx.ticks) text(x(v),bottom+31,number(v),muted,'middle',12,'class="xtick"');
   for(const v of dy.ticks){
     line(left,y(v),right,y(v));
-    text(left-radius-5,y(v)+4,v,muted,'end',12,'class="ytick"');
+    text(left-radius-5,y(v)+4,number(v),muted,'end',12,'class="ytick"');
   }
   const predict=regression(data);
   if(o.trend&&predict) line(left,y(predict(dx.min)),right,y(predict(dx.max)),ink,'class="trend" stroke-dasharray="6 4"');

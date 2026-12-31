@@ -1,7 +1,8 @@
 import {escapeHTML as esc} from './data.js';
-import {round,fmt,palette} from './layout.js';
+import {formatter} from './numbers.js';
+import {round,palette} from './layout.js';
 
-function spark(row,first,years,color){
+function spark(row,first,years,color,value){
   const paths=[];
   let segment=[];
   let missing='';
@@ -9,7 +10,7 @@ function spark(row,first,years,color){
   for(let i=0;i<years.length;i++){
     const v=row[first+i];
     const x=round(2+116*i/(years.length-1));
-    description.push(years[i]+': '+fmt(v,' %'));
+    description.push(years[i]+': '+value(v,first+i,' %'));
     if(!Number.isFinite(v)){
       segment=[];
       missing+=`<line x1="${x}" x2="${x}" y1="27" y2="30" stroke="currentColor"/>`;
@@ -23,6 +24,7 @@ function spark(row,first,years,color){
 }
 
 export function readerTable(project,dark){
+  const {value}=formatter(project);
   const {columns,rows}=project.table;
   const first=columns.findIndex((c,i)=>i>0&&/^\d{4}$/.test(c.name));
   const history=first>2&&columns.length-first>1;
@@ -36,19 +38,19 @@ export function readerTable(project,dark){
     const cells=fields.map(i=>{
       const v=row[i];
       if(!i) return `<th scope="row">${esc(v)}</th>`;
-      let content=Number.isFinite(v)?fmt(v,columns[i].type==='percent'?' %':''):esc(v??'—');
+      let content=Number.isFinite(v)?esc(value(v,i,columns[i].type==='percent'?' %':'')):esc(v??'—');
       let style='';
       if(history&&i===2&&Number.isFinite(v)){
-        content=`<span class="meter" style="width:${Math.max(0,Math.min(100,v))}%"></span>`+fmt(v,' %');
+        content=`<span class="meter" style="width:${Math.max(0,Math.min(100,v))}%"></span>`+value(v,i,' %');
       }
       if(history&&i===3&&Number.isFinite(v)){
         const shade=98-73*Math.sqrt(Math.max(0,v)/maximum);
         style=`style="background:hsl(209 45% ${shade}%);color:${shade<54?'#fff':'#000'}"`;
-        content=v.toFixed(0);
+        content=value(v,i,'');
       }
       return `<td data-col="${i}" data-value="${esc(v)}" ${style}>${content}</td>`;
     });
-    if(history) cells.push('<td>'+spark(row,first,years,color)+'</td>');
+    if(history) cells.push('<td>'+spark(row,first,years,color,value)+'</td>');
     return '<tr>'+cells.join('')+'</tr>';
   });
   return `<div class="reader"><h2>${esc(project.title)}</h2><p>${esc(project.subtitle)}</p>
