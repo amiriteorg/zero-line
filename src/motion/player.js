@@ -74,6 +74,11 @@ export function player(area,plan,night=true,previous){
   const from=carry&&shared>=0&&prior.targets.find(t=>t.index===prior.focus&&t.time==null);
   const delay=from ? .69 : prior ? .42 : 0;
   const state={night,phase:0,mode:0,playing:false,grow:motion.matches||same?1:0,time:end};
+  const moment=plan.project.moment;
+  if(moment&&plan.data.years.includes(moment.year)){
+    state.time=plan.data.years.indexOf(moment.year);
+    state.mode=moment.mode;
+  }
   if(sameData) state.time=Math.min(end,Math.round(previous.time));
   if(same){
     state.phase=previous.state.phase;

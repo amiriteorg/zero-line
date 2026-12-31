@@ -50,6 +50,16 @@ export function frame(plan,w,h,state={}){
   const f=header(plan,w,h,state);
   charts[plan.data.kind](f);
   timeline(f);
+  // During a story transition, a partial bar cannot be read against
+  // the finished scale. Fade the labels only while the marks are at rest.
+  if(state.story){
+    const opacity=f.grow<1?0:state.labelOpacity??1;
+    if(opacity<1){
+      for(const item of f.items){
+        if(item.type==='text'||item.role==='grid') item.opacity=(item.opacity??1)*opacity;
+      }
+    }
+  }
   // When the two country views meet, carry the selected point along
   // their common baseline before the new geometry rises from it.
   if(state.origin){

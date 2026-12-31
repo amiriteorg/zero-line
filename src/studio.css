@@ -132,3 +132,15 @@ body.studio{
   .studio #studio-bar #actions{z-index:8}
   .studio #studio-bar #actions button{display:block;text-align:left}
 }
+
+.studio #story-editor{right:12px;top:var(--bar);max-height:calc(100dvh - var(--bar) - 12px)}
+.studio #story-editor .row{justify-content:space-between;gap:4px}
+.studio #story-editor button{margin:0;padding:8px 10px}
+.studio #story-editor #add-step{width:100%;margin-top:16px}
+.studio #story-editor p{font-size:14px;color:var(--muted)}
+.studio #story-editor [hidden]{display:none}
+#story-preview{margin:0;padding:0;border:0;width:100%;max-width:none;max-height:none}
+#story-preview .meterbar{padding-top:0}
+#story-preview .meterbar button{font-size:14px;padding-right:0}
+@media(max-width:420px){.studio #studio-bar strong:before{display:none}.studio #studio-bar{padding-inline:6px}}
+@media(max-width:365px){.studio #studio-bar strong{font-size:14px}.studio #studio-bar button{padding-inline:3px}}

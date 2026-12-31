@@ -144,6 +144,7 @@ export function studio({scene,plan,project,update,importData,addNote,removeCapti
     timer=setTimeout(()=>$('#notice').textContent='',5000);
   }
   document.addEventListener('keydown',e=>{
+    if($('#story-preview').open) return;
     if(!panel&&e.key==='Escape'&&panels.size){
       const last=[...panels.keys()].at(-1);
       const el=e.target.closest('aside,section');
@@ -179,7 +180,7 @@ export function studio({scene,plan,project,update,importData,addNote,removeCapti
       const id=el.dataset.run;
       if(panel?.classList.contains('tool')||id==='start-again') close();
       $('#'+id).click();
-      if(['html','svg','png','pdf','save-project'].includes(id)) warn('Download started.');
+      if(['svg','png','pdf','save-project'].includes(id)) warn('Download started.');
     };
   }
   function refresh(p,empty){
@@ -502,5 +503,5 @@ export function studio({scene,plan,project,update,importData,addNote,removeCapti
     pin(event.clientX,event.clientY);
     edit.querySelector('button,select')?.focus({preventScroll:true});
   });
-  return {close,warn,refresh,suggest};
+  return {close,show,warn,refresh,suggest};
 }

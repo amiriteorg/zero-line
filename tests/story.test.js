@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {parseTable} from '../src/data.js';
+import {prepare,frame} from '../src/motion/frame.js';
 import {readProject} from '../src/project.js';
 import {steps,addStep,selectStep,moveStep,removeStep} from '../src/story/steps.js';
 
@@ -43,4 +44,25 @@ test('reject invalid, nested and stale data in the other steps before opening',(
     damage(p);
     assert.throws(()=>readProject(JSON.stringify(p)));
   }
+});
+
+test('a shrinking story chart never labels a partial bar as a finished measurement',()=>{
+  const chart=example();
+  chart.options.kind='bars';
+  const plan=prepare(chart);
+  for(const grow of [0,.25,.5,.75,1]){
+    const f=frame(plan,390,540,{still:true,story:true,time:0,grow});
+    const numbers=f.items.filter(t=>t.type==='text'&&t.opacity!==0);
+    if(grow<1) assert.deepEqual(numbers,[]);
+    else assert.ok(numbers.some(t=>t.label==='15'));
+  }
+});
+
+test('a long story table includes its last row without pagination',()=>{
+  const table=parseTable(['City,Count',...Array.from({length:80},(_,i)=>'Place '+i+','+i)].join('\n'));
+  const plan=prepare({...example(),table,options:{kind:'table'}});
+  const f=frame(plan,390,500,{still:true,story:true});
+  assert.equal(f.items.filter(t=>t.role==='name').length,80);
+  assert.ok(f.h>80*36);
+  assert.equal(f.pages,undefined);
 });

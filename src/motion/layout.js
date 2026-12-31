@@ -22,8 +22,8 @@ export function header(plan,w,h,state){
   const between=!Number.isInteger(time);
   const when=data.years[index];
   const {format,words,tick}=formatting(project,data);
-  const title=words(project.title||data.kind);
-  let y=phone?24:Math.round(h*.052);
+  const title=state.story?'':words(project.title||data.kind);
+  let y=state.story?0:phone?24:Math.round(h*.052);
   const room=w-2*pad;
   for(const s of headline(title,side||(phone?room:Math.min(room*.74,760)),titleSize)){
     text(s,pad,y+titleSize*.5,titleSize,c.ink,'start',{weight:590,role:'title'});
@@ -31,22 +31,22 @@ export function header(plan,w,h,state){
   }
   y+=10;
   const size=phone?14:16;
-  const notes=[words(project.subtitle)];
+  const notes=[state.story?'':words(project.subtitle)];
   if(data.independent) notes.push(scaleNote+'.');
   if(data.kind==='lights') notes.push('Each light is 0.1%. Moving lights show net change.');
   for(const s of wrap(notes.filter(Boolean).join(' '),side||(phone?room:Math.min(room*.72,710)),size)){
     text(s,pad,y+size*.5,size,c.quiet,'start',{weight:440});
     y+=size+5;
   }
-  if(side&&when){
+  if(!state.story&&side&&when){
     text(when,pad,y+30,42,c.ink,'start',{mono:true,role:'year'});
     y+=57;
-  }else if(!phone&&when){
+  }else if(!state.story&&!phone&&when){
     const size=Math.min(68,w*.051);
     text(when,w-pad,h*.052+titleSize*.6,size,c.ink,'end',{mono:true,weight:400,role:'year'});
   }
-  const source=[project.footnote,project.source?'Source: '+project.source:''].filter(Boolean).join('   ·   ');
-  const footerYear=phone&&when&&state.still;
+  const source=state.story?'':[project.footnote,project.source?'Source: '+project.source:''].filter(Boolean).join('   ·   ');
+  const footerYear=!state.story&&phone&&when&&state.still;
   const credit=wrap(source,room-(footerYear?68:0),12);
   if(footerYear) text(when,w-pad,h-20,18,c.ink,'end',{mono:true,role:'year'});
   const footer=h-18-(credit.length-1)*16;

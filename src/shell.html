@@ -4,6 +4,7 @@
 <div id="actions"><button id="undo">Undo</button><button id="redo">Redo</button>
 <button id="start-again">Start again</button><button id="open-project">Open project</button><button id="save-project">Save project</button>
 <input id="project-file" type="file" accept=".json,.zeroline" hidden></div>
+<button id="story-start" aria-controls="story-editor" aria-expanded="false">Story</button>
 <button id="show-settings" aria-controls="settings-panel" aria-expanded="false">Settings</button>
 <button id="quick-export" aria-expanded="false">Export <span aria-hidden="true">↓</span></button>
 </header>
@@ -99,6 +100,19 @@
 </div>
 <div class="tool" id="previews" hidden role="group" aria-label="Suggested charts"></div>
 <div class="tool" id="edit-mark" hidden></div>
+<div class="tool" id="story-editor" hidden role="group" aria-label="Story">
+<div class="row"><strong>Story</strong><button id="story-done">Done</button></div>
+<label>Step<select id="step-list"></select></label>
+<label>Headline<input id="step-title"></label>
+<label>Sentence<textarea id="step-sentence" rows="3"></textarea></label>
+<label>Year<select id="step-year"></select></label>
+<label>Show<select id="step-mode"><option value="0">Amount</option><option value="1">Share</option><option value="2">Stream</option></select></label>
+<div class="row" id="step-order"><button id="earlier">Earlier</button><button id="later">Later</button><button id="remove-step">Remove step</button></div>
+<button id="add-step" class="primary">Add a step</button>
+<p>Each new step starts as a copy. Change its chart or paste a new table. The first step sets the story’s theme.</p>
+<div class="row"><button id="read-story">Preview story</button><button id="save-story">Save story HTML</button></div>
+</div>
+<dialog id="story-preview" aria-label="Story preview"><div class="story"></div></dialog>
 <div class="tool" id="exports" hidden>
 <label>Print size<select id="print-size"><option value="0">Fit the screen</option><option value="320">320 px</option><option value="600">600 px</option><option value="900">900 px</option></select></label>
 <button data-run="html">Interactive HTML</button><button data-run="svg">Vector SVG</button><button data-run="png">Image PNG</button><button data-run="pdf">PDF · 180 × 100 mm</button><button data-run="save-project">Save project</button>

@@ -1,3 +1,4 @@
+import {room as extend} from './layout.js';
 import {at,mix} from './data.js';
 import {amountWidth} from './format.js';
 import {wrap} from './scene.js';
@@ -10,12 +11,12 @@ export function table(f){
   if(o.sortBy===0) rows.sort((a,b)=>a.s.name.localeCompare(b.s.name)*(o.descending?-1:1));
   else if(o.sortBy!==-1) rows.sort((a,b)=>(b.v??-Infinity)-(a.v??-Infinity));
   const size=phone?13:15;
-  const room=f.bottom-f.top;
   const nameWidth=(f.right-f.left)*(phone?.39:.30)-6;
   const names=data.series.map(r=>wrap(r.name,nameWidth,size));
   const lineHeight=size+4;
   const pitch=Math.max(phone?37:39,Math.max(...names.map(a=>a.length))*lineHeight+8);
-  const count=Math.max(1,Math.floor((room-84)/pitch));
+  if(f.state.story) extend(f,rows.length*pitch+84);
+  const count=Math.max(1,Math.floor((f.bottom-f.top-84)/pitch));
   const start=page(f,rows.length,count);
   const list=rows.slice(start,start+count);
   const x=f.left;
