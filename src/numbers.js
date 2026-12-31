@@ -23,7 +23,12 @@ export function formatter(project){
     if(!Number.isFinite(n)) return '—';
     const column=project.table.columns[index];
     const unit=suffix??(project.options.percent?' %':'');
-    return number(n,column?.digits)+unit;
+    const amount=number(n,column?.digits);
+    if(column?.currency){
+      const code=column.currency;
+      return code.length===1?code+amount:amount+' '+code;
+    }
+    return amount+unit;
   }
   return {number,value};
 }

@@ -32,8 +32,18 @@ function message(text) {
 }
 function newProject(text, name = "Your data") {
   const table = parseTable(text);
+  const chosen=project?.options.manual?project.options.kind:null;
   if (project) remember();
   project = { format: "zero-line", version: 1, original: text, corrections: [], table, title: name, subtitle: "", source: "", options: {kind:"lines",percent:table.columns.some(c=>c.type==="percent")} };
+  if(name==='Your data'){
+    const first=table.columns[0];
+    const time=first.type==='date'||first.period==='monthName'||table.rows.every(([x])=>Number.isInteger(x)&&x>=1000&&x<=9999);
+    const two=table.columns.slice(1).filter(c=>['number','percent'].includes(c.type)).length===2;
+    project.options.kind=chosen||(time?'lines':two?'grouped':'bars');
+    if(chosen) project.options.manual=true;
+    message(chosen?'Kept your choice of chart.':time?'Lines show change across years or dates.':
+      two?'Paired bars compare two numbers for each name.':'Bars compare values by name.');
+  }
   return project;
 }
 function importData(text) {
@@ -46,7 +56,7 @@ function importData(text) {
       $('#example').selectedIndex=-1;
       render();
     }
-    message("Your table is ready.");
+    if(sample) message('Loaded the example with its units and source.');
   } catch (e) {
     message(e.message);
   }
@@ -97,6 +107,7 @@ function update(key,value){
   remember();
   const o=project.options;
   o[key]=value;
+  if(key==='kind') o.manual=true;
   if(key==="geo") o.region="custom";
   if(key==='band') [o.from,o.to]=value;
   if(o.shade){

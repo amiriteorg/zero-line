@@ -1,4 +1,4 @@
-import {dateValue,numeric} from './cells.js';
+import {dateValue,numeric,currency,amount,monthIndex} from './cells.js';
 import {precision} from './numbers.js';
 export {numeric};
 export function splitTable(text, delimiter) {
@@ -42,6 +42,9 @@ export function parseTable(original, { restore = false, locale: givenLocale } = 
     const score = mode ? mode[1] * Number(mode[0]) : 0;
     if (!best || score > best.score) best = { rows: rows2, delimiter, width: mode ? +mode[0] : 0, score };
   }
+  if(best.width>=2&&best.rows.length>1&&best.rows.slice(1).every(row=>row.slice(1).every(v=>!v.trim()))){
+    throw Error('All the values after the first column are empty. Add a measurement to draw a chart.');
+  }
   if (best.score < 4 || best.width < 2) throw new Error("This is not a table with headings and data. Separate at least two columns with commas, semicolons or tabs.");
   const rows = best.rows.map((r) => r.map((c) => c.trim()));
   const start = rows.findIndex((r) => r.filter(Boolean).length > 1);
@@ -63,7 +66,7 @@ export function parseTable(original, { restore = false, locale: givenLocale } = 
   rows.forEach((r, i) => {
     if ((i < start || i > end) && r.some(Boolean)) excluded.push({ line: i + 1, cells: r, kind: i < start ? "title" : "note" });
   });
-  const candidates = rows.slice(start + 1, end + 1).flat();
+  const candidates = rows.slice(start + 1, end + 1).flat().map(amount);
   const da = candidates.some((s) => /\d\.\d{3},\d|\d,\d+\s*%$/.test(s)) || best.delimiter !== "," && candidates.filter((s) => /^[-+]?\d+,\d+$/.test(s)).length > candidates.filter((s) => /^[-+]?\d+\.\d+$/.test(s)).length;
   const dotted=best.delimiter===';'&&!da;
   const locale=givenLocale||(da?'da':'en');
@@ -72,13 +75,28 @@ export function parseTable(original, { restore = false, locale: givenLocale } = 
   const rawRows = indices.map((i) => Array.from({ length: width }, (_, c) => rows[i][c] ?? ""));
   const columns = Array.from({ length: width }, (_, c) => {
     const values = rows.slice(start + 1, end + 1).map((r) => r[c] ?? "").filter(Boolean);
-    const dates = values.filter((s) => dateValue(s)).length;
-    const dots=values.filter(s=>s.includes('.'));
+    const slashes=values.map(s=>s.match(/^(\d{1,2})\/(\d{1,2})\/\d{4}$/)).filter(Boolean);
+    const order=slashes.some(m=>+m[2]>12)?'month':'day';
+    const askOrder=slashes.some(m=>m[1]!==m[2])&&slashes.every(m=>+m[1]<=12&&+m[2]<=12);
+    const dates=values.filter(s=>dateValue(s,order)).length;
+    const units=[...new Set(values.map(currency).filter(Boolean))];
+    const money=units[0];
+    const amounts=values.filter(s=>!currency(s)||currency(s)===money).map(amount);
+    const dots=amounts.filter(s=>s.includes('.'));
     const ambiguous=dotted&&dots.length>0&&dots.every(s=>/^[+-]?[1-9]\d{0,2}\.\d{3}$/.test(s));
     const reading=ambiguous?'da':locale;
-    const nums=values.filter(s=>numeric(s,reading)!==null).length;
+    const nums=amounts.filter(s=>numeric(s,reading)!==null).length;
     const type = dates > 0 && dates >= values.length / 2 ? "date" : nums > 0 && (c > 0 || nums >= values.length / 2) ? values.some((s) => /%$/.test(s)) ? "percent" : "number" : "text";
-    return {name:rows[start][c]||'Column '+(c+1),type,...(ambiguous?{ambiguous,reading}:{})};
+    const col={name:rows[start][c]||'Column '+(c+1),type};
+    if(ambiguous) Object.assign(col,{ambiguous,reading});
+    if(money&&type==='number') col.currency=money;
+    if(type==='date'){
+      if(slashes.length) Object.assign(col,{order,askOrder});
+      if(values.every(s=>/Q[1-4]$/i.test(s))) col.period='quarter';
+      if(values.every(s=>/^\d{4}-\d\d$/.test(s))) col.period='month';
+    }
+    if(values.length&&values.every(v=>monthIndex(v)>=0)) col.period='monthName';
+    return col;
   });
   const numbers=candidates.some(s=>/\d[ \u00a0\u202f]\d{3},/.test(s))?'space':columns.some(c=>c.ambiguous)?'da':locale;
   return validate({ columns, numbers, rawRows, rowNumbers: indices.map((i) => i + 1), locale, delimiter: best.delimiter, excluded, restored: restore });
@@ -88,7 +106,12 @@ export function validate(table) {
   const rows = table.rawRows.map((r, ri) => table.columns.map((col, ci) => {
     const s = String(r[ci] ?? "").trim();
     if (!s) return null;
-    const v = col.type === "text" ? s : col.type === "date" ? dateValue(s) : numeric(s, col.reading||table.locale);
+    let v=s;
+    if(col.type==='date') v=dateValue(s,col.order);
+    else if(col.type!=='text'){
+      const other=currency(s)&&currency(s)!==col.currency;
+      v=other?null:numeric(col.currency?amount(s):s,col.reading||table.locale);
+    }
     if (v === null) errors.push({ row: ri, column: ci, line: table.rowNumbers[ri], value: s });
     return v;
   }));

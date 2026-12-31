@@ -37,7 +37,22 @@ export function grid(project,remember,render){
   const problems=t.errors.map(e=>'Check row '+e.line+', '+t.columns[e.column].name+' ('+e.value+'). Expected '+t.columns[e.column].type+'. This cell stays out of the chart.');
   document.querySelector('#import-report').textContent=omitted+problems.join(' ');
   const report=document.querySelector('#import-report');
+  const summary=t.columns.map(c=>c.name+' as '+c.type+(c.currency?' ('+c.currency+')':''));
+  report.append(' Read '+summary.join(', ')+'. ');
   t.columns.forEach((column,i)=>{
+    if(column.askOrder){
+      const day=column.order==='day';
+      const swap=document.createElement('button');
+      swap.id=i===0?'swap-date':'swap-date-'+i;
+      swap.textContent=day?'Use month first':'Use day first';
+      swap.onclick=()=>{
+        remember();
+        column.order=day?'month':'day';
+        project.table=validate(t);
+        render();
+      };
+      report.append(column.name+' uses '+column.order+' first. ',swap);
+    }
     if(!column.ambiguous) return;
     const thousands=column.reading==='da';
     const change=document.createElement('button');

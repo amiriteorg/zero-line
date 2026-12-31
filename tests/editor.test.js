@@ -70,3 +70,30 @@ test('refused storage gives a warning and cancels beforeunload',async()=>{
 test('redo exists for an edited title',async()=>{
   assert.ok(await p.eval("!!document.querySelector('#redo')"));
 });
+test('suggestions explain the first column and respect explicit choices',async()=>{
+  await p.click('#start-again');
+  for(const [text,kind,reason] of [
+    ['Year,A\n2000,1\n2025,2','lines',/year/i],
+    ['Answer,Share\nYes,70\nNo,30','bars',/name|categor/i],
+    ['Name,Before,After\nA,2,3\nB,4,7','grouped',/two/i]
+  ]){
+    await paste(text);
+    assert.equal(await p.value('#kind'),kind);
+    assert.match(await p.text('#message'),reason);
+  }
+  await p.choose('#kind','Connected dots');
+  await paste('Name,Past,Now\nA,3,7\nB,2,1');
+  assert.equal(await p.value('#kind'),'dots');
+});
+test('ambiguous slash dates can be swapped with one click',async()=>{
+  await p.click('#start-again');
+  await paste('Day,Sales\n1/2/2025,12\n3/2/2025,18');
+  assert.match(await p.text('#import-report'),/day first/i);
+  await p.click('#swap-date');
+  assert.equal((await project()).table.rows[0][0],'2025-01-02');
+});
+test('explain numeric units and rejected cells',async()=>{
+  await paste('Item,Cost\nTaxi,$12.50\nSleep,unknown');
+  assert.match(await p.text('#import-report'),/Cost.*number.*\$/);
+  assert.match(await p.text('#import-report'),/row 3.*unknown/);
+});
