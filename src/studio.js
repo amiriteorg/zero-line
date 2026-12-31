@@ -110,6 +110,7 @@ export function studio({scene,plan,project,update,importData,addNote,removeCapti
   function close(focus=false){
     if(!panel) return;
     if(panel===cards) document.body.style.removeProperty('--tray');
+    if(panel===edit) edit.onkeydown=null;
     if(panel.classList.contains('tool')) panel.hidden=true;
     else panel.classList.remove('open');
     trigger?.setAttribute('aria-expanded','false');
@@ -384,6 +385,7 @@ export function studio({scene,plan,project,update,importData,addNote,removeCapti
     update('band',[at(x),at(event.clientX)]);
   });
   function noteEditor(anchor,noteSeries){
+    edit.onkeydown=null;
     edit.replaceChildren();
     const label=document.createElement('label');
     label.textContent='Note';
@@ -477,6 +479,16 @@ export function studio({scene,plan,project,update,importData,addNote,removeCapti
       }
     }
     show(edit);
+    // A selected mark opens its menu, but arrow keys still navigate
+    // the chart. Leave text inputs and axis controls to the browser.
+    const canvas=preview.querySelector('canvas');
+    if(!axis&&canvas) edit.onkeydown=e=>{
+      if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Escape'].includes(e.key)) return;
+      e.stopPropagation();
+      close();
+      canvas.focus({preventScroll:true});
+      canvas.onkeydown(e);
+    };
     pin(event.clientX,event.clientY);
     edit.querySelector('button,select')?.focus({preventScroll:true});
   });

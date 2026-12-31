@@ -43,8 +43,12 @@ try{
         const i=JSON.parse(r['data-record'])[0];
         return Math.abs(+r.width/pixels-source[i])<.001&&labels.some(t=>t['data-record']===r['data-record']&&t.text===source[i].toFixed(1)+'%');
       }),'all eight lengths and labels agree with the 2025 row');
+      // During the transition the old drawing can still be on screen.
+      await sleep(1900);
       await p.click('#preview canvas');
+      check(await p.eval('document.activeElement?.textContent==="Highlight"'),'a settled bar opens its highlight controls');
       await p.key('ArrowLeft');
+      check(await p.eval('document.activeElement===document.querySelector("#preview canvas")&&document.querySelector("#edit-mark").hidden'),'year key returns focus to the chart');
       const earlier=await file(p);
       check(tags(earlier,'text','year')[0].text==='2024'&&tags(earlier,'text','value').some(t=>t.text===csv('wind-and-solar-by-year').at(-2)[1]+'%'),'moving back one year saves 2024 values');
     }
