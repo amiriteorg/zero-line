@@ -11,6 +11,7 @@ function shape(table){
     columns.every((c,i)=>c&&string(c.name)&&
       (!c.formula||['change','share'].includes(c.formula.op)&&[c.formula.a,c.formula.b].every(k=>Number.isSafeInteger(k)&&k>=0&&k<i&&!columns[k].formula))&&['number','percent','text','date'].includes(c.type)&&
       (c.digits===undefined||Number.isSafeInteger(c.digits)&&c.digits>=0)&&
+      (c.unit===undefined||['g','m'].includes(c.unit))&&
       (c.reading===undefined||['da','en'].includes(c.reading))&&
       (c.order===undefined||['day','month'].includes(c.order)))&&
     Array.isArray(rawRows)&&rawRows.length&&

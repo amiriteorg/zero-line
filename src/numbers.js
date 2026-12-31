@@ -45,7 +45,7 @@ export function formatter(project){
       const code=column.currency;
       return code.length===1?code+amount:amount+' '+code;
     }
-    return amount+unit;
+    return amount+(column?.unit?' '+column.unit:unit);
   }
   return {number,value};
 }

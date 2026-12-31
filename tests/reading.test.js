@@ -36,3 +36,16 @@ test('natural summaries follow the language, skip gaps and cover starts, ends an
   }
   assert.doesNotMatch(audit.draft(project('Town,N\nPort,4','table')),/1 rows/);
 });
+test('weights and lengths convert to a common unit without mixing dimensions',()=>{
+  for(const [input,expected,unit] of [
+    ['A,120 g\nB,1.2 kg\nC,5 g',[120,1200,5],'g'],
+    ['A,1.2 km\nB,35 cm\nC,30 m',[1200,.35,30],'m']
+  ]){
+    const p=project('Name,Value\n'+input,'bars');
+    assert.deepEqual(p.table.rows.map(r=>r[1]),expected);
+    assert.equal(p.table.columns[1].unit,unit);
+    assert.ok(tags(draw(p),'text','amount').every(t=>t.text.endsWith(' '+unit)));
+  }
+  const t=parseTable('Name,Value\nA,1 kg\nB,2 m');
+  assert.ok(t.rows.some(r=>!Number.isFinite(r[1])));
+});

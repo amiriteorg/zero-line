@@ -13,6 +13,7 @@ function gridCell(table,r,c){
     const digits=column.digits;
     value=table.rows[r][c].toFixed(digits);
     if((column.reading||table.locale)==='da') value=value.replace('.',',');
+    if(column.unit) value+=' '+column.unit;
     if(column.type==='percent') value+=' %';
   }
   const width=Math.max(95,measure(value,14)+22);
@@ -75,6 +76,7 @@ export function grid(project,remember,render){
     summary.push(count+' columns of '+noun);
   }
   t.columns.forEach((column,i)=>{
+    if(column.unit) report.append(column.name+' converted to '+column.unit+'. ');
     if(column.askOrder){
       const day=column.order==='day';
       const swap=document.createElement('button');

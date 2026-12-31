@@ -8,6 +8,7 @@ export function across(table){
 }
 
 function unit(c){
+  if(c.unit) return c.unit;
   if(c.currency) return c.currency;
   if(c.type==='percent'||c.name.includes('%')) return '%';
   return c.name.match(/\(([^)]+)\)$|,\s*([^,]+)$/)?.slice(1).find(Boolean)?.toLowerCase()||'';

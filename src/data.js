@@ -1,3 +1,4 @@
+import {baseUnit,convert,magnitude} from './units.js';
 import {calculate} from './calculations.js';
 import {guessLanguage} from './language.js';
 import {dateValue,numeric,currency,amount,monthIndex} from './cells.js';
@@ -33,7 +34,7 @@ export function splitTable(text, delimiter) {
 }
 function firstObservation(rows,start,end){
   const first=rows[start];
-  const kind=s=>dateValue(s)?'date':numeric(amount(s))!==null||numeric(amount(s),'da')!==null?'number':'';
+  const kind=s=>dateValue(s)?'date':numeric(magnitude(s))!==null||numeric(magnitude(s),'da')!==null?'number':'';
   const rest=rows.slice(start+1,end+1);
   // A row of years after a label is a wide header, even above numeric cells.
   if(!kind(first[0])&&first.slice(1).every(s=>/^\d{4}$/.test(s))) return false;
@@ -82,7 +83,7 @@ export function parseTable(original, { restore = false, locale: givenLocale, hea
   rows.forEach((r, i) => {
     if ((i < start || i > end) && r.some(Boolean)) excluded.push({ line: i + 1, cells: r, kind: i < start ? "title" : "note" });
   });
-  const candidates = rows.slice(begin, end + 1).flat().map(amount);
+  const candidates = rows.slice(begin, end + 1).flat().map(magnitude);
   const da = candidates.some((s) => /\d\.\d{3},\d|\d,\d+\s*%$/.test(s)) || best.delimiter !== "," && candidates.filter((s) => /^[-+]?\d+,\d+$/.test(s)).length > candidates.filter((s) => /^[-+]?\d+\.\d+$/.test(s)).length;
   const dotted=best.delimiter===';'&&!da;
   const locale=givenLocale||(da?'da':'en');
@@ -97,7 +98,7 @@ export function parseTable(original, { restore = false, locale: givenLocale, hea
     const dates=values.filter(s=>dateValue(s,order)).length;
     const units=[...new Set(values.map(currency).filter(Boolean))];
     const money=units[0];
-    const amounts=values.filter(s=>!currency(s)||currency(s)===money).map(amount);
+    const amounts=values.filter(s=>!currency(s)||currency(s)===money).map(magnitude);
     const dots=amounts.filter(s=>s.includes('.'));
     const ambiguous=dotted&&dots.length>0&&dots.every(s=>/^[+-]?[1-9]\d{0,2}\.\d{3}$/.test(s));
     const reading=ambiguous?'da':locale;
@@ -108,6 +109,8 @@ export function parseTable(original, { restore = false, locale: givenLocale, hea
     const col={name:hasHeadings&&rows[start][c]||'Column '+(c+1),type:identifier?'text':type};
     if(ambiguous) Object.assign(col,{ambiguous,reading});
     if(money&&type==='number') col.currency=money;
+    const unit=values.map(baseUnit).find(Boolean);
+    if(unit&&!money&&col.type==='number') col.unit=unit;
     if(type==='date'){
       if(slashes.length) Object.assign(col,{order,askOrder});
       if(values.every(s=>/Q[1-4]/i.test(s))) col.period='quarter';
@@ -130,7 +133,7 @@ export function validate(table) {
     if(col.type==='date') v=dateValue(s,col.order);
     else if(col.type!=='text'){
       const other=currency(s)&&currency(s)!==col.currency;
-      v=other?null:numeric(col.currency?amount(s):s,col.reading||table.locale);
+      v=col.unit?convert(s,col.unit,col.reading||table.locale):other?null:numeric(col.currency?amount(s):s,col.reading||table.locale);
     }
     if (v === null) errors.push({ row: ri, column: ci, line: table.rowNumbers[ri], value: s });
     return v;
