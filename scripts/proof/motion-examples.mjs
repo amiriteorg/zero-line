@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {parseTable} from '../../src/data.js';
 
-function example(kind,name,title,subtitle,percent=false){
+export function example(kind,name,title,subtitle,percent=false){
   const original=readFileSync('examples/'+name+'.csv','utf8');
   return {title,subtitle,source:'Ember, CC BY 4.0',options:{kind,percent},table:parseTable(original)};
 }

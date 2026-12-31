@@ -1,5 +1,5 @@
 import {interpolation} from './motion/format.js';
-import {isMotion} from './motion/data.js';
+import {moving as live} from './motion/data.js';
 import {language} from './language.js';
 import {formatter,convention} from './numbers.js';
 import {draw} from './draw.js';
@@ -15,7 +15,7 @@ function alternative(data){
     const value=typeof v==='number'?format.value(v,j):v??'—';
     return '<td>'+esc(value)+'</td>';
   }).join('')+'</tr>').join('');
-  return `<div class="alternative"><p>${esc(options.description)}</p><table><caption>${esc(title)}${isMotion(options.kind)?' '+interpolation:''}</caption><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table></div>`;
+  return `<div class="alternative"><p>${esc(options.description)}</p><table><caption>${esc(title)}${live(options)?' '+interpolation:''}</caption><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 export function publication(project,features){
@@ -24,7 +24,7 @@ export function publication(project,features){
   const {geo,...settings}=options;
   const data={title,subtitle,source,footnote:project.footnote,options:{...settings,language:language(project)},table:{columns:table.columns,rows:table.rows,numbers:convention(project)},features};
   const json=JSON.stringify(data).replaceAll('<','\\u003c');
-  const moving=isMotion(options.kind);
+  const moving=live(options);
   const css=moving?MOTION_CSS+MOTION_FONTS:READER_CSS;
   const script=moving?MOTION_READER:READER;
   const fallback=moving?'<noscript><style>.zero-line .alternative{position:static;width:auto;height:auto;clip-path:none;overflow:auto}</style></noscript>':

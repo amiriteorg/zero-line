@@ -87,10 +87,24 @@ export function scene(w,h,night){
   return {w,h,c,night,items,targets,controls,line,shape,text,rect,dot,target,control};
 }
 
+function inside(rings,x,y){
+  let hit=false;
+  for(const ring of rings){
+    let [a,b]=ring.at(-1);
+    for(const [u,v] of ring){
+      if((b>y)!==(v>y)&&x<a+(u-a)*(y-b)/(v-b)) hit=!hit;
+      a=u;
+      b=v;
+    }
+  }
+  return hit;
+}
+
 export function selectPoint(targets,x,y,limit=36){
   let best;
   for(const t of targets){
-    const d=Math.hypot(x-t.x,Math.max(0,Math.abs(y-t.y)-(t.half||0)));
+    if(t.rings&&inside(t.rings,x,y)) return t;
+    const d=Math.hypot(Math.max(0,Math.abs(x-t.x)-(t.span||0)),Math.max(0,Math.abs(y-t.y)-(t.half||0)));
     if(d<limit){
       limit=d;
       best=t;

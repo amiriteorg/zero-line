@@ -1,6 +1,7 @@
 import {interpolation} from './format.js';
 import {escapeHTML as esc} from '../data.js';
-import {round} from '../layout.js';
+// Preserve opposed lengths to better than one thousandth of a pixel.
+const round=value=>Math.round(value*1e5)/1e5;
 
 export function vector(frame,fonts='',transparent=false){
   const {w,h,c,items}=frame;
@@ -13,6 +14,10 @@ export function vector(frame,fonts='',transparent=false){
     if(opacity!==1) meta+=' opacity="'+round(opacity)+'"';
     if(type==='dot') return `<circle${meta} cx="${round(x)}" cy="${round(y)}" r="${round(r)}" fill="${fill}"/>`;
     if(type==='rect') return `<rect${meta} ${pos} width="${round(item.width)}" height="${round(item.height)}" fill="${fill}"/>`;
+    if(type==='region'){
+      const d=item.rings.map(ring=>'M'+ring.map(([a,b])=>round(a)+','+round(b)).join('L')+'Z').join('');
+      return `<path${meta} data-region="${esc(item.name)}" transform="translate(0 ${item.base*(1-item.grow)}) scale(1 ${item.grow})" fill-rule="evenodd" d="${d}" stroke="${stroke}" stroke-width="${size}" fill="${fill}"/>`;
+    }
     if(type==='text'){
       const font=item.mono?'Geist Mono,monospace':'Host Grotesk,sans-serif';
       if(item.halo) meta+=` stroke="${c.page}" stroke-width="${item.halo}" paint-order="stroke" stroke-linejoin="round"`;

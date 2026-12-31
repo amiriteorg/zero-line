@@ -13,6 +13,7 @@ export const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v));
 export const mix=(a,b,t)=>a+(b-a)*t;
 export const sum=values=>values.reduce((a,b)=>a+b,0);
 export const year=v=>/^\d{4}$/.test(String(v));
+export const moving=options=>options.live===true||isMotion(options.kind);
 const numeric=c=>c.type==='number'||c.type==='percent';
 
 export function at(values,time){
@@ -33,7 +34,7 @@ export function apportion(parts){
   return counts;
 }
 
-function seriesTable({rows,columns}){
+export function seriesTable({rows,columns}){
   const fields=columns.map((_,i)=>i).filter(i=>i&&numeric(columns[i]));
   const wide=fields.filter(i=>year(columns[i].name)).sort((a,b)=>columns[a].name-columns[b].name);
   if(wide.length>=2&&!rows.every(r=>year(r[0]))){

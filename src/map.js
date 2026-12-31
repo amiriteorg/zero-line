@@ -24,7 +24,7 @@ export function match(features,rows,o){
 
 // Lambert azimuthal equal area, centred on Europe. The global and
 // user-supplied views use a cylindrical equal-area projection.
-function project([lon,lat],europe){
+export function project([lon,lat],europe){
   const rad=Math.PI/180;
   const phi=lat*rad;
   if(!europe) return [lon*rad*.8,-Math.sin(phi)/.8];

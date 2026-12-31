@@ -1,0 +1,100 @@
+import {measures} from '../numbers.js';
+import {horizontal} from '../time.js';
+import {domain} from '../layout.js';
+import {seriesTable,year} from './data.js';
+
+export const types={
+  lines:'Lines',area:'Area',small:'Small multiples',bars:'Bars',grouped:'Paired bars',
+  vertical:'Columns',clusters:'Grouped columns',columns:'Stacked columns',stacked:'Stacked bars',
+  arrows:'Arrows',dots:'Connected dots',scatter:'Scatter plot',map:'Map',table:'Reader table'
+};
+
+function coordinates(table,fields){
+  const {columns,rows}=table;
+  const time=fields.find(c=>rows.every(r=>year(r[c.i]))&&/^(year|år|jahr|année|año)$/i.test(c.name));
+  const xy=fields.filter(c=>c!==time);
+  if(xy.length<2) return;
+  const years=time?[...new Set(rows.map(r=>+r[time.i]))].sort((a,b)=>a-b):[null];
+  const grouped=new Map();
+  for(const [i,row] of rows.entries()){
+    const name=String(row[0]);
+    const key=time?name:i;
+    if(!grouped.has(key)) grouped.set(key,{name,points:years.map(()=>null),values:years.map(()=>null)});
+    const item=grouped.get(key);
+    const k=time?years.indexOf(+row[time.i]):0;
+    const [x,y,z]=xy.map(c=>row[c.i]);
+    if(!Number.isFinite(x)||!Number.isFinite(y)) continue;
+    item.points[k]=[x,y,Math.max(0,z??1)];
+    item.values[k]=y;
+  }
+  const series=[...grouped.values()];
+  const all=series.flatMap(s=>s.points).filter(Boolean);
+  if(!all.length) return;
+  return {years,series,xy,measure:xy[1],xScale:domain(all.map(p=>p[0])),maxArea:Math.max(1,...all.map(p=>p[2]))};
+}
+
+function rowsAsSeries(table,fields,metric){
+  const {rows}=table;
+  const column=fields.find(c=>c.i===metric)||fields.at(-1);
+  const series=rows.map((r,j)=>({name:String(r[0]),values:[r[column.i]],row:j,parts:fields.map(c=>r[c.i])}));
+  return {years:[null],series,measure:column};
+}
+
+function lines(table,fields){
+  const axis=horizontal(table);
+  const order=table.rows.map((_,j)=>j).sort((a,b)=>axis.at(a)-axis.at(b));
+  const series=fields.map(c=>({name:c.name,column:c.i,values:order.map(j=>table.rows[j][c.i])}));
+  return {years:[null],labels:order.map(axis.label),positions:order.map(axis.at),series,measure:fields[0]};
+}
+
+export function ordinary({options,table}){
+  const {kind}=options;
+  if(!Object.hasOwn(types,kind)) return;
+  const {columns,rows}=table;
+  const {lines:fields}=measures({table,options});
+  const all=columns.map((c,i)=>({...c,i})).filter(c=>c.i&&['number','percent'].includes(c.type));
+  if(!all.length) return;
+  const timeline=seriesTable(table);
+  const wide=timeline&&columns.some(c=>year(c.name));
+  const annual=timeline?.years.length>=2&&new Set(timeline.years).size===timeline.years.length;
+  const list=['lines','area','small'].includes(kind);
+  const compare=['arrows','dots','grouped'].includes(kind);
+  let data;
+  if(kind==='scatter') data=coordinates(table,all);
+  else if(annual&&(list||['bars','map','vertical','table'].includes(kind)||compare&&wide)){
+    data=timeline;
+    if(!wide){
+      const ids=fields.map(c=>c.name);
+      data.series=data.series.filter(s=>ids.includes(s.name));
+      data.series.forEach((s,i)=>s.column=fields[i].i);
+      data.measure=fields[0];
+    }
+    data.labels=data.years.map(String);
+    data.positions=data.years.map(y=>(y-data.years[0])/(data.years.at(-1)-data.years[0]));
+  }else if(list&&fields.length) data=lines(table,fields);
+  else if(compare&&fields.length>=2){
+    data=rowsAsSeries(table,fields);
+    data.series.forEach(s=>s.values=s.parts.slice(0,2));
+    data.labels=fields.slice(0,2).map(c=>c.name);
+  }else if(fields.length){
+    data=rowsAsSeries(table,fields,kind==='map'?fields[0].i:options.metric);
+    if(['columns','clusters','stacked'].includes(kind)&&rows.every(r=>year(r[0]))){
+      data.years=rows.map(row=>Number(row[0]));
+      data.series.sort((a,b)=>Number(a.name)-Number(b.name));
+      data.years.sort((a,b)=>a-b);
+    }
+  }
+  if(!data?.series.length||!data.measure) return;
+  if(compare&&!data.series.some(s=>s.values.length>=2)) return;
+  if(compare&&!data.labels) data.labels=fields.map(c=>c.name);
+  if(!list&&!annual&&kind==='bars'&&options.first20){
+    data.series.sort((a,b)=>b.values[0]-a.values[0]);
+    data.series=data.series.slice(0,20);
+  }
+  const percent=options.percent||data.measure.type==='percent'||data.measure.name.includes('%')||wide&&columns[2]?.name.includes('%');
+  data.unit=data.measure.currency||data.measure.unit||(percent?'%':'');
+  data.digits=Math.max(0,...(wide?all.filter(c=>year(c.name)):fields).map(c=>c.digits||0));
+  data.fields=fields;
+  data.kind=kind;
+  return data;
+}

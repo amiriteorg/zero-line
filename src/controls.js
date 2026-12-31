@@ -1,4 +1,4 @@
-import {kinds,choices,isMotion} from './motion/data.js';
+import {kinds,choices,isMotion,moving} from './motion/data.js';
 import {tableOptions} from './table-options.js';
 import {range} from './intervals.js';
 import {additionalNotes} from './annotations.js';
@@ -18,6 +18,7 @@ export function controls(project,update){
     wrapper.innerHTML=esc(label)+'<select id="'+key+'">'+items.map(([v,s])=>`<option value="${esc(v)}">${esc(s)}</option>`).join('')+'</select>';
     const el=wrapper.lastChild;
     el.value=key==='language'?language(project):key==='numbers'?convention(project):o[key]??items[0][0];
+    if(el.selectedIndex<0) el.selectedIndex=0;
     el.onchange=()=>update(key,items[el.selectedIndex][0]);
     panel.append(wrapper);
   }
@@ -44,13 +45,17 @@ export function controls(project,update){
     group.append(new Option(name[0].toUpperCase()+name.slice(1),name));
   }
   group.hidden=!compatible.length&&!isMotion(o.kind);
-  document.querySelector('#publication-theme').hidden=isMotion(o.kind);
+  document.querySelector('#publication-theme').hidden=moving(o);
+  if(!isMotion(o.kind)) toggle('live','Interactive layout');
   if(isMotion(o.kind)){
     if(!compatible.includes(o.kind)) group.append(new Option(o.kind,o.kind));
     const note=document.createElement('p');
     note.textContent=kinds[o.kind];
     panel.append(note);
+  }
+  if(moving(o)){
     choice('night','Background',[[true,'Night'],[false,'Paper']]);
+    choice('decimals','Decimal places',[[undefined,'From data'],...[0,1,2,3,4,5,6,7].map(n=>[n,String(n)])]);
   }
   document.querySelector('#kind').value=o.kind;
   const {mixed,lines,available,interval}=measures(project);

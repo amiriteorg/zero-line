@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {parseTable} from '../src/data.js';
+import {prepare,frame} from '../src/motion/frame.js';
+import {vector} from '../src/motion/svg.js';
+import {tags} from '../scripts/proof/tools.mjs';
+import {editions} from '../scripts/proof/editions.mjs';
+
+const planFor=(csv,kind,options={})=>prepare({title:'Measurements',table:parseTable(csv),options:{kind,...options}});
+const drawing=(plan,time)=>vector(frame(plan,390,844,{time}));
+
+test('published geometry is finite and stable for every kind, orientation and theme',()=>{
+  for(const project of editions){
+    const plan=prepare(project);
+    for(const [w,h] of [[390,844],[1280,800]]){
+      for(const night of [true,false]){
+        const draw=()=>vector(frame(plan,w,h,{night,time:.5}));
+        const svg=draw();
+        assert.ok(!/NaN|Infinity|undefined/.test(svg),project.options.kind);
+        assert.equal(draw()===svg,true);
+      }
+    }
+  }
+});
+
+test('each bar keeps its identity as two series exchange places',()=>{
+  const plan=planFor('Year,North,South\n2019,10,20\n2020,20,10','bars');
+  const at=t=>tags(drawing(plan,t),'rect','bars').sort((a,b)=>a['data-record'].localeCompare(b['data-record']));
+  const [a,b]=at(0);
+  const [c,d]=at(1);
+  assert.ok(+a.y>+b.y&&+c.y<+d.y);
+  assert.equal(+a.width*2,+b.width);
+  assert.equal(+d.width*2,+c.width);
+  assert.ok(Math.abs(at(.499)[0].y-at(.501)[0].y)<1);
+  for(let j=0;j<=100;j++){
+    const [p,q]=at(j/100);
+    assert.equal(p.x,q.x);
+    assert.ok(Math.abs(p.width/a.width-(1+j/100))<.001);
+  }
+});
+
+test('all 26 years fit in a single stack plot and every part is accounted for',()=>{
+  const plan=prepare(editions.find(e=>e.options.kind==='columns'));
+  for(const j of [0,12,25]){
+    const rects=tags(drawing(plan,j),'rect','column');
+    assert.equal(rects.length,(j+1)*8);
+    assert.equal(new Set(rects.map(r=>r.x)).size,j+1);
+    const scale=+rects[0].height/4.24;
+    for(const rect of rects){
+      const [row,col]=JSON.parse(rect['data-record']);
+      assert.ok(Math.abs(rect.height/scale-plan.project.table.rows[row][col+1])<.005);
+    }
+  }
+});
+
+test('annual scatter preserves a missing year and moves a trail with each named item',()=>{
+  const plan=planFor('Name,Year,X,Y,Area\nEast,2022,1,2,1\nWest,2022,4,8,4\nEast,2023,2,3,1\nEast,2024,4,6,1\nWest,2024,5,9,4','scatter');
+  const points=t=>tags(drawing(plan,t),'circle','bubble');
+  assert.equal(points(0).length,2);
+  assert.equal(points(1).length,1);
+  assert.equal(points(2).length,2);
+  assert.ok(tags(drawing(plan,2),'path').some(p=>p.d.split('L').length===3&&p.fill==='none'));
+});
+
+test('negative bars begin at the same zero as positive bars',()=>{
+  const plan=planFor('Town,Change\nYork,-10\nLeeds,20','bars');
+  const [a,b]=tags(drawing(plan,0),'rect','bars').sort((p,q)=>p.x-q.x);
+  assert.ok(Math.abs(+a.x+ +a.width-b.x)<.001);
+  assert.ok(Math.abs(a.width*2-b.width)<.001);
+});

@@ -37,7 +37,26 @@ export function paint(ctx,frame,scale=1){
     }
     flush();
     ctx.globalAlpha=opacity;
-    if(type==='text'){
+    if(type==='region'){
+      let path=strokes.get(item.rings);
+      if(!path){
+        path=new Path2D();
+        for(const ring of item.rings){
+          trace(path,ring);
+          path.closePath();
+        }
+        strokes.set(item.rings,path);
+      }
+      ctx.save();
+      ctx.translate(0,item.base*(1-item.grow));
+      ctx.scale(1,item.grow);
+      ctx.fillStyle=fill;
+      ctx.fill(path,'evenodd');
+      ctx.strokeStyle=stroke;
+      ctx.lineWidth=size;
+      ctx.stroke(path);
+      ctx.restore();
+    }else if(type==='text'){
       const {mono,align,label,weight=500,halo}=item;
       ctx.font=weight+' '+size+'px '+(mono?'"Geist Mono",monospace':'"Host Grotesk",sans-serif');
       ctx.textAlign=align==='middle'?'center':align;

@@ -146,6 +146,9 @@ export function player(area,plan,night=true,previous){
       else state.playing=true;
       if(state.playing&&state.time===end) state.time=0;
       last=performance.now();
+    }else if(id==='previous'||id==='next'){
+      state.page=((state.page||0)+(id==='next'?1:-1)+current.pages)%current.pages;
+      state.focus=undefined;
     }else{
       transition={from:state.mode,to:+id.at(-1),start:performance.now()};
     }
@@ -155,7 +158,7 @@ export function player(area,plan,night=true,previous){
   function select(index){
     state.focus=index;
     draw();
-    const hit=current.targets.find(t=>t.index===index&&t.time==null);
+    const hit=current.targets.find(t=>t.index===index&&t.time==null&&(state.row==null||t.row===state.row));
     if(hit) status.textContent=hit.name+' '+(typeof hit.value==='string'?hit.value:current.format(hit.value,plan.data.kind==='lights'?'%':plan.data.unit));
     else status.textContent='';
   }
@@ -166,7 +169,9 @@ export function player(area,plan,night=true,previous){
     const y=(event.clientY-box.top)*h/box.height;
     const hit=selectPoint(current.targets,x,y);
     if(hit?.time!=null&&!state.playing&&!settling) state.time=hit.time;
-    if(hit?.index!==state.focus||current.time!==state.time) select(hit?.index);
+    const changed=hit?.row!==state.row;
+    state.row=hit?.row;
+    if(changed||hit?.index!==state.focus||current.time!==state.time) select(hit?.index);
   }
   canvas.onpointermove=canvas.onpointerdown=point;
   canvas.onpointerleave=e=>{
@@ -180,7 +185,9 @@ export function player(area,plan,night=true,previous){
     }else if(key==='ArrowDown'||key==='ArrowUp'){
       const ids=[...new Set(current.targets.map(t=>t.index))].sort((a,b)=>a-b);
       const i=ids.indexOf(state.focus);
-      select(ids[(i+(key==='ArrowUp'?(i<0?0:-1):1)+ids.length)%ids.length]);
+      const index=ids[(i+(key==='ArrowUp'?(i<0?0:-1):1)+ids.length)%ids.length];
+      state.row=current.targets.find(t=>t.index===index&&t.row!=null)?.row;
+      select(index);
     }else if(key==='Escape') select(undefined);
     else return;
     e.preventDefault();

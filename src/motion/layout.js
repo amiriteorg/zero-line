@@ -44,14 +44,15 @@ export function header(plan,w,h,state){
   const footer=h-18-(credit.length-1)*16;
   credit.forEach((s,i)=>text(s,pad,footer+16*i,12,c.quiet));
   const rail=(credit.length?footer-40:h-32);
-  const bottom=rail-(data.kind==='lights'?94:65);
+  const bottom=rail-(data.kind==='lights'?94:65)+(!end&&data.kind!=='flow'?50:0);
   return Object.assign(f,{title,plan,data,phone,pad,left:pad,right:w-pad,top:y+(phone?28:40),
     bottom,rail,time,end,grow,between,when,state,format,focus:state.focus??plan.focus});
 }
 
 export function timeline(f){
   const {c,text,dot,line,pad,w,rail,time,end,phone,between,when,state}=f;
-  line(pad,f.bottom,w-pad,f.bottom,c.ink,1.15);
+  line(f.baseline??pad,f.bottom,w-pad,f.bottom,c.ink,1.15);
+  if(!end&&f.data.kind!=='flow') return;
   const playing=state.playing;
   const x=pad+17;
   dot(x,rail,17,c.ink);
