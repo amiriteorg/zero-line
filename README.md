@@ -1,64 +1,103 @@
 # Zero Line
 
-An open, local tool for people who write with numbers. MIT licensed.
-This is an early implementation, not a finished replacement for a publishing tool.
+Make a chart, table or map for an article. The editor runs in one local HTML
+file. It needs no server, account or network. It writes no browser storage.
+Save a project before closing the page.
 
 ## Getting started
 
-Install Node.js 22 or later. In this folder, run:
+Install Node.js 22 or later. Run the following in a terminal in this folder.
 
+```sh
+npm ci && npm run build
 ```
-npm install && npm run build
-```
 
-Open `dist/index.html` in your browser. The built page contains its code and
-examples. It needs no server, account or network. It does not save to browser
-storage; save a project before closing the page.
+Open `dist/index.html`. You can copy that file to another computer and use
+it offline. The editor includes the examples and map borders.
 
-Choose an example or paste CSV, semicolon-separated or tab-separated data.
-Click **Use this data**. You can also open a text table or drop it on the page.
-Click a cell to correct it, and use **Undo** to take back a change.
-**Save project** downloads the original text, typed values and correction
-history. **Open project** restores them.
+1. Choose an example or paste CSV, semicolon-separated or tab-separated data.
+   Choose **Use this data**. You can also open a table or drop it on the page.
+   Click a cell to edit it. **Undo** takes back a change.
+2. Choose a chart type. The first column holds the years or names. For a line
+   chart, put each series in its own column. For paired bars, arrows or dots,
+   give the two values in time order. For scatter plots, give the horizontal
+   value, vertical value and optional circle area in that order.
+3. Check how the chart reads at 320, 600 and 900 pixels. The preview scrolls
+   within its column when the drawing needs more space. Give it a title, a
+   source and a description. Check the suggested description against the data.
+4. For lines, open **Notes and guides**. Pick a line and year, then write the
+   note. Drag a note or marked stretch horizontally to move it between years.
+   Drag the comparison line vertically to change the value. Each also takes
+   the arrow keys when focused.
+5. **Save project** downloads the original text, typed values, corrections,
+   chart settings and preview size. **Open project** restores them.
 
 Danish decimal commas and thousands separators are detected from the table.
-Percentages are stored as percentage points: `71.0 %` means 71, not 0.71.
+Percentages use percentage points. For example, 71.0 % is stored as 71.
 Empty cells are missing. Invalid values are marked with their original row.
 A title and source note outside a table can be restored with one click.
+
+## Publishing
+
+**Save HTML** produces a file readers can open offline. **Embed in an article**
+gives the HTML for a column on a site that permits inline scripts and styles.
+Keep the entire fragment together. A static drawing remains when scripts are
+blocked. Interactive line charts show the values for a year on pointer or
+touch. Tab to the chart and use the arrow keys to visit other years.
+
+A published chart includes the displayed table. A project file also includes
+the original paste, omitted rows and corrections. Check what is in each file
+before sharing it.
+
+**Save SVG** keeps words editable. PNG offers two sizes and an optional
+transparent background. The PDF uses a 180 × 100 mm page. Images and print
+preserve the preview's proportions and leave margins when needed. Use a
+wider preview for a wide image. Reader tables export as HTML.
 
 ## Moving data from another tool
 
 Export the underlying data as CSV or TSV, or copy spreadsheet cells and paste
-them here. Zero Line imports the table, not a proprietary chart configuration,
-layout or hosted URL. Retain the source attribution for any data you import.
-Never paste a password, token or other secret into a public chart.
+them here. Retain the source attribution. Recreate chart settings and notes
+in the editor. Proprietary project files, hosting, remote feeds, custom
+fonts, collaboration and tracking are outside the scope of this version.
 
-## Current limits
+Use the example files in `examples/` as templates. The reader table recognises
+the layout in `all-countries.csv` for its inline charts. Search matches the
+start of a name. Gaps before a series begins are marked separately. The map
+expects a name or country code followed by a number. For custom borders use
+a GeoJSON FeatureCollection of named Polygon or MultiPolygon features in
+longitude and latitude. Enter four increasing values to divide colours into
+five groups. Equal values share a colour even if group sizes then differ.
 
-- Job 1 (import): implemented, 14 checks pass in Chrome.
-- Jobs 2–10: not implemented yet. Charts, notes, reader tables, maps,
-  publishing, accessibility audits and image/PDF export remain unfinished.
-- Cross-browser testing: Firefox failed to open its control port; the supplied
-  WebKit driver could not turn networking off. Neither result verifies the app.
-- A clean install on Linux and Windows, five outside testers and a release
-  security review are still outstanding.
-- The Invincible kit is not present. It has not been installed or replaced.
+## Limits
+
+- PDF uses standard Helvetica with a Latin character set. Use SVG for text
+  outside that set. Pattern fills on maps become solid grey in the PDF.
+- The editor supports one note, one marked stretch and one comparison line
+  per line or area chart. It uses row order for horizontal spacing.
+- Text layout reserves conservative widths for common system sans-serif fonts.
+  Inspect unfamiliar scripts, very long labels and dense datasets before publishing.
+- Colour warnings use simulated vision and contrast calculations. They cannot
+  replace review by readers using their own assistive technology.
+- Clean installs on Windows and Linux, five outside testers and a release
+  security review are outstanding.
 
 ## Checks
 
-`npm test` runs the unit tests. `node scripts/proof/job1.mjs` builds the
-current page and operates a real browser with networking disabled. It saves
-its evidence under `out/job1` and exits with a failure if a check fails.
+`npm test` runs the unit tests. `npm run proof` runs all ten browser proofs.
+Run one with a command such as `node scripts/proof/job2.mjs`. Each proof builds
+the editor, operates a browser with networking disabled and writes examples
+under `out/jobN/`. A failed check gives a nonzero exit code.
 
-Chrome sandboxing is required by default. A host that cannot run sandboxed
-Chrome must not silently retry with the sandbox disabled. The supplied
-Firefox and WebKit drivers are selected with `ZERO_LINE_BROWSER`; each must actually
-run before claiming that browser works.
+Chrome runs with its sandbox required. Set `ZERO_LINE_BROWSER=firefox` and, if needed,
+`FIREFOX_PATH` to use Firefox. On macOS with Apple command line tools,
+`ZERO_LINE_BROWSER=webkit` uses WKWebView, Safari's engine. The file drop in Firefox
+and WebKit and the touch pointer in WebKit use synthetic events. Chromium
+reads the accessibility tree of each browser's exported file. Job 10 opens
+the project in another engine, so install a second browser for that proof.
 
 ## Sources and licences
 
-The example tables are supplied Ember yearly electricity data, CC BY 4.0,
-read on 31 December 2026. Every view of those tables names Ember.
-Map borders in `maps` are Natural Earth public domain data; see its README.
-The editor is original code. No proprietary product code, graphics or wording
-is included. esbuild is the only installed package used to build the page.
+Zero Line is MIT licensed. The examples use Ember yearly electricity data,
+CC BY 4.0, read on 31 December 2026. Natural Earth borders are public domain.
+See `maps/README.md`. The only build dependency is esbuild.
