@@ -1,0 +1,14 @@
+node_modules/
+dist/
+out/
+proof.html
+# the engine's own records
+craft.json
+feed.json
+usage.json
+build-activity.log
+agent-session.jsonl
+capture/
+checks/
+inbox/
+*.cany

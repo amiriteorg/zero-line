@@ -1,0 +1,114 @@
+# What an open alternative to Datawrapper and Flourish has to do. `openclone.py check` says what is missing here.
+# https://github.com/amiriteorg/openclone/blob/main/docs/engines.md explains the fields.
+
+tool = "datawrapper"
+name = "Datawrapper and Flourish"
+engine = "craft-anything"  # or "bonkbuild", for something you can hold
+goal = """
+A page in the browser with which anybody who writes makes a chart, a map or a table for an article: paste the numbers, choose, point out what matters, and
+save one file that works on every website. It needs no account and no server, works without a network, and the numbers stay on the writer's own computer.
+Readers get a chart that they can point at, that fits a phone, and that a screen reader can read.
+"""
+example = """
+An article about where Europe's electricity comes from, with charts from the tables in `examples`: the share of wind and sun in 8 countries from 2000 to
+2025, 27 countries in 2015 and 2025, what 8 countries made their electricity from, Denmark's by source, and 40 countries with their CO2 per kWh. The numbers
+are Ember's yearly electricity data (CC BY 4.0), read on 31 December 2026, and `make-examples.py` makes the tables from them.
+"""
+
+# Where you looked for an open one, with which words, and what you found. At least 3 places.
+searched = [
+  "GitHub, 31 December 2026, with: datawrapper alternative, flourish alternative, chart builder embed, chart editor newsroom, chart studio paste data. The chart makers of newsrooms are open, and all have stopped: Quartz's Chartbuilder (MIT, last change 2017), The Globe and Mail's Chart Tool (MIT, archived), NZZ's Q (MIT, archived) and Microsoft's Charticulator (archived). Our World in Data's Grapher is alive and made for their own site and database.",
+  "The web, 31 December 2026, for an open source alternative to Datawrapper and to Flourish: lists name RAWGraphs, which saves a picture without anything to point at, Chartbrew and Superset, which are for dashboards on a database, and libraries for programmers. Datawrapper's own early version was open, and its newer parts are not.",
+  "openclone's own catalogue, 31 December 2026: RAWGraphs and Apache Superset, and neither does the whole job.",
+]
+
+# What people also pay for, and this version leaves out.
+later = [
+  "pie and donut charts, waterfall charts, and two scales in one chart",
+  "numbers that are fetched again by themselves, for elections and prices",
+  "maps with symbols, maps of a town with markers, and the thousands of ready maps of regions",
+  "charts that move: races of bars, and stories told step by step",
+  "working on one chart together, folders, comments, and a place that keeps the published charts online",
+  "house styles with their own fonts, an add-on for PowerPoint, and a way for programs to make charts",
+]
+
+# The ten jobs that people pay for. Read them from its maker's public pages: https://www.datawrapper.de/ https://flourish.studio/
+
+[[jobs]]
+does = "Paste a table from a spreadsheet and have every number, date and percentage read right."
+done = "`examples/from-a-danish-spreadsheet.csv` is what a Danish Excel saves: semicolons, commas for decimals, dots for thousands, dates as 31-12-2025, a title above the table and a note below it. Pasted or dropped, it becomes 11 rows and 4 columns: the last row is 31 December 2025, 23545, 33181 and 71 percent. The page says that it left out a title and a note, and one click brings them back. The same table with tabs, or with English numbers, gives the same values. An empty cell is missing, never 0. A word among numbers is marked, with its row, and stays out of the chart until it is corrected in the page. \"Swap rows and columns\" turns `examples/ten-years.csv` from 27 rows with 2 numbers into 2 rows with 27. The saved file holds the table as it was pasted and each correction. A file that isn't a table is refused with a sentence that says why."
+source = ["https://www.datawrapper.de/docs/category/preparing-data", "https://www.datawrapper.de/docs/category/displaying-data", "https://www.datawrapper.de/docs/upload-data"]
+proof = "node scripts/proof/job1.mjs"  # a command that does the job, and fails when it doesn't work
+shows = ["out/job1/danish-table.png", "out/job1/danish-table.json"]  # the files that it makes, for somebody to look at
+
+[[jobs]]
+does = "Show how things change over the years as lines, each with its name at its end."
+done = "`examples/wind-and-solar-by-year.csv` gives 8 lines over 26 years, from 2000 to 2025. A test reads the saved SVG: each of the 208 points lies within half a pixel of where the scales put it, and Denmark ends at 71.0 %. The names stand at the ends of the lines in their colours. At widths of 320, 600 and 900 pixels no two names or numbers touch, and none is cut off. One click makes Denmark stand out and turns the other seven grey. With one value taken out, the line has a gap there, unless somebody asks to join it. The same table can be drawn as an area, and as 8 small charts with the same scale."
+source = ["https://www.datawrapper.de/docs/category/line-area-charts"]
+proof = "node scripts/proof/job2.mjs"  # a command that does the job, and fails when it doesn't work
+shows = ["out/job2/lines-900.png", "out/job2/lines-320.png", "out/job2/small-multiples.png", "out/job2/lines.svg"]  # the files that it makes, for somebody to look at
+
+[[jobs]]
+does = "Compare things with bars and columns, also stacked and side by side."
+done = "The year 2025 from `examples/ten-years.csv` makes 27 bars, sorted from Denmark (71.0) to Slovakia (2.5), with their numbers. In the SVG each bar is as long as its number, within half a pixel, and all begin at zero: the page has no way to cut the axis off. `examples/mix-2025.csv` makes 8 stacked bars of 9 kinds of power, each row 100 % wide after rounding is made up for, and the page says so. `examples/denmark-by-source.csv` makes 26 stacked columns of 8 kinds. Two years side by side make 54 bars in pairs. Numbers below zero go to the other side of the line, with their names out of the way. At 320 pixels wide long names go above their bars instead of being cut."
+source = ["https://www.datawrapper.de/docs/category/bar-charts", "https://www.datawrapper.de/docs/category/column-charts"]
+proof = "node scripts/proof/job3.mjs"  # a command that does the job, and fails when it doesn't work
+shows = ["out/job3/bars.png", "out/job3/stacked.png", "out/job3/columns.png", "out/job3/bars-320.png"]  # the files that it makes, for somebody to look at
+
+[[jobs]]
+does = "Show what changed between two moments, and how two numbers go together."
+done = "`examples/ten-years.csv` makes 27 arrows from 2015 to 2025, the largest change first: Luxembourg, from 15.2 to 64.5. A test reads from the SVG that each arrow begins and ends at its two numbers. The same table can be drawn as dots with a line between them. `examples/carbon.csv` makes a scatter plot of 40 countries: wind and solar across, CO2 up, and circles whose area, not width, follows the electricity made: Germany's is 497.0 / 33.2 times Denmark's, within 1 %. Names stand at as many circles as there is room for, the largest first, and none covers another or a circle that isn't its own. A trend line can be added, and its slope is that of the least squares worked out in the test."
+source = ["https://www.datawrapper.de/docs/category/dot-plots", "https://www.datawrapper.de/docs/category/scatter-plots"]
+proof = "node scripts/proof/job4.mjs"  # a command that does the job, and fails when it doesn't work
+shows = ["out/job4/arrows.png", "out/job4/scatter.png", "out/job4/scatter-320.png"]  # the files that it makes, for somebody to look at
+
+[[jobs]]
+does = "Point out what matters with notes, marked stretches and lines of comparison."
+done = "On the lines of job 2 somebody puts a note at Denmark in 2015, \"More than half from wind and sun\", with a line to its point, marks the years 2020 to 2022, and draws a line across at 50 %. At widths of 900 and 600 pixels the note's line ends at that point, within 2 pixels, and the note covers no line, name or number. At 320 pixels the note becomes a number at the point, and its words stand below the chart. The marked years reach from 2020 to 2022 on the scale. When the numbers change, all three move along. Each can be moved with the mouse and with the arrow keys, and undo takes back each step."
+source = ["https://www.datawrapper.de/docs/category/annotations-interactivity"]
+proof = "node scripts/proof/job5.mjs"  # a command that does the job, and fails when it doesn't work
+shows = ["out/job5/notes-900.png", "out/job5/notes-320.png"]  # the files that it makes, for somebody to look at
+
+[[jobs]]
+does = "Make a table that readers can search and sort, with small charts in its cells."
+done = "`examples/all-countries.csv` makes a table of 40 countries: bars for wind and solar, colours from light to dark for CO2, and a small line of 26 years. Typing \"den\" leaves Denmark, one more click on a heading sorts by that number, and empty cells come last both ways. It shows 15 rows at a time, or all. Each small line has 26 points and ends at the number of 2025. At 320 pixels wide the names stay in sight while the rest moves, and the page itself doesn't scroll sideways. A reader without a mouse can do all this from the keyboard, and hears how the table is sorted."
+source = ["https://www.datawrapper.de/docs/category/tables", "https://www.datawrapper.de/tables"]
+proof = "node scripts/proof/job6.mjs"  # a command that does the job, and fails when it doesn't work
+shows = ["out/job6/table-900.png", "out/job6/table-320.png"]  # the files that it makes, for somebody to look at
+
+[[jobs]]
+does = "Colour a map with my own numbers."
+done = "`examples/map-of-europe.csv` has 40 countries as people write them: UK, Czech Republic, Macedonia. All 40 find their place on the map of Europe by themselves, and a name that doesn't, such as \"Danmarck\", is listed with the nearest names to choose from. Five steps of colour with round limits, or equal numbers of countries in each, or limits of my own. The key says what each colour means, and a test finds in the SVG that every country has the colour of its number. Countries without a number are striped and called \"no data\". The map keeps areas true: on it Sweden is as many times larger than Denmark as on earth, within 2 %. Pointing at a country, or walking to it with the arrow keys, says its name and number. A map of the world is there too, and a GeoJSON file of my own can take their place."
+source = ["https://www.datawrapper.de/docs/category/choropleth-symbol-maps", "https://www.datawrapper.de/maps"]
+proof = "node scripts/proof/job7.mjs"  # a command that does the job, and fails when it doesn't work
+shows = ["out/job7/europe.png", "out/job7/europe-320.png", "out/job7/world.png"]  # the files that it makes, for somebody to look at
+
+[[jobs]]
+does = "Put the chart into an article, where it fits every screen and works when somebody points at it."
+done = "The lines of job 2 save as one HTML file of at most 150 kB that needs nothing else: opened with the network off it asks for nothing. The page also gives a piece of HTML to paste into an article. A test article with all ten example charts in it is opened at 320, 768 and 1280 pixels: each chart is as wide as its column and as high as it needs, nothing is cut off, and nothing scrolls sideways. Pointing at the lines, or touching them, says the year and the eight numbers. In dark mode the chart turns dark too, and its lines can still be told apart. With JavaScript switched off the chart is still there as a picture with its title and source. No cookie is set, nothing is kept, and no address of another site is in the file."
+source = ["https://www.datawrapper.de/docs/category/embedding-charts", "https://www.datawrapper.de/docs/sharing-and-embedding"]
+proof = "node scripts/proof/job8.mjs"  # a command that does the job, and fails when it doesn't work
+shows = ["out/job8/article-1280.png", "out/job8/article-320.png", "out/job8/lines.html", "out/job8/dark.png"]  # the files that it makes, for somebody to look at
+
+[[jobs]]
+does = "Check that everybody can read it: colour-blind, with a screen reader, without a mouse."
+done = "Before saving, the page checks the chart and names what is wrong. With a red and a green line of the same lightness it says which two lines a red-blind and a green-blind reader mixes up, and one click picks colours that they can tell apart. Text is at least 4.5 to 1 against its background, lines and bars 3 to 1, in light and dark. In the saved file a screen reader gets the title, a description, and all numbers as a real table: a test reads the 208 values of job 2 from the browser's own accessibility tree. The Tab key reaches the chart, the arrow keys go from point to point, and each is said in words. With the letters twice as large nothing overlaps or is cut off. No description yet is a warning, with a first draft made from the numbers that is right: \"Denmark has the most in 2025, 71.0 %\"."
+source = ["https://www.datawrapper.de/docs/category/accessibility", "https://www.datawrapper.de/docs/category/colors"]
+proof = "node scripts/proof/job9.mjs"  # a command that does the job, and fails when it doesn't work
+shows = ["out/job9/red-and-green.png", "out/job9/checked.png", "out/job9/what-a-screen-reader-gets.txt"]  # the files that it makes, for somebody to look at
+
+[[jobs]]
+does = "Save it as a picture, as a drawing and for print."
+done = "The lines of job 2 save as a PNG of exactly 1200 x 675 pixels and of twice that, with or without a background, as an SVG that a drawing program opens with its words as words, and as a PDF of exactly 180 x 100 mm. Read back, the PDF is vector: it has 8 lines with 26 points each, the words can be found and copied, and a letter that isn't in English, such as å, ø, ß and ł, is right. All three show the same as the page, within one pixel for each point. The project saves as one file and opens again with everything in it, also in another browser."
+source = ["https://www.datawrapper.de/docs/category/exporting-charts", "https://www.datawrapper.de/pricing"]
+proof = "node scripts/proof/job10.mjs"  # a command that does the job, and fails when it doesn't work
+shows = ["out/job10/lines.png", "out/job10/lines.svg", "out/job10/lines.pdf"]  # the files that it makes, for somebody to look at
+
+# What a release needs. Fill it in when the jobs work.
+[release]
+install = ""  # a command that installs it on a clean machine
+import = ""  # a command that opens what people can take out of the paid tool: its own files, or what it exports
+scan = ""  # a command that checks its dependencies and code for security problems
+guides = []  # getting started, moving over, and what you lose by switching
+testers = []  # five people from outside who did their own work with it, and where they say so
+# for something you can hold, only: record = "", the quality record that somebody signed who built one, and guides
