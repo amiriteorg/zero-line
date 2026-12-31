@@ -232,8 +232,8 @@ shows = ["out/job10/lines.png", "out/job10/lines.svg", "out/job10/lines.pdf"]  #
 
 [[jobs.mistakes]]
 file = "src/pictures.js"
-text = "const w=180*72/25.4,h=100*72/25.4;"
-instead = "const w=180*72/25.4,h=110*72/25.4;"
+text = ":100*72/25.4;"
+instead = ":110*72/25.4;"
 why = "The PDF is a centimetre too high"
 
 [[jobs.mistakes]]
