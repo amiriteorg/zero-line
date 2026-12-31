@@ -37,7 +37,7 @@ function firstObservation(rows,start,end){
   const kind=s=>dateValue(s)?'date':numeric(magnitude(s))!==null||numeric(magnitude(s),'da')!==null?'number':'';
   const rest=rows.slice(start+1,end+1);
   // A row of years after a label is a wide header, even above numeric cells.
-  if(!kind(first[0])&&first.slice(1).every(s=>/^\d{4}$/.test(s))) return false;
+  if(!kind(first[0])&&first.slice(1).every(s=>!kind(s)||/^\d{4}$/.test(s))) return false;
   return first.some((s,i)=>{
     const type=kind(s);
     return type&&rest.some(row=>row[i]&&kind(row[i])===type);
