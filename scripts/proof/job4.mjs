@@ -66,8 +66,12 @@ await proof(4,'Changes and correlation',async({p,shot,gallery,check})=>{
   await p.type('#paste-data','Place;2021;2025\nPortland, Oregon;600;630\nPortland, Maine;68;69\nRed (Smith);20;22');
   await p.click('#import-data');
   const named=await file(p);
-  const amounts=tags(named,'text','value').sort((a,b)=>JSON.parse(a['data-record'])[0]-JSON.parse(b['data-record'])[0]).map(t=>t.text);
-  check(tags(named,'path','arrows').length===3&&amounts.join(',')==='630,69,22'&&
+  const amounts=tags(named,'text','value');
+  const arrows=tags(named,'path','arrows').length;
+  const labelsByRow=['630','69','22'].every((value,i)=>
+    amounts.some(t=>t['data-record']===JSON.stringify([i])&&t.text===value));
+  check(arrows===3&&amounts.length===3&&labelsByRow&&
     ['Portland, Oregon','Portland, Maine','Red (Smith)'].every(name=>named.includes(name)),
-    'places and leaders stay in the names, with plain numbers on three arrows',amounts.join(', '));
+    'places and leaders stay in the names, with plain numbers on three arrows',
+    arrows+' arrows, '+amounts.map(t=>t.text).join(', '));
 });
