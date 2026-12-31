@@ -26,6 +26,8 @@ export const amount=s=>s.replace(monetary,'');
 
 export function numeric(s, locale = "en") {
   s = String(s).trim().replace(/[\u00a0\u202f ]/g, "").replace(/%$/, "").replace(/^−/, "-");
+  if(/^\(\d[\d.,]*\)$/.test(s)) s='-'+s.slice(1,-1);
+  if(/^[+-]?\d{1,3}(?:['’]\d{3})+(?:[.,]\d+)?$/.test(s)) s=s.replace(/['’]/g,'');
   if (!s) return null;
   const re = locale === "da" ? /^[+-]?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?(?:e[+-]?\d+)?$/i : /^[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:e[+-]?\d+)?$/i;
   if (!re.test(s)) return null;

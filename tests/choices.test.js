@@ -37,3 +37,9 @@ test('different units and widely separated magnitudes suggest scatter',async()=>
     assert.equal(await p.value('#kind'),'scatter');
   }
 });
+test('Swiss groups parse, text-only measurements explain the first value',async()=>{
+  await paste("Canton\tBudget\nZurich\t1'234'567\nBern\t987’654");
+  assert.match(await file(p),/1,234,567/);
+  await paste('City,Count\nHill,unknown\nIsle,reported');
+  assert.match(await p.eval("document.querySelector('#preview').textContent"),/no numbers.*unknown/i);
+});

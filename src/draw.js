@@ -38,7 +38,10 @@ export function draw(project,w=600,dark=false,options={}){
   top+=22;
   const ctx={...formatter(project),project,w,dark,pad,top,ink,bg,grid,muted,colors,color,text,line,add,unit,rows,columns,o,options};
   const renderers={map,arrows:changes,dots:changes,scatter,bars,columns:bars,stacked:bars,clusters:bars,grouped:bars,vertical:bars};
-  top=(renderers[o.kind]||lines)(ctx)+18;
+  if(!rows.some(row=>row.slice(1).some(Number.isFinite))){
+    const cell=rows.find(row=>row.slice(1).some(Boolean))?.slice(1).find(Boolean);
+    paragraph('No numbers to draw. '+(cell?'Check “'+cell+'” in the table.':'Enter a measurement.'),14,ink);
+  }else top=(renderers[o.kind]||lines)(ctx)+18;
   if(source) paragraph('Source: '+source,12,muted);
   const h=top+pad;
   const background=options.transparent?'':`<rect width="${w}" height="${h}" fill="${bg}"/>`;
