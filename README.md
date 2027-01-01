@@ -13,8 +13,10 @@ Paste a table, and get a chart, a table or a map for your article. It's free, it
 
 ## What's new
 
-Open the **Gallery** to follow six countries through the life expectancy
-rankings, see how Japan is ageing or compare daylight at the solstices.
+Open the **Gallery** to follow all 38 current OECD members through the
+life expectancy rankings, see how Japan is ageing or follow the largest
+earthquakes from a Pacific map into a distribution. Tap a line to follow
+a country, or focus the chart and use the left and right arrow keys.
 **Use this chart** opens the data and the current step in the editor.
 Your previous chart stays in browser storage until you make an edit.
 
@@ -24,9 +26,10 @@ Five more chart types are available when the data fit.
 
 - **Distribution** stacks one dot per observation and marks the median.
 - **Rank over time** follows named series across three or more complete years.
-- **Waterfall** adds signed changes and checks an optional closing balance.
+- **Waterfall** adds signed changes. If a number matches the running total,
+  check the import report to confirm whether to add it or show it as a subtotal.
 - **Population pyramid** mirrors Men and Women by age band. Include Year to play through time.
-- **Map of places** draws circles by area. Give a city and amount, adding Latitude and Longitude for places outside the [town list](src/motion/towns.js).
+- **Map of places** draws circles by area. Give a city and amount, adding Latitude and Longitude for places outside the [town list](src/motion/towns.js). A short line points to the exact location when two circles need more room. See the [map sources](maps/README.md).
 
 ![Japan’s age distribution in the phone gallery at night](docs/age.png)
 
