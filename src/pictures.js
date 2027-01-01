@@ -32,9 +32,10 @@ function rgb(hex){
 }
 
 // Walk the same SVG nodes as the preview. PDF coordinates start at bottom left.
-export function pdf(markup){
+export function pdf(markup,matchFrame=false){
   const svg=new DOMParser().parseFromString(markup,'image/svg+xml').documentElement;
-  const w=180*72/25.4,h=100*72/25.4;
+  const w=180*72/25.4;
+  const h=matchFrame?w*svg.getAttribute('height')/svg.getAttribute('width'):100*72/25.4;
   const {dx,dy,scale}=fit(w,h,+svg.getAttribute('width'),+svg.getAttribute('height'));
   const serif=svg.getAttribute('font-family').startsWith('Times');
   const commands=[];
@@ -64,8 +65,16 @@ export function pdf(markup){
       const advance=canvas.measureText(node.textContent).width;
       const align={end:1,middle:.5,start:0}[attr('text-anchor')]||0;
       const start=position(x-align*advance,y+(attr('dominant-baseline')==='central'?size*.34:0));
-      if(stroke) emit(`q 1 j BT 1 Tr /${bold?'Bold':'Regular'} ${decimal(scale*size)} Tf ${start} Td (${fontBytes(node.textContent)}) Tj ET Q`);
-      emit(`BT /${bold?'Bold':'Regular'} ${decimal(scale*size)} Tf ${start} Td (${fontBytes(node.textContent)}) Tj ET`);
+      const face=bold?'Bold':'Regular';
+      const font=points=>'/'+face+' '+decimal(points*scale*size)+' Tf';
+      const glyphs=node.textContent.split(/(₂)/).filter(Boolean).map(run=>{
+        const words='('+fontBytes(run)+') Tj';
+        if(run!=='₂') return words;
+        return font(.7)+' '+decimal(-.18*scale*size)+' Ts '+words+' 0 Ts '+font(1);
+      }).join(' ');
+      const line=font(1)+' '+start+' Td '+glyphs;
+      if(stroke) emit('q 1 j BT 1 Tr '+line+' ET Q');
+      emit('BT '+line+' ET');
     }else if(node.localName==='path'){
       // The scene writer emits absolute M, L, C and Z commands only.
       for(const [,op,args] of attr('d').matchAll(/([MLCZ])([^MLCZ]*)/g)){

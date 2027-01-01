@@ -2,7 +2,7 @@ import {at,mix,sum} from './data.js';
 import {color,distribute,wrap} from './scene.js';
 
 function nodes(names,totals,f,space){
-  const size=f.phone?11:14;
+  const size=f.phone?(f.state.inset?13:11):14;
   const rows=names.map((name,i)=>({name,i,lines:wrap(name,space,size)}));
   const gap=f.phone?7:12;
   const scale=(f.bottom-f.top-gap*(rows.length-1))/(sum(totals)||1);
@@ -33,7 +33,7 @@ export function flow(f){
   });
   const selected=state.focus;
   const count=leftTotals.length;
-  const size=phone?11:14;
+  const size=phone?(f.state.inset?13:11):14;
   const space=phone?Math.min(96,f.w*.225):Math.min(170,f.w*.17);
   const x0=f.left+space+12,x1=f.right-space-12;
   const cap=f.top;

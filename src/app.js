@@ -1,3 +1,5 @@
+import {filmEditor} from './film/editor.js';
+import {storyEditor} from './story/editor.js';
 import {studio} from './studio.js';
 import {moving as live,kinds} from './motion/data.js';
 import {player} from './motion/player.js';
@@ -64,11 +66,12 @@ function message(text) {
   $("#message").textContent = text;
   $("#message").hidden = false;
 }
-function newProject(text, name = "Your data") {
+function newProject(text, name = "Your data",reset=false) {
   const table = parseTable(text);
   const chosen=project?.options.manual?project.options.kind:null;
   if (project) remember();
-  project = { format: "zero-line", version: 1, original: text, corrections: [], table, title: name, subtitle: "", source: "", options: {kind:"lines",percent:table.columns.some(c=>c.type==="percent")} };
+  const retain=!reset&&project?.story?{story:project.story,sentence:project.sentence}:{};
+  project = { ...retain,format: "zero-line", version: 1, original: text, corrections: [], table, title: name, subtitle: "", source: "", options: {kind:"lines",percent:table.columns.some(c=>c.type==="percent")} };
   if(full) Object.assign(project.options,{live:true,night:dark});
   if(name==='Your data'){
     const title=table.excluded.find(e=>e.kind==='title')?.cells.find(Boolean);
@@ -165,6 +168,22 @@ const desk=studio({
     renderChart();
   }
 });
+filmEditor({project:()=>project,save,desk});
+const story=storyEditor({
+  desk,save,
+  project:()=>project,
+  plan:()=>active?.plan??prepare({...project,features:borders(project.options)}),
+  commit(change){
+    remember();
+    const next=change(project);
+    if(next.table!==project.table||next.moment!==project.moment){
+      active?.destroy();
+      active=null;
+    }
+    project=next;
+    render();
+  }
+});
 function picture(transparent=false){
   if(active) return vector(active.still(),MOTION_FONTS,transparent);
   return draw(project,width,dark,{features:borders(project.options),transparent});
@@ -197,6 +216,7 @@ function renderPreview(){
   if(plan&&plan.data.kind==='table') searchable($('#preview'),project,dark);
   $('#redo').disabled=!future.length;
   desk.refresh(project,empty);
+  story.refresh();
   keep(snapshot());
 }
 function update(key,value){
@@ -271,7 +291,11 @@ $('#pdf').onclick=()=>{
     message('Could not save this PDF. '+error.message);
   }
 };
-$('#html').onclick=()=>save('chart.html',publish().html,'text/html');
+$('#html').onclick=()=>{
+  if(project.story) return story.download();
+  save('chart.html',publish().html,'text/html');
+  desk.warn('Download started.');
+};
 $('#embed').ontoggle=()=>{
   if($('#embed').open) snippet();
 };
@@ -288,8 +312,8 @@ function render() {
   $("#undo").disabled = !history.length;
 }
 $("#example").innerHTML = Object.keys(examples).map((k) => '<option value="' + k + '">' + esc(titles[k] || k) + "</option>").join("");
-function example(name,text=examples[name],chosen) {
-  newProject(text,titles[name]);
+function example(name,text=examples[name],chosen,{reset=false}={}) {
+  newProject(text,titles[name],reset);
   project.source = "Ember, CC BY 4.0";
   project.subtitle = name === "wind-and-solar-by-year.csv" ? "Share of electricity from wind and solar, 2000–2025" : "";
   if(name==='wind-and-solar-by-year.csv'){
@@ -388,7 +412,7 @@ $('#redo').onclick=()=>{
   render();
 };
 $('#start-again').onclick=()=>{
-  example('wind-and-solar-by-year.csv');
+  example('wind-and-solar-by-year.csv',undefined,undefined,{reset:true});
   message('Started again. Undo restores the previous chart.');
 };
 $("#save-project").onclick = () => save("zero-line.json", JSON.stringify(snapshot(), null, 2), "application/json");

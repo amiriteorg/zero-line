@@ -11,7 +11,7 @@ export function across(table){
 }
 
 export function yearsAcross(table){
-  return across(table)&&!categoryAxis(table.columns[0])&&!horizontal(table).time;
+  return across(table)&&!categoryAxis(table.columns[0],table.rows)&&!horizontal(table).time;
 }
 
 export function rowUnits(table){
@@ -31,16 +31,15 @@ export function scalePolicy(table){
   const {columns,rows}=table;
   const down=horizontal(table).time;
   const yearColumns=across(table);
-  const wide=yearColumns&&!down&&!categoryAxis(columns[0]);
+  const wide=yearColumns&&!down&&!categoryAxis(columns[0],rows);
   const time=down||yearColumns;
   const fields=columns.slice(1).filter(numericField);
   const symbols=wide?rowUnits(table):fields.map(unit);
-  // Unlabelled rows provide no evidence of a different unit. Down a
-  // column, however, a share and a plain numeric count cannot share an axis.
+  // A column without a unit is a separate measure beside a labelled
+  // column. With years across the top, an unlabelled row is just a name.
   const keys=new Set(symbols.map(s=>unitKey(s)||s));
-  const countsAndShares=!wide&&keys.has('%')&&keys.has('');
-  keys.delete('');
-  const units=keys.size>1||countsAndShares;
+  if(wide) keys.delete('');
+  const units=keys.size>1;
   const indices=fields.map(c=>columns.indexOf(c));
   const peaks=Array(wide?rows.length:fields.length).fill(0);
   for(const [i,row] of rows.entries()){

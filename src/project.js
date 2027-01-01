@@ -25,10 +25,29 @@ function shape(table){
 // Check metadata before replacing the current work. Recompute derived values
 // from the editable cells, including any corrections made before the save.
 export function readProject(raw){
-  const p=JSON.parse(raw);
+  const p=checkChart(JSON.parse(raw));
+  if(p.story!==undefined){
+    const {index,steps}=p.story??{};
+    if(!Array.isArray(steps)||steps.length<2||!Number.isSafeInteger(index)||steps[index]!==null){
+      throw Error('Invalid story order.');
+    }
+    for(const [i,step] of steps.entries()){
+      if(i===index) continue;
+      if(step?.story!==undefined) throw Error('Nested story.');
+      checkChart(step);
+    }
+  }
+  return p;
+}
+
+function checkChart(p){
   if(p?.format!=='zero-line'||p.version!==1||!p.table||!shape(p.table)||
       p.footnote!==undefined&&!string(p.footnote)||!Array.isArray(p.corrections)||![p.original,p.title,p.subtitle,p.source].every(string)){
     throw Error('Choose a valid Zero Line project file.');
+  }
+  if(p.sentence!==undefined&&!string(p.sentence)||p.moment!==undefined&&
+      (!Number.isInteger(p.moment?.year)||![0,1,2].includes(p.moment.mode))){
+    throw Error('Invalid story step.');
   }
   p.options={kind:'lines',...p.options};
   const o=p.options;

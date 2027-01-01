@@ -66,12 +66,14 @@ export function lines(f){
   // sideways when playback reaches a longer number.
   const valueSize=phone?13:15;
   const amount=amountWidth(f,valueSize);
-  const space=Math.max(amount+14,phone?Math.min(108,f.w*.29):Math.min(210,f.w*.22));
+  const widest=Math.max(...data.series.map(s=>width(s.name,phone?14:18)));
+  const limit=phone?Math.min(94,f.w*.29-14):Math.min(196,f.w*.22-14);
+  const space=14+Math.max(amount,Math.min(limit,widest));
   const annotate=guides(f);
-  const gap=phone?7:9;
+  const gap=phone?(f.state.inset&&data.series.length>5?3:7):9;
   const labels=data.series.map((s,i)=>{
     const lit=f.focus===i;
-    const size=lit?phone?14:18:phone?12:14;
+    const size=lit?phone?14:18:phone?(f.state.inset?13:12):14;
     const names=wrap(s.name,space-14,size);
     return {size,names,height:names.length*(size+3)+(lit?21:0)};
   });
@@ -82,6 +84,7 @@ export function lines(f){
   const {left,y}=grid(f,plan.scale,f.right,label);
   annotate(left,y);
   f.baseline=left;
+  f.baselineEnd=f.right;
   const x=j=>mix(left,f.right,at(data.positions,j)??0);
   const position=v=>mix(y(0),y(v),grow);
   const rows=[];
@@ -95,9 +98,16 @@ export function lines(f){
   distribute(rows,f.top,f.bottom,gap);
   if(grow>.36) for(const row of rows){
     const {size,lit,stroke,px,ideal,i}=row;
-    const start=f.right+14;
+    // Keep an unbroken ground under labels that move across future years.
+    // Only the space outside the time axis may contain a leader.
+    const start=x(f.end?f.time:data.positions.length-1)+14;
     const top=row.y-row.height/2+size/2+1;
-    f.line(px+3,ideal,start-4,row.y,stroke,1,.8);
+    if(start-14<f.right){
+      const span=Math.max(...row.names.map(s=>width(s,size)),lit?width(row.value,valueSize,true):0);
+      f.rect(start-5,row.y-row.height/2-2,span+8,row.height+4,c.page);
+    }else if(px>=f.right&&Math.abs(ideal-row.y)>4){
+      f.line(px+3,ideal,start-4,row.y,stroke,1,.8);
+    }
     row.names.forEach((s,j)=>f.text(s,start,top+j*(size+3),size,lit?c.ink:c.quiet,'start',
       {halo:4,weight:lit?620:490,role:'name',record:[i]}));
     if(lit) f.text(row.value,start,row.y+row.height/2-9,valueSize,c.blue,'start',{mono:true,halo:4,role:'value'});

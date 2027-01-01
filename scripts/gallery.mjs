@@ -5,10 +5,22 @@ import {pathToFileURL} from 'node:url';
 import {startBrowser,openPage,sleep} from './lib/person.mjs';
 import {csv,collisions} from './proof/tools.mjs';
 
+import {escapeHTML} from '../src/data.js';
+import {writeSteps} from './proof/write-story.mjs';
+import {stories,source} from './proof/story-examples.mjs';
+
 const figures=[];
 const browser=await startBrowser();
 try{
-  const p=await openPage(browser,{layout:'print'});
+  const editor=await openPage(browser,{panels:true,width:1280,height:800});
+  await writeSteps(editor,stories[0],source);
+  await editor.click('#story-start');
+  const story=new TextDecoder().decode((await editor.download('#save-story')).bytes);
+  assert.deepEqual(editor.errors,[]);
+  assert.deepEqual(editor.outside(),[]);
+  await editor.click('#story-done');
+  await editor.click('#start-again');
+  const p=await openPage(browser,{panels:true,printWidth:600});
   const example=title=>p.choose('#example',title);
   async function paste(headers,rows,kind){
     await p.type('#paste-data',[headers,...rows].map(row=>row.join('\t')).join('\n'));
@@ -113,17 +125,33 @@ try{
 
   const gallery=`<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'">
 <title>How Europe makes electricity</title>
 <style>
 body{margin:0 auto;padding:32px 0;max-width:680px;background:#fff;color:#161b23}
 h1{font:700 clamp(32px,5vw,47px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:0 20px 24px}
+button{font:600 16px system-ui;cursor:pointer;background:transparent;color:inherit;padding:12px 20px;border:0;text-decoration:underline;text-underline-offset:4px}
+#read{margin-bottom:20px;text-align:left}
+dialog{background:#0b0b0d;color:white;border:0;padding:0;width:100%;height:100dvh;max-width:100%;max-height:100dvh}
+iframe{display:block;width:100%;height:calc(100% - 48px);border:0}
+body:has(dialog[open]){overflow:hidden}
+@media print{dialog,#read{display:none}}
 main>figure.zero-line{margin:0 0 28px;border-top:1px solid #89939d;break-inside:avoid}
 @media(max-width:500px){body{padding:22px 0}h1{margin-inline:12px}}
 @media(prefers-color-scheme:dark){body{background:#171b21;color:#f1f3f5}}
 @media print{body{padding:0}figure output,.reader .row{display:none!important}}
 </style>
 <main><h1>How Europe makes electricity</h1>
+<button id="read" aria-haspopup="dialog">Read the story · How wind overtook coal in Denmark</button>
+<dialog aria-label="How wind overtook coal in Denmark">
+<button id="close">Close story</button>
+<iframe title="Wind, coal and solar in Denmark" srcdoc="${escapeHTML(story)}"></iframe>
+</dialog>
+<script>
+const story=document.querySelector('dialog');
+document.querySelector('#read').onclick=()=>story.showModal();
+document.querySelector('#close').onclick=()=>story.close();
+</script>
 ${figures.join('\n')}
 </main></html>
 `;
@@ -141,6 +169,12 @@ ${figures.join('\n')}
       return name.offsetHeight===cells[0].offsetHeight;
     })()`),'Luxembourg stays on one line');
     writeFileSync('out/gallery/'+width+'-0.png',await page.screenshot());
+    await page.click('#read');
+    await page.waitFor(`document.querySelector('iframe').contentDocument.querySelector('.story')?.dataset.ready==='true'`);
+    await sleep(250);
+    assert.equal(await page.eval(`document.querySelector('iframe').contentDocument.querySelector('h2').textContent`),stories[0].steps[0].title);
+    writeFileSync('out/gallery/'+width+'-story.png',await page.screenshot());
+    await page.click('#close');
     for(let i=0;i<9;i++){
       const {boxes,w,h}=await page.eval(`(()=>{
         const f=document.querySelectorAll('figure')[${i}];
@@ -159,7 +193,7 @@ ${figures.join('\n')}
     }
     assert.deepEqual(page.errors,[]);
     assert.deepEqual(page.outside(),[]);
-    console.log(width+' px, nine exports with no label collisions, overflow, network requests or errors');
+    console.log(width+' px, wind story and nine exports with no label collisions, overflow, network requests or errors');
   }
 }finally{
   await browser.close();

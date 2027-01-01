@@ -18,12 +18,17 @@ function alternative(data){
   return `<div class="alternative"><p>${esc(options.description)}</p><table><caption>${esc(title)}${live(options)?' '+interpolation:''}</caption><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
-export function publication(project,features){
+export function publicChart(project,features){
   // Publish only the displayed table. Discard originals, omitted rows and undo history.
   const {title,subtitle,source,options,table}=project;
   const {geo,...settings}=options;
-  const data={title,subtitle,source,footnote:project.footnote,options:{...settings,language:language(project)},table:{columns:table.columns,rows:table.rows,rowMeasures:table.rowMeasures,numbers:convention(project),
+  return {title,subtitle,source,footnote:project.footnote,options:{...settings,language:language(project)},table:{columns:table.columns,rows:table.rows,rowMeasures:table.rowMeasures,numbers:convention(project),
     rawRows:table.columns[0].type==='date'?table.rawRows.map(row=>[row[0]]):undefined},features};
+}
+
+export function publication(project,features){
+  const data=publicChart(project,features);
+  const {title,options}=data;
   const json=JSON.stringify(data).replaceAll('<','\\u003c');
   const moving=live(options);
   const css=moving?MOTION_CSS+MOTION_FONTS+(options.kind==='table'?READER_CSS:''):READER_CSS;

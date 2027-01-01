@@ -132,3 +132,48 @@ body.studio{
   .studio #studio-bar #actions{z-index:8}
   .studio #studio-bar #actions button{display:block;text-align:left}
 }
+
+.studio #story-editor{right:12px;top:var(--bar);max-height:calc(100dvh - var(--bar) - 12px)}
+.studio #story-editor .row{justify-content:space-between;gap:4px}
+.studio #story-editor button{margin:0;padding:8px 10px}
+.studio #story-editor #add-step{width:100%;margin-top:16px}
+.studio #story-editor p{font-size:14px;color:var(--muted)}
+.studio #story-editor [hidden]{display:none}
+#story-preview{margin:0;padding:0;border:0;width:100%;max-width:none;max-height:none}
+#story-preview .meterbar{padding-top:0}
+#story-preview .meterbar button{font-size:14px;padding-right:0}
+@media(max-width:420px){.studio #studio-bar strong:before{display:none}.studio #studio-bar{padding-inline:6px}}
+@media(max-width:365px){.studio #studio-bar strong{font-size:14px}.studio #studio-bar button{padding-inline:3px}}
+
+@media(min-width:981px){
+  .studio:has(#story-editor:not([hidden])) main{padding-right:clamp(308px,28vw,380px)}
+  .studio:has(#story-editor:not([hidden])) #settings-panel{display:none}
+  .studio #story-editor{
+    width:clamp(308px,28vw,380px);right:0;
+    height:calc(100dvh - var(--bar) - var(--desk));border-radius:0;
+    box-shadow:none;border-width:0 0 0 1px;
+  }
+}
+
+#film{
+  width:min(940px,96vw);max-height:94dvh;padding:20px;border-radius:12px;
+  color:var(--ink);background:var(--surface);border:1px solid var(--border)
+}
+#film::backdrop{background:#0009}
+#film [hidden]{display:none}
+#film h2{font-size:21px;letter-spacing:-.6px}
+.film-layout{display:grid;grid-template-columns:1fr 250px;align-items:center;gap:22px;margin-top:18px}
+#film-preview{width:auto;height:auto;max-height:72dvh;max-width:100%;margin:auto;box-shadow:0 0 0 1px var(--border)}
+#film label{margin-top:0}
+#film p{font-size:14px;color:var(--muted)}
+#film .primary,#film select,#film-frame{width:100%}
+#film-stills{margin-top:24px;padding-top:16px;border-top:1px solid var(--border)}
+#film-frame{margin:0 0 12px;padding:0;accent-color:var(--accent)}
+#film-stills button{flex:1}
+@media(max-width:720px){
+  #film{width:96vw;padding:12px}
+  .film-layout{display:block;margin-top:12px}
+  #film-preview{display:block;max-height:36dvh;margin-bottom:12px}
+  #film-stills{margin-top:10px;padding-top:10px}
+  #film p{margin-block:8px}
+}

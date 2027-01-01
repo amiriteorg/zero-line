@@ -43,10 +43,11 @@ export function ranks(f){
   const pair=data.kind==='grouped';
   const change=['arrows','dots'].includes(data.kind);
   const list=rows(f);
-  const size=phone?12:14;
+  const portrait=f.state.inset&&f.h>f.w&&list.length<=4;
+  const size=portrait?16:phone?12:14;
   const visible=list;
   if(!visible.length) return;
-  const labelSize=phone?13:visible.length>20?14:17;
+  const labelSize=portrait?18:phone?13:visible.length>20?14:17;
   const widest=Math.max(...data.series.map(r=>width(r.name,labelSize)))+6;
   const labelFor=(i,v)=>f.format(v,data.series[i].unit,data.series[i].digits);
   const numbers=amountWidth(f,size)+12;
@@ -60,7 +61,8 @@ export function ranks(f){
   const offset=above?Math.max(...lines.map(a=>a.length))*(labelSize+4)+5:0;
   const minimum=offset+(stacked?2*size+40:pair?37:change?26:24);
   room(f,minimum*visible.length+4);
-  const pitch=Math.min(Math.max(155,minimum),(f.bottom-f.top)/visible.length);
+  const pitch=Math.min(Math.max(portrait?280:155,minimum),(f.bottom-f.top)/visible.length);
+  if(portrait) f.top+=(f.bottom-f.top-pitch*visible.length)/2;
   const left=f.left+(above?0:names+12)+before;
   const right=stacked?f.right-5:f.right-numbers-(change?9:0);
   const centered=(x,label)=>{
@@ -71,7 +73,7 @@ export function ranks(f){
   const zero=x(0);
   const middle=i=>f.top+(i+.5)*pitch+offset/2;
   const floor=f.bottom=f.top+pitch*visible.length;
-  const thick=Math.min(35,(pitch-offset)*(pair?.23:.48));
+  const thick=Math.min(portrait?58:35,(pitch-offset)*(pair?.23:.48));
   for(const v of plan.scale.ticks){
     const rule=(a,b)=>f.line(x(v),a,x(v),b,v===0?c.quiet:c.hair,1,1,{role:'grid'});
     if(above){

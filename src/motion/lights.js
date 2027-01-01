@@ -51,7 +51,7 @@ export function lights(f){
   const n=data.series.length;
   const span=(f.right-f.left)/n;
   const levels=Math.ceil(78/span);
-  const size=phone?11:14;
+  const size=phone?(f.state.inset?13:11):14;
   const labels=plan.energy.map(i=>wrap(data.series[i].name,span*levels-5,size));
   const labelH=Math.max(...labels.map(l=>l.length))*(size+2)+24;
   const bottom=f.bottom=f.rail-levels*labelH-28;
