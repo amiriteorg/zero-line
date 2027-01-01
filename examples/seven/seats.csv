@@ -1,10 +1,10 @@
-Group,Seats
-EPP,183
-S&D,135
-PfE,85
-ECR,84
-Renew,78
-Greens/EFA,53
-Left,45
-ESN,29
-NI,25
+Group,Seats,Colour
+The Left,45,#ae2248
+S&D,135,#eb4840
+Greens/EFA,53,#248538
+Renew,78,#33a9ec
+EPP,183,#1055ab
+ECR,84,#4085a3
+PfE,85,#103967
+ESN,29,#312b41
+NI,25,#89888c

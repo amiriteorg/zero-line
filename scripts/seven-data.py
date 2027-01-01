@@ -3,7 +3,7 @@ import csv
 import datetime
 import io
 import json
-import math
+from statistics import mean
 import re
 import sys
 import zipfile
@@ -38,8 +38,13 @@ def bank(name):
 income = bank("gdp")
 life = bank("life")
 pairs = sorted(income.keys() & life.keys())
-changes = [(life[c, y][1] - life[c, y-1][1], c, y) for c, y in pairs if (c, y-1) in pairs]
-print(len(pairs), len({c for c,y in pairs}), min(changes), max(changes), max(y for c,y in pairs))
+windows = (range(1960, 1965), range(2020, 2025))
+def gain(c):
+    early, late = [mean(life[c,y][1] for y in years) for years in windows]
+    return late-early
+eligible = {c for c,y in pairs if all((c,i) in income and (c,i) in life for years in windows for i in years)}
+top = max(eligible, key=gain)
+print(len(pairs), len(eligible), top, gain(top), [mean(income[top,y][1] for y in years) for years in windows])
 write("income", ["Country", "Year", "GDP per person · 2015 US$", "Life expectancy · years"],
       [[life[k][0], k[1], round(income[k][1]), round(life[k][1], 2)] for k in pairs])
 
@@ -56,7 +61,11 @@ write("ice", ["Day", *years], [[d.strftime("%b %d"), *[ice.get((y,d.month,d.day)
 table = re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", (source / "seats.html").read_text()))
 names = re.search("Country (EPP .*? NI) Total", table)[1].replace('S&amp;D','S&D').replace('The Left','Left').split()
 counts = re.search(r" EU ((?:\d+ ){9})\d+ Share", table)[1].split()
-write("seats", ["Group", "Seats"], zip(names, counts))
+# Political groups from left to right. The non-attached are listed separately.
+order = ["Left", "S&D", "Greens/EFA", "Renew", "EPP", "ECR", "PfE", "ESN", "NI"]
+colours = ["#ae2248", "#eb4840", "#248538", "#33a9ec", "#1055ab", "#4085a3", "#103967", "#312b41", "#89888c"]
+write("seats", ["Group", "Seats", "Colour"],
+      [["The Left" if n == "Left" else n, counts[names.index(n)], c] for n, c in zip(order, colours)])
 print(list(zip(names, counts)))
 
 flow = json.loads((source / "flows.json").read_text())
@@ -68,13 +77,14 @@ write("power", ["From", "To", "GWh", "Origin", "Destination"],
       [[flow["dimension"]["partner"]["category"]["label"][c], "Italy", amount(c), capitals[c], "Rome"]
        for c in sorted(capitals, key=amount, reverse=True)])
 
-latitude = float(next(csv.reader((Path("examples/data/latitude.csv")).read_text().splitlines()[1:]))[1])
-def daylight(i):
-    delta = math.radians(23.44)*math.cos((i-172)*math.tau/365)
-    return round(24/math.pi*math.acos(-math.tan(math.radians(latitude))*math.tan(delta)),2)
-write("daylight", ["Day", "Reykjavik"], [[i,daylight(i)] for i in range(1,366)])
-print("day length", daylight(172))
-
+def noaa(dataset):
+    with (source / ("co2_"+dataset+"_mlo.csv")).open() as f:
+        return list(csv.DictReader(row for row in f if not row.startswith("#")))
+months = noaa("mm")
+annual = noaa("annmean")[-1]
+print(len(months), "months, annual mean", annual)
+write("co2", ["Month", "CO₂ (ppm)"], [
+    [r["year"]+"-"+r["month"].zfill(2)+"-01", r["average"]] for r in months])
 # Retain a path per cyclone, including the first and last fix. Use the
 # reporting agency's wind when available, otherwise the US estimate.
 storms = defaultdict(list)
