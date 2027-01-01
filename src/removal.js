@@ -3,6 +3,7 @@ import {validate} from './data.js';
 
 // Keep an annotation attached to its observation, or drop it with its target.
 function moveRows(o,position){
+  if(o.addChanges) o.addChanges=o.addChanges.map(position).filter(i=>i>=0);
   if(o.notes) o.notes=o.notes.map(n=>({...n,anchor:position(n.anchor)})).filter(n=>n.anchor>=0);
   const anchor=position(o.anchor??0);
   if(anchor<0){

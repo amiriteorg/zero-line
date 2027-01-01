@@ -1,3 +1,4 @@
+import {specialData} from './motion/special.js';
 import {distributionReview} from './desk-options.js';
 import {calculationForm} from './calculations.js';
 import {remove} from './removal.js';
@@ -139,6 +140,24 @@ export function grid(project,remember,render){
     };
     report.append(column.name+' uses dots for '+(thousands?'thousands. ':'decimals. '),change);
   });
+  const o=project.options;
+  if(o.kind==='waterfall'){
+    const chart=specialData(t,o.kind,o);
+    for(const {i,name,add} of chart?.checks??[]){
+      report.append(name+' equals the running total. '+(add?'Added as a change. ':'Shown as a total. '));
+      const change=document.createElement('button');
+      change.textContent=(add?'Use as total':'Add as change')+' · '+name;
+      change.onclick=()=>{
+        remember();
+        const choices=new Set(o.addChanges);
+        if(add) choices.delete(i);
+        else choices.add(i);
+        o.addChanges=[...choices];
+        render();
+      };
+      report.append(change);
+    }
+  }
   const swap=document.querySelector('#headings');
   swap.hidden=!!project.corrections.length||!!t.restored;
   swap.textContent=t.hasHeadings===false?'Use first row as headings':'Use first row as data';

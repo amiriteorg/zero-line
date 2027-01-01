@@ -69,7 +69,7 @@ export function motionData({table,options}){
   const {kind}=options;
   if(!isMotion(kind)) return;
   if(Object.hasOwn(special,kind)){
-    const data=specialData(table,kind);
+    const data=specialData(table,kind,options);
     if(!data) return;
     const c=data.measure;
     const percent=kind!=='rank'&&(options.percent||c.type==='percent');

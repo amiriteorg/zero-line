@@ -58,6 +58,7 @@ function checkChart(p){
   const style=s=>s&&(s.digits==null||Number.isInteger(s.digits)&&s.digits>=0&&s.digits<=7)&&
     (s.unit==null||string(s.unit)&&s.unit.length<=14)&&(s.round==null||Number.isFinite(s.round)&&s.round>0);
   if(!records(o.headers,string)||!records(o.formats,style)||
+    o.addChanges&&(!Array.isArray(o.addChanges)||!o.addChanges.every(row))||
     o.hiddenSeries&&(!Array.isArray(o.hiddenSeries)||!o.hiddenSeries.every(string))||
     o.mapLabels&&(!Array.isArray(o.mapLabels)||!o.mapLabels.every(l=>l&&string(l.name)&&Number.isFinite(l.x)&&Number.isFinite(l.y)))||
     o.barOrder&&!['auto','ascending','descending','input'].includes(o.barOrder)||

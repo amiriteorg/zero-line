@@ -108,7 +108,7 @@ export function waterfall(f){
     const total=i===series.length-1;
     const start=x(s.start*grow),finish=x(s.finish*grow);
     const amount=s.values[0];
-    const fill=total?c.blue:amount<0?c.Solar:c.ink;
+    const fill=total||s.subtotal?c.blue:amount<0?c.Solar:c.ink;
     f.rect(Math.min(start,finish),y-h/2,Math.abs(start-finish),h,fill,1,
       {role:'bridge',record:[i,s.start,s.finish],head:{x:finish,y,r:5,square:true}});
     if(!total) f.line(finish,y+h/2,finish,y+step-h/2,c.quiet,1);

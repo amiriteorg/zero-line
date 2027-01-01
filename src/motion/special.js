@@ -30,7 +30,7 @@ function ranks(table){
   return {...series,measure:{name:'Rank',digits:0}};
 }
 
-function observations({columns,rows},kind){
+function observations({columns,rows},kind,options){
   const fields=columns.slice(1).filter(numeric);
   const measure=fields[0];
   if(fields.length!==1||rows.length<3||!rows.every(r=>Number.isFinite(r[columns.indexOf(measure)]))) return;
@@ -39,19 +39,28 @@ function observations({columns,rows},kind){
   if(kind==='distribution') return data;
   if(columns.length!==2||!(/^(step|item|component|transaction|movement)$/i.test(columns[0].name)||
     /^(change|delta|net|balance|amount change)\b/i.test(measure.name))) return;
-  const closing=/^(total|end|closing|final)( balance)?$/i.test(series.at(-1).name);
   let balance=0;
+  data.checks=[];
   for(const [i,s] of series.entries()){
-    if(closing&&i===series.length-1){
-      if(Math.abs(s.values[0]-balance)>1e-10*Math.max(1,Math.abs(balance))) return;
-      s.start=0;
-    }else{
-      s.start=balance;
-      balance+=s.values[0];
+    const amount=s.values[0];
+    const equal=Math.abs(amount-balance)<=1e-10*Math.max(1,Math.abs(balance));
+    const named=/^(sub[ -]?)?(total|end|closing|final)( balance)?$/i.test(s.name);
+    if(i&&named&&!equal) return;
+    if(i&&equal){
+      const add=options.addChanges?.includes(i)&&!named;
+      if(!named) data.checks.push({i,name:s.name,add});
+      if(!add){
+        s.start=0;
+        s.finish=balance;
+        s.subtotal=true;
+        continue;
+      }
     }
+    s.start=balance;
+    balance+=amount;
     s.finish=balance;
   }
-  if(!closing) series.push({name:'Total',start:0,finish:balance,values:[balance]});
+  if(!series.at(-1).subtotal) series.push({name:'Total',start:0,finish:balance,values:[balance]});
   return data;
 }
 
@@ -96,10 +105,10 @@ function paired({columns,rows},kind){
   if(peak>0) return {years,series,measure,peak};
 }
 
-export function specialData(table,kind){
+export function specialData(table,kind,options={}){
   if(kind==='rank') return ranks(table);
   if(kind==='places'||kind==='pyramid') return paired(table,kind);
-  return observations(table,kind);
+  return observations(table,kind,options);
 }
 
 export function recommend(table){

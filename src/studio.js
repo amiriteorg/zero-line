@@ -324,7 +324,7 @@ export function studio({scene,plan,project,update,importData,addNote,removeCapti
     for(const item of report.childNodes){
       if(item.nodeName==='BUTTON'){
         line.append(button(item.textContent,()=>item.click()));
-      }else if(/converted to | uses |No headings detected/.test(item.textContent)){
+      }else if(/equals the running total|converted to | uses |No headings detected/.test(item.textContent)){
         line.append(item.textContent);
       }
     }
