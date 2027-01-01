@@ -221,15 +221,29 @@ function mount(i){
   chart.scroll();
 
 }
+const nav=document.querySelector('nav');
+let paper;
+function matchPaper(refresh=false){
+  const edge=nav.getBoundingClientRect().bottom;
+  const section=document.elementFromPoint(innerWidth/2,edge+1)?.closest('section');
+  if(!section||section===paper&&!refresh) return;
+  paper=section;
+  const style=getComputedStyle(section);
+  for(const name of ['--page','--ink','--quiet','--blue','--hair']){
+    nav.style.setProperty(name,style.getPropertyValue(name));
+  }
+}
 function resize(){
   document.documentElement.dataset.night=night;
   theme.textContent=night?'Paper':'Night';
   for(const item of exhibits) item.resize();
   for(const refresh of maps) refresh();
+  matchPaper(true);
 }
 let pending;
 function scroll(){
   pending=0;
+  matchPaper();
   for(const item of exhibits) item.scroll();
 }
 theme.onclick=()=>{
@@ -261,6 +275,7 @@ async function open(){
   // Mounting replaces the stills and changes the heights above a deep link.
   const target=document.getElementById(location.hash.slice(1));
   if(target?.matches('section')) target.scrollIntoView();
+  matchPaper();
   document.documentElement.dataset.ready='true';
 }
 open();

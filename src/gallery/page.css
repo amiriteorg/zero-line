@@ -7,7 +7,7 @@ button,a{color:inherit;font:inherit;background:none;border:0;text-decoration:non
 button:hover,a:hover{text-decoration:underline;text-underline-offset:4px}
 :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 nav,.heading,.transport,.bottom,.brand{display:flex;align-items:center}
-nav{height:var(--rail);padding:0 var(--pad);gap:24px;border-bottom:1px solid var(--hair);position:sticky;top:0;background:var(--page);z-index:3;font-size:15px}
+nav{color:var(--ink);height:var(--rail);padding:0 var(--pad);gap:24px;border-bottom:1px solid var(--hair);position:sticky;top:0;background:var(--page);z-index:3;font-size:15px}
 .brand{font-size:20px;letter-spacing:-.7px;font-weight:650;margin-right:auto;gap:12px}
 .brand:before{content:'';width:26px;height:12px;margin-bottom:5px;border-bottom:1.5px solid currentColor;background:radial-gradient(circle at 70% calc(100% - 4px),var(--blue) 4px,transparent 4.5px)}
 .brand span,.brand .more{color:var(--quiet);font-weight:450}
