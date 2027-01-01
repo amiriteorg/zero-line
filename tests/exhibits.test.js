@@ -53,3 +53,17 @@ test('electricity flows travel to the destination while the map stays in place',
   assert.deepEqual(half[0],whole[0]);
   assert.ok(half.length<whole.length);
 });
+
+test('income frames keep rare low estimates in view and return to 25',()=>{
+  const plan=prepare(moreProject('income',readFileSync('examples/seven/income.csv','utf8'),false));
+  const draw=time=>frame(plan,390,490,{story:true,still:true,time});
+  const axis=f=>f.items.filter(t=>t.role==='axis').map(t=>Number(t.label));
+  assert.equal(Math.min(...axis(draw())),25);
+  for(let time=0;time<=64;time+=.5){
+    const f=draw(time);
+    const dots=f.items.filter(t=>t.role==='bubble');
+    for(const dot of dots) assert.ok(dot.y+dot.r<=f.bottom&&dot.y-dot.r>=f.top,time+' '+dot.y);
+    if(time<64) assert.match(f.items.find(t=>t.role==='value').label,/^\$[\d,]+ · \d+\.\d years$/);
+  }
+  assert.ok(draw(45).items.some(t=>t.label==='$19,629 · 75.1 years'));
+});

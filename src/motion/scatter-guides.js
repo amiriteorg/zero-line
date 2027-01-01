@@ -14,10 +14,10 @@ export function regression(points){
   return {slope,intercept,equation};
 }
 
-export function guides(f,x,y){
+export function guides(f,x,y,b){
   const {data,plan,c}=f;
   const o=plan.project.options;
-  const a=data.xScale,b=plan.scale;
+  const a=data.xScale;
   const zone=String(o.zone||'').split(',').map(Number);
   if(zone.length===4&&zone.every(Number.isFinite)){
     const [l,r,t,u]=zone.map((n,i)=>i<2?clamp(n,a.min,a.max):clamp(n,b.min,b.max));

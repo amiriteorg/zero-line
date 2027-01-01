@@ -1,5 +1,5 @@
 import {guides} from './scatter-guides.js';
-import {mix,clamp} from './data.js';
+import {at,mix,clamp} from './data.js';
 import {width,wrap} from './scene.js';
 import {grid,numericLabels,position,short} from './axes.js';
 
@@ -17,7 +17,9 @@ export function scatter(f){
   f.bottom-=30;
   const right=f.right-radius;
   const log=plan.project.options.logIncome&&data.series.every(s=>s.points.every(p=>!p||p[0]>0));
-  const scale=plan.scale;
+  const min=log?at(data.floors,time):plan.scale.min;
+  const scale=log?{...plan.scale,min,ticks:plan.scale.ticks.filter(v=>v>=min)}:plan.scale;
+  const valueSize=log?size:11;
   if(log&&plan.project.options.markYears){
     // Leave room above the cloud for the five-year summary.
     f.top+=42;
@@ -33,7 +35,7 @@ export function scatter(f){
   }else numericLabels({...f,data:{unit:a.name.includes('%')?'%':''}},data.xScale,left+radius,right);
   const options=plan.project.options;
   const pinned=new Set(String(options.labelNames||'').split(',').map(s=>s.trim()).filter(Boolean));
-  guides(f,x,y);
+  guides(f,x,y,scale);
   const points=[];
   for(const [i,s] of data.series.entries()){
     const now=point(s,time);
@@ -41,7 +43,8 @@ export function scatter(f){
     const [u,v,z]=now;
     const r=(log?(pinned.has(s.name)?6:phone?2.3:3.7):radius)*Math.sqrt(z/data.maxArea)*grow;
     const px=x(u),py=plot(v);
-    const value=f.format(u,a.name.includes('%')?'%':'',a.digits)+' · '+f.format(v,data.unit,b.digits);
+    const value=log?'$'+Math.round(u).toLocaleString('en-US')+' · '+v.toFixed(1)+' years':
+      f.format(u,a.name.includes('%')?'%':'',a.digits)+' · '+f.format(v,data.unit,b.digits);
     const trail=[];
     const marked=i===f.focus||pinned.has(s.name);
     // Small comparisons retain the recent path of each series. Dense
@@ -100,7 +103,7 @@ export function scatter(f){
     return;
   }
   const labels=[];
-  const rules=plan.scale.ticks.map(y);
+  const rules=scale.ticks.map(y);
   if(grow<.6) return;
   for(const p of largest.sort((a,b)=>priority(b)-priority(a))){
     if(log&&!priority(p)) continue;
@@ -108,7 +111,7 @@ export function scatter(f){
     const lit=priority(p)>0;
     const value=compare?f.format(p.v,data.unit,b.digits):p.value;
     const names=wrap(p.name,(right-left)*.85,size);
-    const w=Math.max(...names.map(name=>width(name,size)),lit?width(value,11,true):0);
+    const w=Math.max(...names.map(name=>width(name,size)),lit?width(value,valueSize,true):0);
     const h=(lit?37:18)+(names.length-1)*(size+4);
     const spots=[[p.x+p.r+5,p.y-h/2],[p.x-w-p.r-5,p.y-h/2],[p.x-w/2,p.y-p.r-h-3],[p.x-w/2,p.y+p.r+3]];
     // Close to an axis the named points often have neighbours on all
@@ -144,6 +147,6 @@ export function scatter(f){
     }
     labels.push({x:tx,y:ty,w,h});
     names.forEach((name,i)=>f.text(name,tx,ty+9+i*(size+4),size,lit?c.ink:c.quiet,'start',{halo:4,weight:lit?620:480,role:'name'}));
-    if(lit) f.text(value,tx,ty+h-9,11,c.blue,'start',{mono:true,halo:4,role:'value'});
+    if(lit) f.text(value,tx,ty+h-9,valueSize,c.blue,'start',{mono:true,halo:4,role:'value'});
   }
 }

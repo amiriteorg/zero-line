@@ -49,9 +49,12 @@ export function prepare(project){
     const income=samples.map(p=>Math.log10(p[0]));
     data.logRange=[Math.min(...income)-.04,Math.max(...income)+.04];
     const years=samples.map(p=>p[1]);
-    scale.min=Math.min(...years)-2;
+    // Interpolate the lower bound along with the observations. A low
+    // estimate expands the axis only while it is in view.
+    data.floors=data.years.map((_,j)=>Math.min(25,...data.series.map(s=>(s.points[j]?.[1]??Infinity)-2)));
+    scale.min=Math.min(...data.floors);
     scale.max=Math.max(...years)+2;
-    scale.ticks=Array.from({length:8},(_,i)=>(i+1)*10).filter(v=>v>=scale.min&&v<=scale.max);
+    scale.ticks=[10,20,25,30,40,50,60,70,80,90].filter(v=>v>=scale.min&&v<=scale.max);
   }
   const requested=project.options.highlight;
   const chosen=data.series.findIndex(s=>s.name===requested||!requested&&s.column!=null&&s.column===project.options.focus);
