@@ -56,12 +56,13 @@ async function launchOnce({ headless, sandbox }) {
   let exited = false;
   proc.on('exit', () => { exited = true; });
   let port = null;
-  for (let i = 0; i < 100 && !port && !exited; i++) {
+  // The first browsers on a cold build machine, two at the same time, needed more than ten seconds.
+  for (let i = 0; i < 600 && !port && !exited; i++) {
     await sleep(100);
     const f = join(profile, 'DevToolsActivePort');
     if (existsSync(f)) port = readFileSync(f, 'utf8').split('\n')[0].trim();
   }
-  if (!port) { proc.kill(); throw new Error('Chrome did not start its DevTools port'); }
+  if (!port) { proc.kill(); throw new Error(exited ? 'Chrome stopped before it opened its DevTools port' : 'Chrome did not open its DevTools port in a minute'); }
   // a page that can run script proves the browser really works
   await sleep(1500);
   if (exited) throw new Error('Chrome stopped right after starting');
