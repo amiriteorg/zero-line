@@ -37,6 +37,8 @@ test('waterfall carries the running balance and checks stated totals',()=>{
   const f=draw('waterfall',samples.waterfall);
   assert.deepEqual(f.items.filter(t=>t.role==='bridge').map(t=>t.record.slice(1)),[[0,100],[100,130],[130,80],[0,80]]);
   assert.ok(!prepare(project('waterfall',samples.waterfall.replace('80','90'))));
+  const subtotal=draw('waterfall',samples.waterfall.replace('Costs,-50','Interim,130\nCosts,-50'));
+  assert.deepEqual(subtotal.items.filter(t=>t.role==='bridge').map(t=>t.record.slice(1)),[[0,100],[100,130],[0,130],[130,80],[0,80]]);
 });
 test('male counts stay at left and women at right, regardless of column order',()=>{
   for(const time of [0,.5,1]){

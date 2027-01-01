@@ -4,7 +4,7 @@ import {categoryAxis,orderedLabels,seriesTable,year} from './years.js';
 
 export const special={
   distribution:'Use at least three observations of one measurement, with names in the first column.',
-  rank:'Use at least two names and three complete years of one measurement. Largest first, ties share a rank.',
+  rank:'Use at least two names and three complete years of one measurement. Season positions keep first place on top. Other values rank from largest to smallest.',
   waterfall:'Use steps and a signed change column. An optional closing balance must match the sum.',
   pyramid:'Use increasing age bands, Men and Women, and an optional Year. Include every band for each year.',
   places:'Use a city and a nonnegative amount. For towns outside the list add Latitude and Longitude.'
@@ -125,6 +125,8 @@ export function specialData(table,kind,options={}){
 }
 
 export function missingTowns({columns,rows}){
+  const measures=columns.slice(1).filter(c=>numeric(c)&&key(c.name)!=='year');
+  if(measures.length!==1) return [];
   if(!/^(city|town|place|location)$/i.test(columns[0].name)||columns.some(c=>/^(lon|lng|longitude)$/i.test(c.name))) return [];
   return [...new Set(rows.map(r=>r[0]).filter(name=>!towns.has(key(name))))];
 }

@@ -22,11 +22,14 @@ const {check,done}=checker('Imported results and recommendations');
 const browser=await startBrowser();
 try{
   const p=await openPage(browser,{width:1280,height:800});
-  for(const [name,text] of Object.entries(cases)){
+  async function paste(text){
     await p.click('#paste-start');
     await p.type('#clipboard',text);
     await p.click('#use-clipboard');
     await sleep(900);
+  }
+  for(const [name,text] of Object.entries(cases)){
+    await paste(text);
     const cards=await p.eval('[...document.querySelectorAll("#choices button")].map(b=>b.dataset.chart)');
     check(cards[0]===expected[name]&&await p.value('#kind')===cards[0],name+' first suggestion',cards.join());
     const report=await p.text('#import-review');
@@ -57,6 +60,17 @@ try{
       check(final[JSON.parse(points[0]['data-record'])[0]]===1,'first place appears at the top');
     }
   }
+  await paste('Item,Change\nShop,10\nWeb,20\nMarket,30');
+  await p.click('#import-review button');
+  check((await p.text('#import-review')).includes('Use as total'),'ambiguous row can be switched back to a subtotal');
+  await p.key('Escape');
+  await p.click('#quick-export');
+  const adjusted=new TextDecoder().decode((await p.download('#exports [data-run=svg]')).bytes);
+  check(tags(adjusted,'rect','bridge').at(-1)['data-record']==='[3,0,60]','explicit change brings the saved total to 60');
+  await paste('City,Count\nOdense,10\nTown not listed,20\nAarhus,30');
+  const warning=await p.text('#import-review');
+  check(warning.includes('latitude and longitude for Town not listed')&&!warning.includes('Odense')&&!warning.includes('Aarhus'),
+    'the report identifies just the missing town',warning);
   check(!p.errors.length&&!p.outside().length,'clean offline editor',p.errors.join());
 }finally{await browser.close()}
 done();

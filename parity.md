@@ -10,9 +10,9 @@ the supported case. **Partly** means a limitation affects the task.
 tracking and dual axes. **Does not apply** covers index material, advice,
 accounts, plans and team administration. These counts describe the index. They do not measure a percentage of either product.
 
-- **can** 145
+- **can** 146
 - **partly** 99
-- **cannot** 205
+- **cannot** 204
 - **does not apply** 189
 
 ## Next ten gaps for a weekly article
@@ -20,7 +20,7 @@ accounts, plans and team administration. These counts describe the index. They d
 Rank reflects how often a task recurs and how easily a mistake can change what a reader sees.
 
 1. Set the text and number fields shown when a reader inspects a mark.
-2. Add subtotals to a waterfall without counting them again.
+2. Let the writer choose which scatter points always show their names.
 3. Put section headings between groups of bars.
 4. Normalize vertical stacks to 100 percent.
 5. Display dates using a chosen pattern.
@@ -307,7 +307,7 @@ and `scripts/proof/desk.mjs` for the supported cases.
 | 263 | Dual-axis chart combining lines and columns | cannot | One scale by design |
 | 264 | Dual-axis chart combining line and stacked columns | cannot | One scale by design |
 | 265 | Waterfall chart | can | Show additions and subtractions and check a closing balance (`tests/kinds.test.js`) |
-| 266 | Waterfall chart with subtotal | cannot | Closing balance only, no intermediate subtotal |
+| 266 | Waterfall chart with subtotal | can | Detect running totals at any step and confirm ambiguous rows at import (`tests/kinds.test.js`) |
 | 267 | Dual-axis charts | cannot | One scale by design |
 | 268 | Dual-axis chart | cannot | One scale by design |
 | 269 | How to create a dual-axis chart | cannot | One scale by design |

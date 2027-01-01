@@ -19,7 +19,7 @@ export function orderedLabels({columns,rows}){
   if(labels.every(s=>/^[+-]?\d+(?:\.\d+)?$/.test(s))){
     return labels.every((s,i)=>!i||Number(s)>Number(labels[i-1]));
   }
-  if(/^school year|academic year$/i.test(first.name)){
+  if(/^(school year|academic year)$/i.test(first.name)){
     const start=labels.map(s=>Number(s.match(/^(?:year\s*)?(\d+)(?:[–/-]\d+)?$/i)?.[1]));
     return start.every((s,i)=>Number.isFinite(s)&&(!i||s>start[i-1]));
   }
