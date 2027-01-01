@@ -4,7 +4,7 @@ export const more={
   storms:{
     title:'Storms leave a quiet belt at the equator',
     subtitle:'Tropical storms since 1980. Each thread follows a storm. Wind speeds in knots, from blue to orange.',
-    source:'NOAA NCEI · IBTrACS v04r01 · public domain · Natural Earth',
+    source:'NOAA NCEI · IBTrACS v04r01 and Natural Earth · public domain',
     options:{kind:'globe',centre:'155, 9',mapNames:false}
   },
   income:{
@@ -28,13 +28,13 @@ export const more={
   power:{
     title:'Italy gets most of its imported electricity from two neighbours',
     subtitle:'France and Switzerland supplied 78% in 2024. The arrows connect capitals, with widths based on gigawatt-hours.',
-    source:'Eurostat · nrg_ti_eh · © EU 2026 · CC BY 4.0 · Natural Earth',
+    source:'Eurostat · nrg_ti_eh · © EU 2026 · CC BY 4.0 · Natural Earth public domain',
     options:{kind:'locator',centre:'13,42',fitRoutes:true,zoom:12,decimals:0}
   },
   daylight:{
     title:'20.47 hours',
     subtitle:'A June day in Reykjavik. Estimated daylight through the year, excluding twilight and refraction.',
-    source:'Zero Line · geometric model · CC0 · Natural Earth latitude',
+    source:'Zero Line · geometric model · CC0 · Natural Earth latitude, public domain',
     options:{kind:'lines',thin:true,decimals:2}
   }
 };

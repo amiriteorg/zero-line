@@ -39,7 +39,9 @@ export function scatter(f){
     const value=f.format(u,a.name.includes('%')?'%':'',a.digits)+' · '+f.format(v,data.unit,b.digits);
     const trail=[];
     const marked=i===f.focus||pinned.has(s.name);
-    if(options.connect||marked){
+    // Small comparisons retain the recent path of each series. Dense
+    // clouds show only selected trails unless all connections are requested.
+    if(options.connect||marked||data.series.length<=5){
       for(let j=options.connect?0:Math.max(0,Math.floor(time)-4);j<time;j++){
         const p=s.points[j];
         if(p) trail.push([x(p[0]),plot(p[1])]);
