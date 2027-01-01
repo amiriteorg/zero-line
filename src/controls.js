@@ -202,6 +202,18 @@ export function controls(project,update){
     if(moving(o)&&o.mapNames==null) document.querySelector('#mapNames').checked=true;
   }
   deskOptions(panel,project,update,choice,field,lines,animatedSeries);
+  panel=document.querySelector('#mark-details');
+  panel.replaceChildren();
+  field('detailFields','Fields in order · comma-separated headings');
+  document.querySelector('#detailFields').placeholder=table.columns.slice(0,3).map(c=>c.name).join(', ');
+  choice('detailDigits','Decimal places in details',[[undefined,'From data'],...[0,1,2,3,4].map(v=>[v,String(v)])]);
+  choice('spark','History',[['off','None'],['line','Line'],['bars','Bars']]);
+  panel=document.querySelector('#text-links');
+  panel.replaceChildren();
+  field('titleURL','Title link');
+  field('introURL','Subtitle link');
+  field('noteURL','Notes link');
+  field('keyWord','Colour a series name in the title');
   panel=document.querySelector('#localisation');
   panel.replaceChildren();
   choice('language','Language',languages);

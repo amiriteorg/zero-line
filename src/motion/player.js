@@ -1,3 +1,4 @@
+import {inspector} from './inspect.js';
 import {spin} from '../atlas/spin.js';
 import {clamp,mix} from './data.js';
 import {frame} from './frame.js';
@@ -40,6 +41,7 @@ export function player(area,plan,night=true,previous){
   canvas.setAttribute('role','group');
   area.classList.add('moving');
   area.replaceChildren(canvas,status);
+  const info=inspector(area,canvas,status);
   const tiles=[canvas];
   // Limit each backing store independently of the height of the article.
   function paintChart(){
@@ -125,6 +127,7 @@ export function player(area,plan,night=true,previous){
       }
     }
     paintChart();
+    info.anchors(current);
     if(leaving) return;
     for(const bounds of current.controls){
       const {id,x,y,width,height,label}=bounds;
@@ -175,6 +178,7 @@ export function player(area,plan,night=true,previous){
     if(state.grow<1||state.playing||transition||settling) schedule();
   }
   function action(id,value){
+    info.hide();
     previewTime=undefined;
     state.grow=1;
     if(id==='settle') settle();
@@ -197,7 +201,7 @@ export function player(area,plan,night=true,previous){
     draw();
     schedule();
   }
-  function select(index){
+  function select(index,point){
     state.focus=index;
     draw();
     const hit=current.targets.find(t=>t.index===index&&t.time==null&&(state.row==null||t.row===state.row));
@@ -208,6 +212,7 @@ export function player(area,plan,night=true,previous){
       status.textContent=hit.name+' '+amount;
     }
     else status.textContent='';
+    info.show(current,point||hit);
   }
   function point(event){
     if(state.grow<1) return;
@@ -221,7 +226,8 @@ export function player(area,plan,night=true,previous){
     }else endPreview();
     const changed=hit?.row!==state.row;
     state.row=hit?.row;
-    if(changed||hit?.index!==state.focus||current.time!==state.time) select(hit?.index);
+    if(changed||hit?.index!==state.focus||current.time!==state.time) select(hit?.index,hit);
+    else info.show(current,hit);
   }
   const globe=plan.data.kind==='globe'&&spin(canvas,plan.atlas.home,(rotation,turning)=>{
     Object.assign(state,{rotation,turning,grow:1});
@@ -312,6 +318,7 @@ export function player(area,plan,night=true,previous){
     },
     destroy(){
       if(globe) globe.destroy();
+      info.destroy();
       disposed=true;
       cancelAnimationFrame(request);
       cancelAnimationFrame(pendingSize);

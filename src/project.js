@@ -66,11 +66,12 @@ function checkChart(p){
     o.remainder!=null&&!string(o.remainder)||['target','groupBelow'].some(k=>o[k]!=null&&!Number.isFinite(o[k]))){
     throw Error('Invalid field or comparison settings.');
   }
-  if(['centre','omit','sunDate','labelNames','zone'].some(k=>o[k]!=null&&!string(o[k]))||
+  if(['detailFields','keyWord','titleURL','introURL','noteURL','centre','omit','sunDate','labelNames','zone'].some(k=>o[k]!=null&&!string(o[k]))||
      o.zoom!=null&&(!Number.isFinite(o.zoom)||o.zoom<1||o.zoom>36)||
      o.radiusKm!=null&&(!Number.isFinite(o.radiusKm)||o.radiusKm<0||o.radiusKm>10000)){
     throw Error('Invalid map settings.');
   }
+  if(o.spark!=null&&!['line','bars','off'].includes(o.spark)||o.detailDigits!=null&&(!Number.isInteger(o.detailDigits)||o.detailDigits<0||o.detailDigits>4)) throw Error('Invalid mark details.');
   const flags=['connect','equality','straight','shadeCountries','median','pairedCloud','pacific','mapNames','descending','manual','percent','shade','join','trend','transparent','night','live'];
   if(o.decimals!==undefined&&(!Number.isInteger(o.decimals)||o.decimals<0||o.decimals>7)||
      o.markYears!==undefined&&(!Array.isArray(o.markYears)||o.markYears.length>2||!o.markYears.every(Number.isSafeInteger))||

@@ -36,7 +36,7 @@ export function header(plan,w,h,state){
   if(data.independent) notes.push(scaleNote+'.');
   if(data.kind==='lights') notes.push('Each light is 0.1%. Moving lights show net change.');
   for(const s of wrap(notes.filter(Boolean).join(' '),side||(phone?room:Math.min(room*.72,710)),size)){
-    text(s,pad,y+size*.5,size,c.quiet,'start',{weight:440});
+    text(s,pad,y+size*.5,size,c.quiet,'start',{weight:440,role:'intro'});
     y+=size+5;
   }
   if(!state.story&&side&&when){

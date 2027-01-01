@@ -1,3 +1,4 @@
+import {linkWords} from './inspect.js';
 import {milestones} from './milestones.js';
 import {clearRules} from './rules.js';
 import {localEurope} from './special.js';
@@ -67,6 +68,7 @@ export function frame(plan,w,h,state={}){
   charts[plan.data.kind](f);
   milestones(f);
   timeline(f);
+  linkWords(f);
   clearRules(f);
   // During a story transition, a partial bar cannot be read against
   // the finished scale. Fade the labels only while the marks are at rest.
