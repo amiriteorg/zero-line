@@ -48,6 +48,16 @@ export function controls(project,update){
   for(const name of compatible){
     group.append(new Option(titles[name]||name[0].toUpperCase()+name.slice(1),name));
   }
+  if(table.columns.length===2&&!compatible.includes('pie')&&
+      (table.columns[1].type==='percent'||/share|part|percent/i.test(table.columns[1].name))){
+    const note=document.createElement('p');
+    note.textContent='Pie and ring need two to six nonnegative parts adding up to 100%. ';
+    const bars=document.createElement('button');
+    bars.textContent='Use bars';
+    bars.onclick=()=>update('kind','bars');
+    note.append(bars);
+    panel.append(note);
+  }
   group.hidden=!compatible.length&&!isMotion(o.kind);
   document.querySelector('#publication-theme').hidden=isMotion(o.kind);
   if(isMotion(o.kind)){

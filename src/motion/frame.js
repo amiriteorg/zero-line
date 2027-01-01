@@ -23,7 +23,8 @@ import {flow} from './flow.js';
 
 import {atlas} from '../atlas/draw.js';
 import {itinerary} from '../atlas/data.js';
-const charts={globe:atlas,locator:atlas,distribution,rank,waterfall,pyramid,places,climb,zero,stream,lights,flow,lines,area:lines,small,bars:ranks,grouped:ranks,arrows:ranks,dots:ranks,
+import {parts,cycle} from './circles.js';
+const charts={seats:parts,ring:parts,pie:parts,cycle,radial:cycle,globe:atlas,locator:atlas,distribution,rank,waterfall,pyramid,places,climb,zero,stream,lights,flow,lines,area:lines,small,bars:ranks,grouped:ranks,arrows:ranks,dots:ranks,
   columns,clusters:columns,vertical:columns,stacked:columns,scatter,table,map:regions};
 const fuels=['Coal','Gas','Other fossil','Nuclear','Hydro','Other renewables','Bioenergy','Solar','Wind'];
 export function prepare(project){

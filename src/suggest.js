@@ -1,3 +1,4 @@
+import {circularData} from './motion/parts.js';
 import {orderedLabels} from './motion/years.js';
 import {recommend} from './motion/special.js';
 import {categoryAxis} from './motion/data.js';
@@ -56,6 +57,7 @@ export function scalePolicy(table){
 }
 
 export function suggestion(table,policy=scalePolicy(table)){
+  if(circularData(table,'seats')) return ['seats','Each seat has its own dot, in group order.'];
   const match=recommend(table);
   if(match) return match;
   const {time,wide,units,apart,fields}=policy;

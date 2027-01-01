@@ -1,3 +1,4 @@
+import {radialNote} from './motion/parts.js';
 import {regression} from './motion/scatter-guides.js';
 import {ordinary} from './motion/series.js';
 import {language} from './language.js';
@@ -25,6 +26,7 @@ export function draft(project){
   const series=measures(project).lines;
   const fallback=()=>project.title+' — '+rows.length+' '+(rows.length===1?singular:plural)+'.';
   const policy=scalePolicy(table);
+  if(['cycle','radial'].includes(o.kind)) return radialNote;
   if(o.kind==='scatter'&&o.trend){
     const data=ordinary(project);
     if(data){

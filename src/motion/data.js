@@ -4,7 +4,9 @@ import {year,seriesTable} from './years.js';
 import {unit} from '../unit-names.js';
 import {special,specialData} from './special.js';
 import {maps,records} from '../atlas/data.js';
+import {circles,circularData} from './parts.js';
 export const kinds={
+  ...circles,
   ...maps,
   ...special,
   climb:'Two or more years, with a nonnegative series for each name.',
@@ -70,6 +72,7 @@ function flowTable({rows,columns}){
 export function motionData({table,options}){
   const {kind}=options;
   if(!isMotion(kind)) return;
+  if(Object.hasOwn(circles,kind)) return circularData(table,kind);
   if(Object.hasOwn(maps,kind)) return records(table,options);
   if(kind==='zero'&&options.median){
     const data=specialData(table,'distribution');
