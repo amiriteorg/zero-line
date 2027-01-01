@@ -51,7 +51,8 @@ export function rank(f){
   const size=f.phone?12:15;
   const label=Math.min(f.w*.32,Math.max(...data.series.map(s=>width(s.name,size)))+8);
   const left=f.left+32,right=f.right-label-12;
-  const x=i=>mix(left,right,i/f.end);
+  const years=data.years;
+  const x=i=>mix(left,right,(at(years,i)-years[0])/(years.at(-1)-years[0]));
   room(f,data.series.length*(size+9));
   const y=v=>mix(f.top,f.bottom,(v-1)/(data.series.length-1));
   f.noBaseline=true;
