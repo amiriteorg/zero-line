@@ -31,7 +31,7 @@ export const collection=[
   ]},
   {id:'heat',topic:'Climate',source:'NASA GISTEMP v4 · Public domain · 28 Dec 2026',steps:[
     step('lines','2024 was the warmest year on record','Global annual temperature relative to the 1951–80 average, in °C. Complete years through 2025.',
-      csv('Year,Global',rows('temperature').map(([y,v])=>[y,num(v,2)])),{decimals:2})
+      csv('Year,Global',rows('temperature').map(([y,v])=>[y,num(v,2)])),{decimals:2,markYears:[2024]})
   ]},
   {id:'age',topic:'Japan',source:wb,steps:[
     step('pyramid','In Japan, 13% of women are 80 or older','Share of each sex by age, from 1960 to 2025. The oldest group includes everyone aged 80 and up.',
@@ -45,7 +45,7 @@ export const collection=[
   ]},
   {id:'trains',topic:'Rail travel',source:'World Bank · UIC & OECD · CC BY 4.0 · 16 Dec 2026',steps:[
     step('climb','UK rail travel more than doubled by 2019','Billions of passenger-kilometres, 1995–2020. In the UK the total rose from 37.2 to 82.6 by 2019.',
-      csv('Year,UK,France,Germany,Italy',rows('rail').map(([y,...v])=>[y,...v.map(x=>num(x/1000))])),{highlight:'UK'})
+      csv('Year,UK,France,Germany,Italy',rows('rail').map(([y,...v])=>[y,...v.map(x=>num(x/1000))])),{highlight:'UK',markYears:[2019,1995]})
   ]},
   {id:'power',topic:'Denmark',source:ember,steps:[
     step('waterfall','The fall in coal outweighed the rise in wind','Change in annual electricity generation, in TWh. Start with 2000 and follow each fuel to the 2025 total.',
@@ -63,6 +63,6 @@ export const collection=[
   ]},
   {id:'cities',topic:'Where we live',source:wb,steps:[
     step('stream','The world became mostly urban in 2007','Share of the global population, 1960–2024. Each country sets its own definition of urban.',
-      csv('Year,Urban,Rural',rows('cities').map(([y,v])=>[y,num(v)+'%',num(100-v)+'%'])),{highlight:'Urban'})
+      csv('Year,Urban,Rural',rows('cities').map(([y,v])=>[y,num(v)+'%',num(100-v)+'%'])),{highlight:'Urban',markYears:[2007]})
   ]}
 ];

@@ -1,3 +1,4 @@
+import {milestones} from './milestones.js';
 import {clearRules} from './rules.js';
 import {localEurope} from './special.js';
 import {display} from '../display.js';
@@ -60,6 +61,7 @@ export function prepare(project){
 export function frame(plan,w,h,state={}){
   const f=header(plan,w,h,state);
   charts[plan.data.kind](f);
+  milestones(f);
   timeline(f);
   clearRules(f);
   // During a story transition, a partial bar cannot be read against

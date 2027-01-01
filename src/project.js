@@ -68,6 +68,7 @@ function checkChart(p){
   }
   const flags=['median','pairedCloud','pacific','mapNames','descending','manual','percent','shade','join','trend','transparent','night','live'];
   if(o.decimals!==undefined&&(!Number.isInteger(o.decimals)||o.decimals<0||o.decimals>7)||
+     o.markYears!==undefined&&(!Array.isArray(o.markYears)||o.markYears.length>2||!o.markYears.every(Number.isSafeInteger))||
      o.binWidth!==undefined&&(!Number.isFinite(o.binWidth)||o.binWidth<=0)||
      o.highlightFrom!==undefined&&!Number.isFinite(o.highlightFrom)||
      o.topGap!==undefined&&(!Number.isSafeInteger(o.topGap)||o.topGap<2||o.topGap>5)||

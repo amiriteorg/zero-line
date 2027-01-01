@@ -74,7 +74,8 @@ export function lines(f){
   const labels=data.series.map((s,i)=>{
     const lit=f.focus===i;
     const size=lit?phone?14:18:phone?(f.state.inset?13:12):14;
-    const names=wrap(s.name,space-14,size);
+    const showYear=lit&&plan.project.options.markYears&&f.time===f.end&&f.end;
+    const names=wrap(showYear?String(data.years.at(-1)):s.name,space-14,size);
     return {size,names,height:names.length*(size+3)+(lit?21:0)};
   });
   room(f,Math.max(145,labels.reduce((h,r)=>h+r.height+gap,0)));
