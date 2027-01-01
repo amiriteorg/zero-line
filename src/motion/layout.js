@@ -1,3 +1,4 @@
+import {clock} from '../atlas/data.js';
 import {scaleNote} from '../suggest.js';
 import {formatting,headline} from './format.js';
 import {clamp,mix} from './data.js';
@@ -21,7 +22,7 @@ export function header(plan,w,h,state){
   const grow=state.grow??1;
   const index=Math.floor(time);
   const between=!Number.isInteger(time);
-  const when=data.years[index];
+  const when=data.tracks&&data.years[index]!=null?clock(data.years[index]):data.years[index];
   const {format,words,tick}=formatting(project,data);
   const title=state.story?'':words(project.title||data.kind);
   let y=state.inset?.top??(state.story?0:phone?24:Math.round(h*.052));
@@ -36,18 +37,19 @@ export function header(plan,w,h,state){
   if(data.independent) notes.push(scaleNote+'.');
   if(data.kind==='lights') notes.push('Each light is 0.1%. Moving lights show net change.');
   for(const s of wrap(notes.filter(Boolean).join(' '),side||(phone?room:Math.min(room*.72,710)),size)){
-    text(s,pad,y+size*.5,size,c.quiet,'start',{weight:440});
+    text(s,pad,y+size*.5,size,c.quiet,'start',{weight:440,role:'intro'});
     y+=size+5;
   }
-  if(!state.story&&side&&when){
+  const showYear=when&&data.kind!=='scatter';
+  if(!state.story&&side&&showYear){
     text(when,pad,y+30,42,c.ink,'start',{mono:true,role:'year'});
     y+=57;
-  }else if(!state.story&&!phone&&when){
+  }else if(!state.story&&!phone&&showYear){
     const size=Math.min(68,w*.051);
     text(when,w-pad,h*.052+titleSize*.6,size,c.ink,'end',{mono:true,weight:400,role:'year'});
   }
-  const source=state.story?'':[project.footnote,project.source?'Source: '+project.source:''].filter(Boolean).join('   ·   ');
-  const footerYear=!state.story&&phone&&when&&state.still;
+  const source=state.story?'':[project.footnote,plan.atlas?'Natural Earth · public domain · GeoNames CC BY 4.0':'',project.source?'Source: '+project.source:''].filter(Boolean).join('   ·   ');
+  const footerYear=!state.story&&phone&&showYear&&state.still;
   const credit=wrap(source,room-(footerYear?68:0),12);
   if(footerYear) text(when,w-pad,h-20,18,c.ink,'end',{mono:true,role:'year'});
   const footer=h-18-(credit.length-1)*16;
@@ -83,7 +85,8 @@ export function timeline(f){
     text('Follow the flows',x+32,rail,13,c.quiet);
     return;
   }
-  const a=x+38,b=w-pad-(phone?96:8);
+  const date=phone&&when&&f.data.kind!=='scatter';
+  const a=x+38,b=w-pad-(date?96:8);
   const thumb=mix(a,b,fraction(time,end+1));
   line(a,rail,b,rail,c.quiet,1);
   line(a,rail,thumb,rail,c.ink,2);
@@ -92,8 +95,8 @@ export function timeline(f){
     if(b-a>end*8) dot(cx,rail,1.6,cx<thumb?c.ink:c.quiet);
   }
   dot(thumb,rail,7.5,c.ink);
-  f.control('year',a-8,rail-22,b-a+16,44,'Year');
-  if(phone){
+  f.control('year',a-8,rail-22,b-a+16,44,f.plan.atlas?.stops?'Route':f.data.tracks?'Time':'Year');
+  if(date){
     text(when,w-pad,rail,18,c.ink,'end',{mono:true,role:'year'});
   }
 }

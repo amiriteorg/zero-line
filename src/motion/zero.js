@@ -74,7 +74,7 @@ export function zero(f){
     const table=plan.project.table;
     const code=table.columns[1]?.name==='Code'&&table.rows[p.i]?.[1];
     if(r>=18&&typeof code==='string'&&code.length<=3&&f.state.focus==null&&chosen!==p){
-      f.text(code,p.x,p.y,11,c.page,'middle',{mono:true,weight:620,role:'code'});
+      f.text(code,p.x,p.y,f.state.story?12:11,c.page,'middle',{mono:true,weight:620,role:'code'});
     }
     f.target(p.x,p.y,p.i,p.s.name,p.v);
   }

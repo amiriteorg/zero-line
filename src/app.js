@@ -1,3 +1,5 @@
+import {readGPX} from './atlas/gpx.js';
+import {moreProject,expand} from './gallery/more.js';
 import {galleryProject} from './gallery/project.js';
 import {filmEditor} from './film/editor.js';
 import {storyEditor} from './story/editor.js';
@@ -198,6 +200,13 @@ function renderPreview(){
   active=null;
   const moving=live(project.options);
   const plan=moving&&prepare({...project,features:borders(project.options,project.table)});
+  $('#scatter-gaps')?.remove();
+  if(plan&&plan.data.kind==='scatter'&&plan.data.years.length>1){
+    const note=document.createElement('span');
+    note.id='scatter-gaps';
+    note.textContent=' Dots disappear in missing years. Trails stop at the gap.';
+    $('#import-report').append(note);
+  }
   const map=project.options.kind==='map';
   const empty=moving&&!plan||map&&(moving?!plan?.map?.shapes.some(s=>s.index>=0):!match(borders(project.options,project.table),project.table.rows,project.options).values.size);
   for(const id of ['svg','png','pdf','html']) $('#'+id).disabled=empty;
@@ -227,6 +236,7 @@ function update(key,value){
   const o=project.options;
   if(['target','groupBelow'].includes(key)&&!Number.isFinite(value)) delete o[key];
   else o[key]=value;
+  if(key==='radiusKm') o.radiusKm=Math.max(0,Math.min(10000,value));
   if(key==='language') o.numbers=notation(value);
   if(key==='kind') o.manual=true;
   if(key==='focus') delete o.highlight;
@@ -305,6 +315,7 @@ $('#embed').ontoggle=()=>{
 };
 $('#snippet').onfocus=e=>e.target.select();
 function render() {
+  $('#paste-start').textContent=project.example?'Paste a table.':'Replace data';
   $('#example').value=project.example||'';
   grid(project,remember,render);
   $('#as-lines').hidden=!across(project.table)||scalePolicy(project.table).units;
@@ -359,6 +370,15 @@ async function readFile(file) {
   if (!file) return;
   if (file.size > 5e6) {
     refused("Choose a text table smaller than 5 MB.");
+    return;
+  }
+  if(/\.gpx$/i.test(file.name)){
+    try{
+      newProject(readGPX(await file.text()),file.name);
+      project.options.kind='locator';
+      project.subtitle='Time is seconds from the first point, or point order if times were missing.';
+      render();
+    }catch(error){refused(error.message)}
     return;
   }
   importData(await file.text());
@@ -461,7 +481,24 @@ document.body.classList.add('studio');
 const saved=recover();
 const [,slug,step,mode,focus]=location.hash.match(/^#example=([a-z]+),([01]),(night|paper)(?:&focus=(\d+))?$/)||[];
 const entry=GALLERY.find(item=>item.id===slug);
-if(entry?.steps[step]){
+const exhibit=location.hash.match(/^#more=([a-z0-9]+),(paper|night),([a-zA-Z0-9+/=]+)$/);
+if(exhibit){
+  const [,key,mode,encoded]=exhibit;
+  window.history.replaceState(null,'',location.pathname+location.search);
+  expand(encoded,key==='storms').then(text=>{
+    const incoming=moreProject(key,text,mode==='night');
+    if(saved) history.push(JSON.stringify(saved));
+    browsing=true;
+    dark=incoming.options.night;
+    theme();
+    openProject(incoming);
+    $('#storage-status').textContent='Gallery example. Your first edit saves it in this browser.';
+  }).catch(error=>{
+    if(saved) openProject(saved,true);
+    else example('wind-and-solar-by-year.csv');
+    message(error.message);
+  }).finally(()=>document.body.classList.add('ready'));
+}else if(entry?.steps[step]){
   if(saved){
     history.push(JSON.stringify(saved));
     $('#undo').disabled=false;
@@ -482,4 +519,4 @@ else{
   setSize(0);
   example('wind-and-solar-by-year.csv');
 }
-document.body.classList.add("ready");
+if(!exhibit) document.body.classList.add("ready");

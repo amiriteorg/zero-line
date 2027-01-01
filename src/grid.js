@@ -1,3 +1,4 @@
+import {circularData} from './motion/parts.js';
 import {missingTowns,specialData} from './motion/special.js';
 import {distributionReview} from './desk-options.js';
 import {calculationForm} from './calculations.js';
@@ -97,6 +98,8 @@ export function grid(project,remember,render){
   const problems=t.errors.map(e=>'Check row '+e.line+', '+t.columns[e.column].name+' ('+e.value+'). Expected '+t.columns[e.column].type+'. This cell stays out of the chart.');
   document.querySelector('#import-report').textContent=omitted+problems.join(' ');
   const report=document.querySelector('#import-report');
+  const parts=circularData(t,'ring');
+  if(parts?.rounded) report.append('Rounded shares total '+Number(parts.total.toFixed(7))+'%. Rounding can explain the difference from 100%. ');
   const summary=[];
   const repeated=new Map();
   for(const {currency,type} of t.columns){

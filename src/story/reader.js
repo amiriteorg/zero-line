@@ -56,12 +56,12 @@ function chapter(pages,project,night){
   const time=selectedTime(plan);
   const state={story:true,dense:true,night,time,mode:project.moment?.mode||0,still:true};
   let w,h,scale,last,stamp;
-  const picture=position=>frame(plan,w,h,{...state,time:position});
+  const picture=(position,grow=1)=>frame(plan,w,h,{...state,time:position,grow});
   function draw(position=time,opacity=1,flight=null,progress=0){
     const key=flight?flight.id+' '+progress:position+' '+opacity;
     if(last===key) return stamp;
     last=key;
-    const scene=flight?flight.at(progress):picture(position);
+    const scene=flight?flight.at(progress):picture(position,plan.data.kind==='globe'?opacity:1);
     stamp=yearText(years,position,scene.items.some(t=>t.role==='value'));
     // Keep only one set of words visible while the marks dissolve.
     const words=flight?Math.abs(1-2*progress):clamp(2*opacity-1);

@@ -21,7 +21,8 @@ export function vector(frame,fonts='',transparent=false){
     if(type==='text'){
       const font=item.mono?'Geist Mono,monospace':'Host Grotesk,sans-serif';
       if(item.halo) meta+=` stroke="${c.page}" stroke-width="${item.halo}" paint-order="stroke" stroke-linejoin="round"`;
-      return `<text${meta} ${pos} dominant-baseline="central" text-anchor="${item.align}" fill="${fill}" font-family="${font}" font-size="${size}" font-weight="${item.weight||500}">${esc(item.label)}</text>`;
+      const label=`<text${meta} ${pos} dominant-baseline="central" text-anchor="${item.align}" fill="${fill}" font-family="${font}" font-size="${size}" font-weight="${item.weight||500}">${esc(item.label)}</text>`;
+      return item.href?`<a href="${esc(item.href)}">${label}</a>`:label;
     }
     let ink=fill||'none';
     if(item.fade){

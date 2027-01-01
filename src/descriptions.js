@@ -1,3 +1,7 @@
+import {records} from './atlas/data.js';
+import {radialNote} from './motion/parts.js';
+import {regression} from './motion/scatter-guides.js';
+import {ordinary} from './motion/series.js';
 import {language} from './language.js';
 import {horizontal} from './time.js';
 import {scalePolicy} from './suggest.js';
@@ -23,6 +27,21 @@ export function draft(project){
   const series=measures(project).lines;
   const fallback=()=>project.title+' — '+rows.length+' '+(rows.length===1?singular:plural)+'.';
   const policy=scalePolicy(table);
+  if(['cycle','radial'].includes(o.kind)) return radialNote;
+  if(o.kind==='scatter'&&o.trend){
+    const data=ordinary(project);
+    if(data){
+      const fit=regression(data.series.map(s=>s.points.at(-1)).filter(Boolean));
+      if(fit) return fallback()+' Fitted line '+(data.years.at(-1)||'')+' '+fit.equation+'.';
+    }
+  }
+  if(o.kind==='globe'||o.kind==='locator'){
+    const data=records(table,o);
+    if(data?.links){
+      const routes=data.series.map(s=>s.name+' to '+s.end+' ('+s.values[0]+')');
+      return routes.join('. ')+'. Country names mark an interior point in the largest part of each country.';
+    }
+  }
   if(policy.wide){
     const fields=columns.map((_,i)=>i).slice(1).sort((a,b)=>columns[a].name-columns[b].name);
     const summaries=rows.slice(0,3).map(row=>{

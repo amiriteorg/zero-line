@@ -15,7 +15,7 @@
 <details open><summary>Paste or open a table</summary>
 <textarea id="paste-data" aria-label="Paste data" placeholder="Paste cells here or drop a CSV file"></textarea>
 <div class="row"><button id="import-data" class="primary">Use this data</button>
-<label class="file">Open CSV / TSV<input id="data-file" type="file" accept=".csv,.tsv,.txt"></label></div></details>
+<label class="file">Open CSV / TSV / GPX<input id="data-file" type="file" accept=".csv,.tsv,.txt,.gpx"></label></div></details>
 <p id="storage-status" role="status"></p>
 <p id="message" role="status" hidden></p>
 <p id="import-report" role="status"></p><button id="restore-excluded" hidden>Bring back title and note</button>
@@ -59,6 +59,8 @@
 <label>Subtitle<textarea id="chart-subtitle" rows="2"></textarea></label>
 <label>Footnote<textarea id="footnote" rows="2"></textarea></label>
 <label>Source<input id="source"></label>
+<details><summary>Links and title key</summary><div id="text-links"></div><small>Use an https or http address. Title colours need 4.5:1 contrast.</small></details>
+<details><summary>Details on touch</summary><div id="mark-details"></div></details>
 </details>
 <details id="looks" open><summary>Appearance</summary><div id="formatting"></div>
 <details id="publication-theme"><summary>Publication theme</summary>
@@ -97,7 +99,7 @@
 <div class="tool" id="quick-paste" hidden>
 <label for="clipboard">Paste a table.</label>
 <textarea id="clipboard" rows="5" spellcheck="false" placeholder="Paste cells from a spreadsheet or drop a CSV file"></textarea>
-<div class="row"><button data-run="data-file">Open CSV</button><button class="primary" id="use-clipboard">Draw charts</button></div>
+<div class="row"><button data-run="data-file">Open CSV or GPX</button><button class="primary" id="use-clipboard">Draw charts</button></div>
 </div>
 <div class="tool" id="previews" hidden role="group" aria-label="Suggested charts"></div>
 <div class="tool" id="edit-mark" hidden></div>
@@ -130,6 +132,8 @@
 <button id="film-make" class="primary">Make film</button>
 <button id="film-file" class="primary" hidden></button>
 <div id="film-stills">
+<p>GIF · up to 480 px on the long side, 150 frames and 8 MB. Longer stories use fewer frames per second.</p>
+<button id="gif">Save GIF</button>
 <label for="film-frame" id="film-position">Frame</label>
 <input id="film-frame" type="range" min="0" value="0">
 <div class="row"><button id="film-png">PNG</button><button id="film-svg">SVG</button><button id="film-pdf">PDF</button></div>

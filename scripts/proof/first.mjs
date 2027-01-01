@@ -6,7 +6,7 @@ const {check,done}=checker('First card after each paste');
 const browser=await startBrowser();
 try{
   const p=await openPage(browser,{width:1280,height:800});
-  for(const {name,text,kind,reason} of fixtures()){
+  for(const {name,text,kind,reason} of [...fixtures(),...fixtures('seventh.txt')]){
     const result=await p.eval(`(()=>{
       const paste=new DataTransfer();
       paste.setData('text/plain',${JSON.stringify(text)});

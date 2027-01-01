@@ -2,7 +2,7 @@
 
 Paste a table, and get a chart, a table or a map for your article. It's free, it's open source, and it runs in your browser.
 
-**[Open Zero Line](https://amiriteorg.github.io/zero-line/)** · [Explore nine examples](https://amiriteorg.github.io/zero-line/gallery.html)
+**[Open Zero Line](https://amiriteorg.github.io/zero-line/)** · [Explore the gallery](https://amiriteorg.github.io/zero-line/gallery.html)
 
 ![Climb in the editor, showing wind and solar reaching 71% of Danish electricity in 2025](docs/climb.png)
 
@@ -12,6 +12,12 @@ Paste a table, and get a chart, a table or a map for your article. It's free, it
 - **It checks you.** It says which numbers it couldn't read, and which colours look the same to colour-blind readers.
 
 ## What's new
+
+The **Gallery** opens on a globe of tropical storms. Trace life expectancy
+against income, compare Arctic summers, count the seats in Parliament,
+follow electricity into Italy or see the seasonal rhythm of carbon dioxide.
+The [sources for these six charts](examples/seven/README.md) give the licences,
+inclusion rules and independent checks.
 
 Open the **Gallery** to follow all 38 current OECD members through the
 life expectancy rankings, see how Japan is ageing or follow the largest
@@ -46,7 +52,9 @@ Choose **Export** → **Save film** to turn a single chart or a whole story into
 Press **Play** to watch the years go by. Drag the slider or use the arrow keys to pick a year.
 The chart estimates positions between years as it plays. Pause to see the figures from your table.
 
-**Climb** draws a ridge for each series.
+**Climb** draws every series from the same visible zero. Compare their heights
+at any year. The [chart guide](docs/value-order.md) explains what to compare
+in each kind of chart.
 **Zero** puts a dot for each value on one scale. **Stream** shows how the parts of a total change.
 **Lights** divides the total into 1,000 dots. **Flow** connects sources to destinations with bands.
 
@@ -56,11 +64,11 @@ One editor holds the chart, data and settings. Click a point to add a note or dr
 ![The same data on a map of Europe, with Denmark selected](docs/europe.png)
 
 The [feature list](parity.md) compares version 0.1 with the tasks in Datawrapper's help.
-Zero Line has no pie charts, live data or shared folders.
+Zero Line has no live data service or shared folders.
 
 An AI wrote it: Codex, with [Craft Anything](https://github.com/storytold/craft-anything). Another AI, Claude, planned and checked it. [Amirite](https://github.com/amiriteorg) decides what
 goes in. The editor’s electricity examples use [Ember](https://ember-energy.org/data/yearly-electricity-data/) (CC BY 4.0).
-See the [gallery sources and headline checks](examples/data/README.md) for all datasets.
+See the [gallery sources and headline checks](examples/data/README.md) for the other nine examples.
 
 ## Build it yourself
 
@@ -103,6 +111,37 @@ before leaving. The published reader files use no storage.
    chart settings and preview size. **Open project** restores them. On phones,
    open **Menu** to access these actions.
 
+## Places, time and circles
+
+* For a **Globe** or **Map of a place**, paste `City,Amount` or
+  `Name,Latitude,Longitude,Amount`. Use `From,To,Amount` for routes between
+  places. The headings can be in any language. Country names use a point in
+  the largest part of each country. On the globe, Play visits routes beyond
+  the horizon. For a path, use `Time,Latitude,Longitude,Speed`, with an
+  optional track name in the first column. GPX tracks and
+  routes can also be opened as data. Use a town name or **longitude, latitude**
+  for the centre. Drag the globe, turn with arrow keys, stop with Space and
+  reset with Home. The night side uses UTC. Flat maps fit the data by default.
+  Manual zoom stops at 36×.
+  Its ruler applies at the centre. Coastlines are approximate at close range.
+  Named GeoJSON polygons can mark areas. Street maps are unavailable offline.
+* For moving **Scatter plots**, use `Name,Year,X,Y`, optionally followed by
+  area. Three or more evenly spaced years establish the interval. Otherwise a
+  missing year breaks the trail and hides that point. List names to
+  pin, connect consecutive observations or add a fitted line, equality line
+  or rectangular target zone. The fit describes the displayed observations.
+* **Pie** and **Ring** accept two to six shares adding to 100 after allowing
+  for rounding, or nonnegative amounts in one unit. For seats, paste
+  `Group,Seats` in order with up to 5,000 seats in all. Add a `Colour` column
+  with colours such as `#2363ab` or use the group colour fields. A **Year circle**
+  takes a row per month or day from January and a column per year. Use
+  **Circular bars** for 12 months or 24 hours starting at midnight.
+* Under **Words**, **Details on touch** takes column headings in display order, the number
+  of decimal places and a choice of lines or bars for a history. Use the up
+  and down keys to select a series, holding Shift on a globe. Only web
+  addresses work as links. A title can use the colour of a matching series
+  name when it has enough contrast against the page.
+
 ## Make a chart story
 
 Open **Story**, write a headline and a sentence, and choose a year if the
@@ -133,6 +172,8 @@ slider to inspect any frame. The arrow keys move one frame at a time.
 **Make film** prepares a silent MP4 on this device. Choose **Download MP4**
 when it is ready. If MP4 is unavailable, the editor tries WebM. You can
 save the selected frame as a PNG, SVG or PDF even without a video encoder.
+For a looping GIF the editor samples up to 150 frames at up to 10 frames
+per second. The longer side is at most 480 pixels. The file limit is 8 MB.
 
 A chart with a timeline starts moving after one second and holds the last
 year for three seconds. A story draws the lines up to the year you picked,
@@ -191,10 +232,18 @@ reversed limits interrupt the shading. Zero Line draws limits you provide.
 Use it on another project in the same browser. Project files carry their
 active settings. **Footnote** puts a separate method note above the source.
 
-Open `dist/gallery.html` beside the editor. Rebuild the gallery with
+Keep `dist/gallery.html` beside the editor. Rebuild the gallery with
 `node scripts/gallery.mjs`, then run `npm run build` to copy it to `dist`.
 Run `node --test tests/collection.test.js` for the data checks and
-`node scripts/proof/gallery.mjs` for the offline browser checks.
+`node scripts/proof/gallery.mjs` and `node scripts/proof/exhibits.mjs` for
+the offline gallery checks. Run `node scripts/proof/atlas.mjs` for the maps,
+`node scripts/proof/marks.mjs` for inspecting places and
+`node scripts/proof/seven.mjs` for scatter, circles, details and GIFs.
+The last check uses FFmpeg to decode the downloaded GIF and PNG.
+In Chrome, `node scripts/proof/storms.mjs` measures canvas paints during
+rotation, including a 390-pixel viewport at four times CPU slowdown.
+Each track uses a short outline coloured by peak wind while turning.
+The individual wind measurements return when the globe comes to rest.
 The earlier wind story and nine electricity exports remain in
 [the Ember collection](examples/ember.html).
 

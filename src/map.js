@@ -7,6 +7,16 @@ import {key} from './bars.js';
 const aliases=new Map([['uk','gbr'],['czech republic','cze'],['macedonia','mkd'],['xkx','kos'],['bosnia herzegovina','bih']]);
 const norm=value=>String(value??'').trim().toLowerCase();
 export const nameOf=f=>f.properties.NAME_LONG||f.properties.NAME||f.properties.name||f.properties.id||f.id;
+export function validAreas(features){
+  if(!Array.isArray(features)||!features.length) return false;
+  return features.every(f=>{
+    const g=f?.geometry;
+    if(!f?.properties||!nameOf(f)||!['Polygon','MultiPolygon'].includes(g?.type)||!Array.isArray(g.coordinates)) return false;
+    const rings=g.type==='Polygon'?g.coordinates:g.coordinates.flat();
+    return rings.length&&rings.every(r=>Array.isArray(r)&&r.length>=4&&r.every(p=>
+      Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[0])<=180&&Math.abs(p[1])<=90));
+  });
+}
 export function match(features,rows,o){
   const values=new Map();
   const missing=[];

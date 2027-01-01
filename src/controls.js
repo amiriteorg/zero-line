@@ -1,3 +1,4 @@
+import {seatColours} from './motion/seat-colours.js';
 import {deskOptions,formats} from './desk-options.js';
 import {titles} from './motion/special.js';
 import {kinds,choices,isMotion,moving,seriesTable,year} from './motion/data.js';
@@ -11,7 +12,8 @@ import {escapeHTML as esc} from './data.js';
 
 import {horizontal} from './time.js';
 import {convention,measures} from './numbers.js';
-import {mapControls} from './geography.js';
+import {towns} from './motion/towns.js';
+import {mapControls,areasFile} from './geography.js';
 export function controls(project,update){
   const {options:o,table}=project;
   let panel=document.querySelector('#chart-options');
@@ -46,6 +48,16 @@ export function controls(project,update){
   group.replaceChildren();
   for(const name of compatible){
     group.append(new Option(titles[name]||name[0].toUpperCase()+name.slice(1),name));
+  }
+  if(table.columns.length===2&&!compatible.includes('pie')&&
+      (table.columns[1].type==='percent'||/share|part|percent/i.test(table.columns[1].name))){
+    const note=document.createElement('p');
+    note.textContent='Pie and ring need two to six nonnegative parts adding up to 100%. ';
+    const bars=document.createElement('button');
+    bars.textContent='Use bars';
+    bars.onclick=()=>update('kind','bars');
+    note.append(bars);
+    panel.append(note);
   }
   group.hidden=!compatible.length&&!isMotion(o.kind);
   document.querySelector('#publication-theme').hidden=isMotion(o.kind);
@@ -158,13 +170,67 @@ export function controls(project,update){
       panel.append(help);
     }
   }
-  if(o.kind==='scatter') toggle('trend','Show trend line');
+  if(o.kind==='seats'){
+    const colours=seatColours(table.rows.map(([name,,color])=>({name,color})),o);
+    const group=document.createElement('fieldset');
+    group.className='party-colours';
+    group.innerHTML='<legend>Group colours</legend>';
+    table.rows.forEach(([name],i)=>{
+      const label=document.createElement('label');
+      const picker=document.createElement('input');
+      picker.type='color';
+      picker.value=colours[i];
+      picker.onchange=()=>update('seatColors',{...o.seatColors,[name]:picker.value});
+      label.append(picker,String(name));
+      group.append(label);
+    });
+    panel.append(group);
+  }
+  if(o.kind==='scatter'){
+    field('labelNames','Always label · names separated by commas');
+    toggle('trend','Show fitted line');
+    toggle('equality','Show x = y');
+    field('zone','Target zone · x min, x max, y min, y max');
+    toggle('connect','Join the years in order');
+  }
+  if(o.kind==='map') field('omit','Hide regions, separated by commas');
+  if(['globe','locator'].includes(o.kind)){
+    field('centre','Centre · town or longitude, latitude');
+    const list=document.createElement('datalist');
+    list.id='town-list';
+    for(const name of towns.keys()) list.append(new Option(name));
+    panel.append(list);
+    document.querySelector('#centre').setAttribute('list',list.id);
+    if(o.kind==='globe'){
+      field('sunDate','Night side · UTC date and time');
+      document.querySelector('#sunDate').type='datetime-local';
+    }else choice('zoom','Zoom',[[null,'Fit data'],[1,'World'],[2,'2×'],[5,'5×'],[12,'12×'],[24,'24×'],[36,'36× · coastline limit']]);
+    field('radiusKm','Radius in km · up to 10,000',true);
+    field('omit','Hide places, separated by commas');
+    toggle('straight','Keep routes on the great circle');
+    toggle('shadeCountries','Shade by Country or first column');
+    toggle('mapNames','Show names where they fit');
+    document.querySelector('#mapNames').checked=o.mapNames!==false;
+    areasFile(panel,update);
+  }
   if(o.kind==='map'){
     mapControls(panel,project,update,choice,field);
     toggle('mapNames','Show names where they fit');
     if(moving(o)&&o.mapNames==null) document.querySelector('#mapNames').checked=true;
   }
   deskOptions(panel,project,update,choice,field,lines,animatedSeries);
+  panel=document.querySelector('#mark-details');
+  panel.replaceChildren();
+  field('detailFields','Fields in order · comma-separated headings');
+  document.querySelector('#detailFields').placeholder=table.columns.slice(0,3).map(c=>c.name).join(', ');
+  choice('detailDigits','Decimal places in details',[[undefined,'From data'],...[0,1,2,3,4].map(v=>[v,String(v)])]);
+  choice('spark','History',[['off','None'],['line','Line'],['bars','Bars']]);
+  panel=document.querySelector('#text-links');
+  panel.replaceChildren();
+  field('titleURL','Title link');
+  field('introURL','Subtitle link');
+  field('noteURL','Notes link');
+  field('keyWord','Colour a series name in the title');
   panel=document.querySelector('#localisation');
   panel.replaceChildren();
   choice('language','Language',languages);

@@ -1,3 +1,5 @@
+import {sharePrecision} from './motion/parts.js';
+import {draft} from './descriptions.js';
 import {interpolation} from './motion/format.js';
 import {moving as live} from './motion/data.js';
 import {language} from './language.js';
@@ -22,7 +24,13 @@ export function publicChart(project,features){
   // Publish only the displayed table. Discard originals, omitted rows and undo history.
   const {title,subtitle,source,options,table}=project;
   const {geo,...settings}=options;
+  if(['cycle','radial','globe','locator'].includes(options.kind)||options.kind==='scatter'&&options.trend){
+    const note=draft(project);
+    if(!settings.description?.includes(note)) settings.description=[settings.description,note].filter(Boolean).join(' ');
+  }
+  if(['locator','globe'].includes(options.kind)&&geo) settings.geo=geo;
   return {title,subtitle,source,footnote:project.footnote,options:{...settings,language:language(project)},table:{columns:table.columns,rows:table.rows,rowMeasures:table.rowMeasures,numbers:convention(project),
+    precision:['pie','ring'].includes(options.kind)?sharePrecision(table):undefined,
     rawRows:table.columns[0].type==='date'?table.rawRows.map(row=>[row[0]]):undefined},features};
 }
 

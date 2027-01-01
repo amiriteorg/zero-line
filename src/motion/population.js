@@ -6,7 +6,7 @@ import {width} from './scene.js';
 
 export function pyramid(f){
   const {c,data,w,grow,time,phone}=f;
-  const size=phone?11:14;
+  const size=phone?(f.state.story?12:11):14;
   const gap=Math.min(w*.13,Math.max(...data.series.map(s=>width(s.name,size)))/2+9);
   const space=w/2-gap-f.pad;
   const top=f.top+31;
@@ -87,11 +87,16 @@ export function places(f){
     f.items.push({type:'region',rings,name,base:f.bottom,grow:1,fill:c.hair,stroke:c.page,size:.65});
   }
   const dots=data.series.map((s,i)=>({s,i,v:at(s.values,time)})).sort((a,b)=>b.v-a.v);
+  const limit=plan.project.options.highlightFrom;
+  const grouped=Number.isFinite(limit);
+  // Paint larger, highlighted epicentres last in crowded regions.
+  if(grouped) dots.reverse();
   const placed=[];
   for(const dot of dots){
     const {s,i,v}=dot;
     dot.origin=model.point(model.locate(s.coords));
-    dot.radius=radius*Math.sqrt(v/data.peak);
+    const lit=v>=limit;
+    dot.radius=radius*(grouped?(lit?1.45:.65):Math.sqrt(v/data.peak));
     const [x,y]=dense?dot.origin:separate(dot,placed,box);
     Object.assign(dot,{x,y});
     placed.push(dot);
@@ -99,7 +104,8 @@ export function places(f){
       f.line(...dot.origin,x,y,c.ink,1);
       f.dot(...dot.origin,2,c.ink);
     }
-    f.dot(x,y,dot.radius*grow,i===focus?c.Solar:c.blue,.83,{role:'place-dot',record:[i]});
+    const fill=grouped?(lit?c.blue:c.quiet):i===focus?c.Solar:c.blue;
+    f.dot(x,y,dot.radius*grow,fill,grouped&&lit?1:.83,{role:'place-dot',record:[i]});
     f.target(x,y,i,s.name,v);
   }
   if(!dense) namePlaces(f,dots,box);
@@ -108,6 +114,7 @@ export function places(f){
   const size=f.phone?16:21;
   f.text(short(selected.name,right-left-width(value,size,true)-10,size),left,f.top+6,size,c.ink,'start',{weight:600});
   if(!f.between) f.text(value,right,f.top+6,size,c.Solar,'end',{mono:true});
-  f.text(short('Circle area shows '+data.measure.name,right-left,13),left,f.top+33,13,c.quiet);
+  const key=grouped?'Large dots · '+data.measure.name+' '+limit+' or higher':'Circle area shows '+data.measure.name;
+  f.text(short(key,right-left,13),left,f.top+33,13,grouped?c.blue:c.quiet);
   if(model.local) f.text('Approximate coast at this scale',left,f.top+52,12,c.quiet);
 }

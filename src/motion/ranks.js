@@ -1,4 +1,5 @@
 import {pairedCloud} from './cloud.js';
+import {lastGroup} from '../order.js';
 import {whisker} from '../display.js';
 import {at,clamp,mix} from './data.js';
 import {width,wrap} from './scene.js';
@@ -18,7 +19,11 @@ function rows(f){
   // Give an overtaking pair a short interval around their actual crossing.
   // Position is a pure function of the selected time, also when scrubbing back.
   const final=r=>data.series[r.i].values.at(-1)??r.v;
-  const sorted=data.chronological?ranked:ranked.sort((a,b)=>compare?final(b)-b.from-(final(a)-a.from):paired?final(b)-final(a):b.v-a.v);
+  const group=(a,b)=>compare?0:lastGroup(data.series[a.i],data.series[b.i]);
+  const sorted=data.chronological?ranked:ranked.sort((a,b)=>{
+    if(compare) return final(b)-b.from-(final(a)-a.from);
+    return group(a,b)||(paired?final(b)-final(a):b.v-a.v);
+  });
   for(const [k,row] of sorted.entries()) row.rank=k;
   if(!data.chronological&&end&&!compare&&!paired&&!Number.isInteger(time)&&ranked.length<=300){
     const j=Math.floor(time);
@@ -26,6 +31,7 @@ function rows(f){
     for(const [k,p] of ranked.entries()){
       for(let m=k+1;m<ranked.length;m++){
         const q=ranked[m];
+        if(group(p,q)) continue;
         const diff=year=>data.series[p.i].values[year]-data.series[q.i].values[year];
         const a=diff(j),b=diff(j+1);
         if(a*b>=0) continue;

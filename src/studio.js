@@ -40,7 +40,8 @@ function suggestions(project){
   }else{
     ideas=fields===2?[first,'dots','arrows','scatter']:fields>2?[first,'clusters','stacked','scatter']:['bars','vertical','table'];
   }
-  const kinds=new Set([options.kind,...ideas]);
+  const alternatives=suitable.filter(k=>['locator','globe','cycle','radial','ring','pie'].includes(k));
+  const kinds=new Set([options.kind,...(time?[]:alternatives),...ideas,...alternatives]);
   const plans=[];
   for(const kind of kinds){
     const settings={...options,kind};
@@ -324,7 +325,7 @@ export function studio({scene,plan,project,update,importData,addNote,removeCapti
     for(const item of report.childNodes){
       if(item.nodeName==='BUTTON'){
         line.append(button(item.textContent,()=>item.click()));
-      }else if(/For a map, add|equals the running total|converted to | uses |No headings detected/.test(item.textContent)){
+      }else if(/Rounded shares|Dots disappear|For a map, add|equals the running total|converted to | uses |No headings detected/.test(item.textContent)){
         line.append(item.textContent);
       }
     }

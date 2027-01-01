@@ -1,3 +1,5 @@
+import {categoryOrder} from './order.js';
+
 // Settings change the presentation. Keep original observations and column
 // indices so edits, exports and a return to the input order are reversible.
 export function summary(values){
@@ -38,20 +40,17 @@ export function display(data,{options:o,table}){
         const name=o.remainder?.trim()||'Other';
         const kept=data.series.filter(s=>!small(s));
         const values=[parts.reduce((sum,s)=>sum+s.values[0],0)];
-        data.series=[...kept,{name,values}];
+        data.series=[...kept,{name,values,remainder:true}];
       }
     }
-    const last=s=>s.values.at(-1);
-    if(o.barOrder==='input') data.series.sort((a,b)=>(a.row??Infinity)-(b.row??Infinity));
-    if(['ascending','descending'].includes(o.barOrder)){
-      const sign=o.barOrder==='ascending'?1:-1;
-      data.series.sort((a,b)=>Number(last(a)==null)-Number(last(b)==null)||sign*(last(a)-last(b)));
-    }
-    if(o.barOrder&&o.barOrder!=='auto') data.chronological=true;
     if(kind==='bars'&&o.barGuide==='target'&&Number.isFinite(o.target)) data.benchmark=o.target;
     if(kind==='bars'&&o.barGuide==='mean'){
       data.averages=years.map((_,j)=>summary(data.series.map(s=>s.values[j]))?.mean??null);
     }
+  }
+  if(['bars','vertical','ring','pie','grouped','stacked'].includes(kind)){
+    categoryOrder(data.series,o.barOrder);
+    if(o.barOrder&&o.barOrder!=='auto') data.chronological=true;
   }
   if(o.formats){
     const base=o.formats[data.measure.i??table.columns.indexOf(data.measure)];

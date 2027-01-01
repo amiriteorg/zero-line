@@ -61,7 +61,8 @@ function panels(f,rows,stacked,annual){
   const above=stacked&&f.phone;
   const nameSpace=stacked&&!above?Math.min(span*.3,230):0;
   const compact=dataShort(rows,size)&&f.data.kind==='vertical';
-  const capacity=stacked||annual?rows.length:Math.max(2,Math.floor((span-68)/(compact?46:f.phone?60:72)));
+  const hourly=compact&&rows.length===24&&rows.every((r,i)=>Number(r.name)===i);
+  const capacity=stacked||annual||hourly?rows.length:Math.max(2,Math.floor((span-68)/(compact?46:f.phone?60:72)));
   const count=Math.ceil(rows.length/capacity);
   const available=f.bottom-f.top;
   const pitch=stacked?Math.max(37,available/rows.length):Math.max(180,available);
@@ -70,7 +71,8 @@ function panels(f,rows,stacked,annual){
   for(let base=0;base<rows.length;base+=capacity){
     const visible=rows.slice(base,base+capacity);
     const space=stacked?nameSpace||span:(span-68)/visible.length;
-    const names=visible.map(r=>annual&&!stacked?[]:wrap(r.name,space-6,size));
+    const every=hourly?Math.ceil(24*Math.max(...rows.map(r=>width(r.name,size)+5))/(span-68)):1;
+    const names=visible.map((r,i)=>annual&&!stacked||i%every?[]:wrap(r.name,space*every-6,size));
     const depth=Math.max(...names.map(a=>a.length))*(size+4);
     const slot=above?pitch+depth:Math.max(pitch,depth+6);
     const label=annual||stacked?0:depth+16;

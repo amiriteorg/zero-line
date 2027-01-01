@@ -101,3 +101,19 @@ td:first-child{padding:3px;color:var(--muted)}
 #settings-panel > details:first-child{margin-top:0;border:0}
 #settings-panel > details:first-child > summary{margin-top:0}
 #settings-panel details details{border:0}
+.party-colours {
+  border: 0;
+  padding: 0;
+  margin: 12px 0;
+}
+.party-colours label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 3px 0;
+}
+.party-colours input[type=color] {
+  width: 30px;
+  height: 26px;
+  padding: 1px;
+}

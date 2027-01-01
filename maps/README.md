@@ -15,3 +15,9 @@ Three additional Danish locations (Horsens, Kolding and Randers) are from
 [GeoNames](https://download.geonames.org/export/dump/DK.zip), features 2619771,
 2618528 and 2615006, downloaded 1 January 2027 and rounded to four decimal
 places under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+The lake rings in `lakes.json` are Natural Earth 1:50 million
+[physical lakes](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_lakes.geojson),
+public domain, downloaded 1 January 2027. We retained features classified
+as Lake and rounded to three decimal places. The globe uses a sphere of
+mean radius 6371.0088 km. Distances and the local scale are approximate.

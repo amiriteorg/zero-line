@@ -1,3 +1,6 @@
+import {mapSuggestion} from './atlas/data.js';
+import {year} from './motion/years.js';
+import {circularData} from './motion/parts.js';
 import {orderedLabels} from './motion/years.js';
 import {recommend} from './motion/special.js';
 import {categoryAxis} from './motion/data.js';
@@ -56,8 +59,16 @@ export function scalePolicy(table){
 }
 
 export function suggestion(table,policy=scalePolicy(table)){
+  if(circularData(table,'seats')) return ['seats','Each seat has its own dot, in group order.'];
+  const map=mapSuggestion(table);
+  if(map) return map;
+  const {columns,rows}=table;
   const match=recommend(table);
   if(match) return match;
+  const date=columns.findIndex(c=>/^(year|år|jahr|année|año)$/i.test(c.name));
+  if(date>0&&policy.fields.length>=3&&rows.every(r=>year(r[date]))&&new Set(rows.map(r=>r[0])).size<rows.length){
+    return ['scatter','Follow two measurements for each name through time.'];
+  }
   const {time,wide,units,apart,fields}=policy;
   if(fields.length===1&&orderedLabels(table)) return ['vertical','Columns keep the order of the labels.'];
   if(!time&&(units||apart)){

@@ -11,22 +11,30 @@ export const types={
   arrows:'Arrows',dots:'Connected dots',scatter:'Scatter plot',map:'Map',table:'Reader table'
 };
 
-function coordinates(table,fields){
+export function coordinates(table,fields){
   const {columns,rows}=table;
   const annual=rows.every(r=>year(r[0]))&&new Set(rows.map(r=>r[0])).size===rows.length;
   const time=annual?{i:0}:fields.find(c=>rows.every(r=>year(r[c.i]))&&/^(year|år|jahr|année|año)$/i.test(c.name));
   const xy=fields.filter(c=>c!==time);
   if(xy.length<2) return;
   const years=time?[...new Set(rows.map(r=>+r[time.i]))].sort((a,b)=>a-b):[null];
+  // Three or more equally spaced observations establish a reporting
+  // interval. In irregular annual series, preserve each missing year.
+  const regular=years.length>=3&&years.every((y,i)=>y===years[0]+i*(years[1]-years[0]));
+  if(time&&!regular&&years.at(-1)-years[0]+1>years.length){
+    const first=years[0],count=years.at(-1)-first+1;
+    years.splice(0,years.length,...Array.from({length:count},(_,i)=>first+i));
+  }
   const grouped=new Map();
   for(const [i,row] of rows.entries()){
     const name=annual?xy[1].name:String(row[0]);
     const key=time?name:i;
-    if(!grouped.has(key)) grouped.set(key,{name,points:years.map(()=>null),values:years.map(()=>null)});
+    if(!grouped.has(key)) grouped.set(key,{name,rows:years.map(()=>null),points:years.map(()=>null),values:years.map(()=>null)});
     const item=grouped.get(key);
     const k=time?years.indexOf(+row[time.i]):0;
     const [x,y,z]=xy.map(c=>row[c.i]);
     if(!Number.isFinite(x)||!Number.isFinite(y)) continue;
+    item.rows[k]=i;
     item.points[k]=[x,y,Math.max(0,z??1)];
     item.values[k]=y;
   }

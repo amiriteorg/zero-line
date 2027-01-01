@@ -1,3 +1,6 @@
+import {portable} from './portable.mjs';
+import {atlas} from './atlas.mjs';
+import {exhibits} from './exhibits.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {build} from 'esbuild';
@@ -19,13 +22,14 @@ function still(scene,id){
   for(const [key,value] of Object.entries(palette(false))){
     if(['page','ink','quiet','hair','blue','Solar'].includes(key)) svg=svg.replaceAll(value,'var(--'+key.toLowerCase()+')');
   }
-  return svg;
+  // At the 320 px fallback size, tenths of a pixel are sufficient for paths.
+  return svg.replace(/ d="[^"]+"/g,d=>d.replace(/-?\d+\.\d+/g,n=>String(Math.round(n*10)/10)));
 }
 
 function section(entry,i){
   const story=entry.steps.length===2;
   const types=entry.steps.map(step=>names[step.kind]);
-  const number=String(i+1).padStart(2,'0')+' / '+String(collection.length).padStart(2,'0');
+  const number=String(i+7).padStart(2,'0')+' / 15';
   const label='<span class="number">'+number+'</span>'+esc(entry.topic);
   const pictures=[];
   const projects=gallerySteps(entry,false);
@@ -36,7 +40,7 @@ function section(entry,i){
     assert.deepEqual(p.table.errors,[]);
     if(step.kind==='places') p.features=world;
     const plan=prepare(p);
-    const scene=frame(plan,330,430,{dense:true,story:true,night:false,still:true});
+    const scene=frame(plan,320,430,{dense:true,story:true,night:false,still:true});
     pictures.push(scene);
     return `<article class="static"><div class="heading">${label} · ${types[j]}</div>
 <h2>${esc(step.title)}</h2><p class="subtitle">${esc(step.subtitle)}</p>
@@ -53,18 +57,18 @@ ${still(scene,entry.id+j)}<small>${esc(entry.source)}</small>
 </div>${fallback}</section>`;
 }
 const code=await build({entryPoints:['src/gallery/page.js'],target:'es2022',bundle:true,format:'iife',minify:true,write:false,
-  define:{COLLECTION:JSON.stringify(collection),WORLD:JSON.stringify(world)}});
-const css=readFileSync('src/gallery/page.css','utf8');
+  define:{COLLECTION:JSON.stringify(collection),WORLD:JSON.stringify(world),EARTH:JSON.stringify({fine:atlas(),coarse:world})}});
+const css=readFileSync('src/gallery/page.css','utf8')+readFileSync('src/gallery/atlas.css','utf8');
 const sections=collection.map(section);
 const html=`<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
 <title>Gallery · Zero Line</title><style>${fonts}\n${css}</style></head>
-<body><nav><div class="brand">Zero Line <span>Gallery</span></div><button id="theme">Night</button><a id="editor" href="index.html">Open editor ↗</a></nav>
-<main>${sections[0]}
-<script>${code.outputFiles[0].text.replaceAll('</script','<\\/script')}</script>
-${sections.slice(1).join('\n')}</main></body></html>`;
+<body><nav><div class="brand">Zero Line</div><button id="theme">Night</button><a id="editor" href="index.html">Open editor ↗</a></nav>
+<main>${exhibits()}
+${sections.join('\n')}</main>
+<script>${portable(code)}</script></body></html>`;
 const bytes=Buffer.byteLength(html);
+console.log('15 exhibits in one file, '+bytes+' bytes');
 assert.ok(bytes<2000000,bytes);
 writeFileSync('examples/gallery.html',html);
-console.log(collection.length+' exhibits, '+seen.size+' distinct chart types, '+bytes+' bytes');

@@ -1,3 +1,4 @@
+import {mountAtlas} from './atlas.js';
 import {gallerySteps} from './project.js';
 import {journey} from '../story/travel.js';
 import {paint} from '../motion/canvas.js';
@@ -187,6 +188,10 @@ function exhibit(section,entry){
       manual=false;
       return;
     }
+    if(!seen&&entry.id==='life'&&box.top<=innerHeight*.15){
+      seen=true;
+      introduce();
+    }
     if(story&&!manual){
       const runway=box.height-find('.stage').offsetHeight;
       if(runway<8) return;
@@ -204,7 +209,8 @@ function exhibit(section,entry){
 }
 
 // Leave each static SVG in place until the interactive version is ready.
-const sections=document.getElementsByTagName('section');
+const sections=document.querySelectorAll('section[data-names]');
+const maps=[];
 const exhibits=[];
 function mount(i){
   const section=sections[i];
@@ -213,16 +219,31 @@ function mount(i){
   exhibits.push(chart);
   chart.resize();
   chart.scroll();
-  chart.introduce();
+
+}
+const nav=document.querySelector('nav');
+let paper;
+function matchPaper(refresh=false){
+  const edge=nav.getBoundingClientRect().bottom;
+  const section=document.elementFromPoint(innerWidth/2,edge+1)?.closest('section');
+  if(!section||section===paper&&!refresh) return;
+  paper=section;
+  const style=getComputedStyle(section);
+  for(const name of ['--page','--ink','--quiet','--blue','--hair']){
+    nav.style.setProperty(name,style.getPropertyValue(name));
+  }
 }
 function resize(){
   document.documentElement.dataset.night=night;
   theme.textContent=night?'Paper':'Night';
   for(const item of exhibits) item.resize();
+  for(const refresh of maps) refresh();
+  matchPaper(true);
 }
 let pending;
 function scroll(){
   pending=0;
+  matchPaper();
   for(const item of exhibits) item.scroll();
 }
 theme.onclick=()=>{
@@ -233,20 +254,28 @@ dark.onchange=()=>{
   night=dark.matches;
   resize();
 };
-reduce.onchange=()=>exhibits.forEach(item=>item.reduce());
+reduce.onchange=()=>{
+  exhibits.forEach(item=>item.reduce());
+  resize();
+};
 addEventListener('resize',resize);
 addEventListener('scroll',()=>{
   if(!pending) pending=requestAnimationFrame(scroll);
 },{passive:true});
 document.documentElement.classList.add('live');
 resize();
-mount(0);
-document.documentElement.dataset.ready=performance.now();
-// The first chart runs as soon as its section has arrived. Wait for the
-// remaining markup and a paint before parsing the other tables.
-addEventListener('DOMContentLoaded',()=>{
-  document.fonts.ready.then(resize);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    for(let i=1;i<sections.length;i++) mount(i);
-  }));
-});
+async function open(){
+  await document.fonts.ready;
+  for(const section of document.querySelectorAll('.atlas')){
+    maps.push(await mountAtlas(section,path,()=>night));
+    if(section.id==='storms') document.documentElement.dataset.first=performance.now();
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+  }
+  for(let i=0;i<sections.length;i++) mount(i);
+  // Mounting replaces the stills and changes the heights above a deep link.
+  const target=document.getElementById(location.hash.slice(1));
+  if(target?.matches('section')) target.scrollIntoView();
+  matchPaper();
+  document.documentElement.dataset.ready='true';
+}
+open();

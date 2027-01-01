@@ -1,0 +1,62 @@
+.atlas {
+  height:calc(100svh - var(--rail));
+  min-height:570px;
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) 40px auto;
+  position:relative;
+  padding:22px var(--pad) 14px;
+}
+.atlas h2{font-size:clamp(30px,3vw,54px);max-width:22em;margin:8px 0 12px;line-height:1.02;letter-spacing:-.026em;font-weight:620;text-wrap:balance}
+.atlas p{margin:0;color:var(--quiet);font-size:clamp(15px,1.3vw,21px);line-height:1.35;text-wrap:pretty;max-width:48em}
+.atlas .meta,.atlas output{font:500 14px "Geist Mono",monospace;color:var(--blue)}
+.atlas .words{position:relative;z-index:1;pointer-events:none}
+.atlas .plot{height:auto;min-width:0;min-height:0;position:relative}
+.atlas canvas{display:block;width:100%;height:100%;position:absolute}
+.atlas .play,.atlas footer{display:flex;align-items:center;gap:22px}
+.atlas .play{justify-self:center;width:min(620px,95%);font-size:14px}
+.atlas .play button{width:62px;text-align:left}
+.atlas output{text-align:right;min-width:52px;color:inherit}
+.atlas footer{padding-top:10px;border-top:1px solid var(--hair);margin-top:8px;color:var(--quiet);font-size:14px;overflow-wrap:anywhere;justify-content:space-between}
+#storms{--page:#061522;--ink:#f4f8ff;--blue:#79e0d7;--quiet:#b9c9d7;--hair:#234153}
+#storms h2{font-size:clamp(42px,4.6vw,78px)}
+#ice .words,#seats .words,#co2 .words{text-align:center}
+.atlas .words>*{margin-inline:auto}
+#ice h2,#seats h2{max-width:100%}
+#ice{--page:#e7f2f5;--blue:#115da9;--ink:#122a3a;--quiet:#335770;--hair:#b6cfd9}
+[data-night=true] #ice{--page:#0d2433;--blue:#89e4ff;--ink:#e7f8fa;--quiet:#afcdd4;--hair:#29404c}
+#co2{--page:#ffedc8;--ink:#431e14;--blue:#942f18;--quiet:#723e2f;--hair:#dfc4a4}
+[data-night=true] #co2{--page:#211216;--ink:#fff9de;--blue:#ffb978;--quiet:#eec6ad;--hair:#674540}
+#co2 h2{font-size:min(14vw,20vh);font-weight:500;line-height:1;margin:1vh 0}
+#co2 p{font-size:clamp(18px,1.8vw,30px);max-width:36em}
+#imports .plot{margin-inline:calc(-1 * var(--pad))}
+@media(min-width:821px){
+ #storms,#income{grid-template-columns:30% 70%;grid-template-rows:minmax(0,1fr) 44px auto}
+ #storms .plot{grid-column:2;grid-row:1;margin-right:calc(-1 * var(--pad))}
+ #storms .words,#income .words{align-self:center}
+ #storms .words{margin-right:-15%}
+ #income{grid-template-columns:70% 30%}
+ #income .words{grid-column:2;grid-row:1}
+ #income .plot{grid-column:1;grid-row:1}
+ #income h2{font-size:clamp(34px,3.55vw,62px)}
+ .atlas .play,.atlas footer{grid-column:1/-1}
+ #ice .words{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;text-align:left}
+ #ice .meta{grid-column:1/-1;margin:0}
+ #ice h2{margin:0}
+ #ice p{font-size:16px;align-self:center}
+ #imports h2,#imports p{max-width:none;margin-inline:0}
+ #imports .words{padding-bottom:14px}
+}
+@media(max-width:820px){
+ .atlas{padding-block:18px 12px}
+ .atlas h2,#storms h2{font-size:clamp(26px,7vw,39px)}
+ .atlas .play,.atlas footer{gap:9px}
+ .atlas .meta,.atlas output,.atlas footer{font-size:11px}
+ .atlas p{font-size:14px}
+ .atlas .plot{margin:0 -14px}
+ #co2 .words{padding-top:9vh}
+ #co2 h2{font-size:16vw}
+ #imports .words{padding-bottom:14px}
+}
+html:not(.live) .atlas{height:auto;min-height:0;display:block;padding-block:2rem}
+html:not(.live) .atlas :is(.plot,.play,.use){display:none}
+@media print{.atlas .play{display:none}.atlas{break-after:page;height:94vh;print-color-adjust:exact}}

@@ -10,25 +10,31 @@ the supported case. **Partly** means a limitation affects the task.
 tracking and dual axes. **Does not apply** covers index material, advice,
 accounts, plans and team administration. These counts describe the index. They do not measure a percentage of either product.
 
-- **can** 146
-- **partly** 99
-- **cannot** 204
+- **can** 192
+- **partly** 125
+- **cannot** 132
 - **does not apply** 189
 
 ## Next ten gaps for a weekly article
 
 Rank reflects how often a task recurs and how easily a mistake can change what a reader sees.
 
-1. Set the text and number fields shown when a reader inspects a mark.
-2. Let the writer choose which scatter points always show their names.
+1. Include a source link for an individual observation.
+2. Let the writer choose a scatter axis range and logarithmic scale.
 3. Put section headings between groups of bars.
 4. Normalize vertical stacks to 100 percent.
 5. Display dates using a chosen pattern.
-6. Hide excluded regions from the map.
+6. Let writers position and resize the inset map.
 7. Combine nearby place symbols and show each member on inspection.
 8. Set column widths in a reader table.
 9. Disable sorting for specific table columns.
 10. Add miniature columns inside a table.
+
+## Recent changes
+
+Writers can now set the fields and precision for an inspected mark, pin
+scatter labels and remove regions before fitting the map. See
+`tests/inspect.test.js`, `tests/scatter-time.test.js` and `tests/atlas.test.js`.
 
 ## Previous ten
 
@@ -79,10 +85,10 @@ and `scripts/proof/desk.mjs` for the supported cases.
 | 35 | How to create range highlights and reference lines | can | Move a band and reference line (`scripts/proof/job5.mjs`) |
 | 36 | Tooltips | can | Line readout by pointer or touch (`scripts/proof/job8.mjs`) |
 | 37 | How to create tooltips | can | Line readout by pointer or touch (`scripts/proof/job8.mjs`) |
-| 38 | Customizing tooltips | cannot | Fixed tooltip contents |
-| 39 | How to customize tooltips | cannot | Fixed tooltip contents |
-| 40 | Charts in tooltips | cannot | No graphics in readouts |
-| 41 | How to add charts to tooltips | cannot | No graphics in readouts |
+| 38 | Customizing tooltips | can | Choose fields, order and decimal places (`tests/inspect.test.js`, `scripts/proof/seven.mjs`) |
+| 39 | How to customize tooltips | can | Choose fields, order and decimal places (`tests/inspect.test.js`, `scripts/proof/seven.mjs`) |
+| 40 | Charts in tooltips | can | Add a line or bars for the selected series history (`tests/inspect.test.js`, `scripts/proof/seven.mjs`) |
+| 41 | How to add charts to tooltips | can | Add a line or bars for the selected series history (`tests/inspect.test.js`, `scripts/proof/seven.mjs`) |
 | 42 | Missing data in tooltips | partly | Missing values get a dash only |
 | 43 | How to deal with missing data in tooltips | partly | Missing values get a dash only |
 | 44 | Advanced ways to add interactivity | partly | Search, sort and inspection only |
@@ -98,8 +104,8 @@ and `scripts/proof/desk.mjs` for the supported cases.
 | 54 | How to add a disclosure widget to show and hide details | cannot | No reader disclosure control |
 | 55 | Anchor links | cannot | No authored hyperlinks |
 | 56 | How to add anchor links in Datawrapper visualizations | cannot | No authored hyperlinks |
-| 57 | Inserting links | cannot | No authored hyperlinks |
-| 58 | How to insert links in Datawrapper visualizations | cannot | No authored hyperlinks |
+| 57 | Inserting links | can | Web links on the title, subtitle and notes (`tests/inspect.test.js`, `scripts/proof/seven.mjs`) |
+| 58 | How to insert links in Datawrapper visualizations | can | Web links on the title, subtitle and notes (`tests/inspect.test.js`, `scripts/proof/seven.mjs`) |
 | 59 | External tooltips | cannot | Readouts confined to the chart |
 | 60 | How to create external tooltips | cannot | Readouts confined to the chart |
 | 61 | Fixing tooltips in older choropleth and symbol maps | does not apply | Legacy files from another product |
@@ -134,29 +140,29 @@ and `scripts/proof/desk.mjs` for the supported cases.
 | 90 | Show more examples | does not apply | Navigation or illustration |
 | 91 | Edit | does not apply | Navigation or illustration |
 | 92 | Symbol map | can | Scale place circles by area from coordinates or a town list (`tests/kinds.test.js`) |
-| 93 | Symbol map with arrows | cannot | Place circles only, no arrows |
+| 93 | Symbol map with arrows | can | From and To columns produce weighted great-circle arrows (`tests/atlas.test.js`, `scripts/proof/atlas.mjs`) |
 | 94 | Choropleth maps | can | Regional values mapped to fills (`scripts/proof/job7.mjs`) |
 | 95 | How to create a choropleth map | can | Regional values mapped to fills (`scripts/proof/job7.mjs`) |
 | 96 | Dos and don’ts for choropleth maps | partly | Area-preserving projection and missing-data hatch |
 | 97 | Blog When to use them and how to design them better | does not apply | Editorial advice or personal accounts |
-| 98 | Symbols on choropleth maps | cannot | Place circles on an unshaded map only |
-| 99 | How to show symbols on choropleth maps | cannot | Place circles on an unshaded map only |
+| 98 | Symbols on choropleth maps | can | Symbols above a country fill driven by the same value (`tests/atlas.test.js`) |
+| 99 | How to show symbols on choropleth maps | can | Symbols above a country fill driven by the same value (`tests/atlas.test.js`) |
 | 100 | Pattern overlay | partly | Hatching only for missing values |
 | 101 | How to add a pattern overlay to choropleth maps | partly | Hatching only for missing values |
 | 102 | Live-updating choropleth map | cannot | No live map feeds |
 | 103 | How to create a live-updating choropleth map | cannot | No live map feeds |
 | 104 | Symbol maps | can | Scale place circles by area from coordinates or a town list (`tests/kinds.test.js`) |
 | 105 | How to create a symbol map | can | Scale place circles by area from coordinates or a town list (`tests/kinds.test.js`) |
-| 106 | Arrow map | cannot | Place circles only, no arrows |
-| 107 | How to create an arrow map | cannot | Place circles only, no arrows |
+| 106 | Arrow map | can | From and To columns produce weighted great-circle arrows (`tests/atlas.test.js`, `scripts/proof/atlas.mjs`) |
+| 107 | How to create an arrow map | can | From and To columns produce weighted great-circle arrows (`tests/atlas.test.js`, `scripts/proof/atlas.mjs`) |
 | 108 | Grouping nearby symbols | cannot | No clustering or cluster tooltips |
 | 109 | How to group nearby symbols | cannot | No clustering or cluster tooltips |
 | 110 | Tooltips for grouped symbols | cannot | No clustering or cluster tooltips |
 | 111 | How to create tooltips for grouped symbols | cannot | No clustering or cluster tooltips |
 | 112 | Live-updating symbol map | cannot | No live map feeds |
 | 113 | How to create a live-updating symbol map | cannot | No live map feeds |
-| 114 | Negative values | cannot | Circle area requires nonnegative amounts |
-| 115 | How to show negative values in symbol maps | cannot | Circle area requires nonnegative amounts |
+| 114 | Negative values | can | Symbol area follows magnitude with a separate sign key (`tests/atlas.test.js`, `scripts/proof/atlas.mjs`) |
+| 115 | How to show negative values in symbol maps | can | Symbol area follows magnitude with a separate sign key (`tests/atlas.test.js`, `scripts/proof/atlas.mjs`) |
 | 116 | Styling | does not apply | Subsection heading |
 | 117 | Map labels | can | Label regions automatically where names fit (`scripts/proof/job7.mjs`) |
 | 118 | How to add map labels | can | Label regions automatically where names fit (`scripts/proof/job7.mjs`) |
@@ -171,15 +177,15 @@ and `scripts/proof/desk.mjs` for the supported cases.
 | 127 | Basemap & data | does not apply | Subsection heading |
 | 128 | Custom maps | can | Import polygon GeoJSON (`scripts/proof/job7.mjs`) |
 | 129 | How to upload your own map | can | Import polygon GeoJSON (`scripts/proof/job7.mjs`) |
-| 130 | Map projections | partly | Fixed projection per region |
-| 131 | Map projections used in Datawrapper maps | partly | Fixed projection per region |
+| 130 | Map projections | partly | Globe, local flat view and regional projections with fixed choices |
+| 131 | Map projections used in Datawrapper maps | partly | Globe, local flat view and regional projections with fixed choices |
 | 132 | Custom basemaps | partly | Replace borders with one polygon layer |
 | 133 | How to create a custom basemap with different borders or multiple layers | partly | Replace borders with one polygon layer |
-| 134 | Hiding regions | cannot | No region visibility setting |
-| 135 | How to hide regions on a map | cannot | No region visibility setting |
+| 134 | Hiding regions | can | Omit named areas and refit the remaining regions (`tests/atlas.test.js`) |
+| 135 | How to hide regions on a map | can | Omit named areas and refit the remaining regions (`tests/atlas.test.js`) |
 | 136 | How to use your own language/spellings for region names | partly | Resolve input aliases only |
-| 137 | Geocoding | cannot | No geocoding service |
-| 138 | How to make sure symbols appear in the correct location when you upload place names/addresses | partly | Small offline list of cities, no addresses |
+| 137 | Geocoding | partly | Offline place names and coordinates, no street addresses |
+| 138 | How to make sure symbols appear in the correct location when you upload place names/addresses | partly | Offline place names and coordinates, no street addresses |
 | 139 | Connecting to Google Sheets | cannot | No remote spreadsheet connection |
 | 140 | How to connect your choropleth map to Google Sheets | cannot | No remote spreadsheet connection |
 | 141 | ZIP codes | cannot | No postal boundary lookup |
@@ -206,8 +212,8 @@ and `scripts/proof/desk.mjs` for the supported cases.
 | 162 | Color key | can | Automatic keys for stacks (`scripts/proof/job3.mjs`) |
 | 163 | Color legend | partly | Automatic key, editable thresholds only |
 | 164 | How to customize your color legend | partly | Automatic key, editable thresholds only |
-| 165 | Title as color key | cannot | Single colour title |
-| 166 | How to turn your title into a color key | cannot | Single colour title |
+| 165 | Title as color key | can | Colour a series name in the heading after checking contrast (`tests/inspect.test.js`, `scripts/proof/seven.mjs`) |
+| 166 | How to turn your title into a color key | can | Colour a series name in the heading after checking contrast (`tests/inspect.test.js`, `scripts/proof/seven.mjs`) |
 | 167 | Custom color key with HTML | cannot | No custom key markup |
 | 168 | How to create a custom color key | cannot | No custom key markup |
 | 169 | Color keys | can | Automatic keys for stacks (`scripts/proof/job3.mjs`) |
@@ -365,8 +371,8 @@ and `scripts/proof/desk.mjs` for the supported cases.
 | 321 | How to download your visualization as a PDF | can | Measured vector page and text (`scripts/proof/job10.mjs`) |
 | 322 | SVG export | can | Editable chart SVG (`scripts/proof/job10.mjs`) |
 | 323 | How to download your visualization as an SVG | can | Editable chart SVG (`scripts/proof/job10.mjs`) |
-| 324 | Your chart as a GIF | cannot | No animation exporter |
-| 325 | How to create a GIF of your chart/map | cannot | No animation exporter |
+| 324 | Your chart as a GIF | can | Looping GIF up to 480 pixels, 150 frames and 8 MB (`tests/gif.test.js`, `scripts/proof/seven.mjs`) |
+| 325 | How to create a GIF of your chart/map | can | Looping GIF up to 480 pixels, 150 frames and 8 MB (`tests/gif.test.js`, `scripts/proof/seven.mjs`) |
 | 326 | Exporting PNGs/PDFs automatically | cannot | No automated publishing |
 | 327 | How to set up automatic Image Publishing | cannot | No automated publishing |
 | 328 | ## getting-started | does not apply | Section heading |
@@ -440,46 +446,46 @@ and `scripts/proof/desk.mjs` for the supported cases.
 | 396 | Developer A tutorial on creating visualizations from presets | partly | Built-in examples only |
 | 397 | ## locator-maps | does not apply | Section heading |
 | 398 | Section introduction | does not apply | Introduction to the section |
-| 399 | Locator map | cannot | No locator map renderer |
+| 399 | Locator map | can | Choose a centre and zoom with a scale and world inset, including at 390 pixels (`tests/atlas.test.js`, `scripts/proof/atlas.mjs`) |
 | 400 | Show more examples | does not apply | Navigation or illustration |
 | 401 | Edit | does not apply | Navigation or illustration |
-| 402 | Locator map (globe projection) | cannot | No locator map renderer |
-| 403 | Locator map with arrows | cannot | No locator map renderer |
-| 404 | How to create a locator map | cannot | No locator map renderer |
-| 405 | Adding markers | cannot | No marker import or placement |
-| 406 | How to add markers | cannot | No marker import or placement |
-| 407 | Moving around & resizing | cannot | No editable locator viewport |
-| 408 | How to move around and set the size of your locator map | cannot | No editable locator viewport |
-| 409 | Changing the design | cannot | No editable locator viewport |
-| 410 | How to change the design of your locator map | cannot | No editable locator viewport |
-| 411 | Map key & annotations | cannot | No locator annotation layer |
-| 412 | How to add a map key and annotate your locator map | cannot | No locator annotation layer |
-| 413 | PDF & SVG export | cannot | No locator map to export |
-| 414 | How to export your locator maps as PDFs & SVGs | cannot | No locator map to export |
-| 415 | Keyboard shortcuts | cannot | No locator keyboard mode |
-| 416 | How to use keyboard shortcuts in locator maps | cannot | No locator keyboard mode |
+| 402 | Locator map (globe projection) | can | Orthographic globe with a movable camera (`tests/atlas.test.js`, `scripts/proof/atlas.mjs`) |
+| 403 | Locator map with arrows | can | From and To columns produce weighted great-circle arrows (`tests/atlas.test.js`, `scripts/proof/atlas.mjs`) |
+| 404 | How to create a locator map | can | Choose a centre and zoom with a scale and world inset, including at 390 pixels (`tests/atlas.test.js`, `scripts/proof/atlas.mjs`) |
+| 405 | Adding markers | can | Paste towns or coordinates with values (`tests/atlas.test.js`, `scripts/proof/atlas.mjs`) |
+| 406 | How to add markers | can | Paste towns or coordinates with values (`tests/atlas.test.js`, `scripts/proof/atlas.mjs`) |
+| 407 | Moving around & resizing | partly | Set a centre and zoom up to 36×. Globe also turns by dragging. No free cropping. |
+| 408 | How to move around and set the size of your locator map | partly | Set a centre and zoom up to 36×. Globe also turns by dragging. No free cropping. |
+| 409 | Changing the design | partly | Theme, labels and shading with a fixed base map |
+| 410 | How to change the design of your locator map | partly | Theme, labels and shading with a fixed base map |
+| 411 | Map key & annotations | partly | Sign and track keys are automatic. No free placement of notes. |
+| 412 | How to add a map key and annotate your locator map | partly | Sign and track keys are automatic. No free placement of notes. |
+| 413 | PDF & SVG export | partly | SVG export checked for local maps. PDF available without a dedicated map test. |
+| 414 | How to export your locator maps as PDFs & SVGs | partly | SVG export checked for local maps. PDF available without a dedicated map test. |
+| 415 | Keyboard shortcuts | partly | Globe rotation, stop and reset keys. Flat views use form controls. |
+| 416 | How to use keyboard shortcuts in locator maps | partly | Globe rotation, stop and reset keys. Flat views use form controls. |
 | 417 | Importing markers to your map | does not apply | Subsection heading |
 | 418 | Styling markers beforehand | does not apply | Subsection heading |
 | 419 | How to style your markers before importing them to Datawrapper | cannot | No area marker groups |
-| 420 | Importing markers | cannot | No marker import or placement |
-| 421 | How to import markers into locator maps | cannot | No marker import or placement |
-| 422 | Regions as area markers | cannot | No area marker groups |
-| 423 | How to add regions as area markers | cannot | No area marker groups |
+| 420 | Importing markers | can | Paste towns or coordinates with values (`tests/atlas.test.js`, `scripts/proof/atlas.mjs`) |
+| 421 | How to import markers into locator maps | can | Paste towns or coordinates with values (`tests/atlas.test.js`, `scripts/proof/atlas.mjs`) |
+| 422 | Regions as area markers | can | Named GeoJSON polygon layers (`tests/atlas.test.js`, `scripts/proof/atlas.mjs`) |
+| 423 | How to add regions as area markers | can | Named GeoJSON polygon layers (`tests/atlas.test.js`, `scripts/proof/atlas.mjs`) |
 | 424 | Grouping area markers | cannot | No area marker groups |
 | 425 | How to group area markers before importing them | cannot | No area marker groups |
 | 426 | Custom borders | partly | Polygon borders for choropleths only |
 | 427 | How to add custom borders to locator maps | partly | Polygon borders for choropleths only |
-| 428 | Drawing circles | cannot | No circle or curve drawing |
-| 429 | How to draw circles for locator maps | cannot | No circle or curve drawing |
-| 430 | Straight lines as curves | cannot | No circle or curve drawing |
-| 431 | Why straight lines in your locator map are shown as curves | cannot | No circle or curve drawing |
+| 428 | Drawing circles | can | One distance circle around the centre in kilometres (`tests/atlas.test.js`, `scripts/proof/atlas.mjs`) |
+| 429 | How to draw circles for locator maps | can | One distance circle around the centre in kilometres (`tests/atlas.test.js`, `scripts/proof/atlas.mjs`) |
+| 430 | Straight lines as curves | can | Great-circle paths with optional separation for opposite directions (`tests/atlas.test.js`) |
+| 431 | Why straight lines in your locator map are shown as curves | can | Great-circle paths with optional separation for opposite directions (`tests/atlas.test.js`) |
 | 432 | Styling your markers | does not apply | Subsection heading |
-| 433 | Styling point markers | cannot | No editable marker styles |
-| 434 | How to style point markers | cannot | No editable marker styles |
-| 435 | Styling area & line markers | cannot | No editable marker styles |
-| 436 | How to style area & line markers | cannot | No editable marker styles |
-| 437 | Styling arrow markers | cannot | No editable marker styles |
-| 438 | How to style arrow markers | cannot | No editable marker styles |
+| 433 | Styling point markers | partly | Value controls area and sign controls colour. Shape is fixed. |
+| 434 | How to style point markers | partly | Value controls area and sign controls colour. Shape is fixed. |
+| 435 | Styling area & line markers | partly | Measured tracks have a colour scale. Area style is fixed. |
+| 436 | How to style area & line markers | partly | Measured tracks have a colour scale. Area style is fixed. |
+| 437 | Styling arrow markers | partly | Frame town or country routes and vary width by amount. Arrowhead shape is fixed. |
+| 438 | How to style arrow markers | partly | Frame town or country routes and vary width by amount. Arrowhead shape is fixed. |
 | 439 | Adding icons | cannot | No icon library |
 | 440 | How to add icons to locator maps | cannot | No icon library |
 | 441 | Organizing your markers | cannot | No marker management |
@@ -489,12 +495,12 @@ and `scripts/proof/desk.mjs` for the supported cases.
 | 445 | Copying & pasting marker styles | cannot | No marker management |
 | 446 | How to copy & paste marker styles | cannot | No marker management |
 | 447 | Styling your map | does not apply | Subsection heading |
-| 448 | Tooltips | cannot | Readouts only on choropleths and lines |
-| 449 | How to create tooltips in locator maps | cannot | Readouts only on choropleths and lines |
-| 450 | Mobile viewport | cannot | No locator mobile view |
-| 451 | How to make locator maps look good on mobile devices | cannot | No locator mobile view |
-| 452 | Custom inset maps | cannot | No geographic inset |
-| 453 | How to add custom inset maps | cannot | No geographic inset |
+| 448 | Tooltips | partly | Ordered fields for markers. No independent region readout. |
+| 449 | How to create tooltips in locator maps | partly | Ordered fields for markers. No independent region readout. |
+| 450 | Mobile viewport | can | Choose a centre and zoom with a scale and world inset, including at 390 pixels (`tests/atlas.test.js`, `scripts/proof/atlas.mjs`) |
+| 451 | How to make locator maps look good on mobile devices | can | Choose a centre and zoom with a scale and world inset, including at 390 pixels (`tests/atlas.test.js`, `scripts/proof/atlas.mjs`) |
+| 452 | Custom inset maps | partly | A world inset locates the centre. Its position and scale are fixed. |
+| 453 | How to add custom inset maps | partly | A world inset locates the centre. Its position and scale are fixed. |
 | 454 | Shaded relief | cannot | No terrain shading |
 | 455 | How to show shaded relief in locator maps | cannot | No terrain shading |
 | 456 | No zoom | does not apply | Behaviour of another locator product |
@@ -539,20 +545,20 @@ and `scripts/proof/desk.mjs` for the supported cases.
 | 495 | How to disable certain visualization features | does not apply | Team administration |
 | 496 | ## pie-donut-charts | does not apply | Section heading |
 | 497 | Section introduction | does not apply | Introduction to the section |
-| 498 | Pie chart | cannot | No circular proportion charts |
+| 498 | Pie chart | can | Two to six rounded shares or amounts in one unit (`tests/revision.test.js`, `scripts/proof/imports.mjs`) |
 | 499 | Show more examples | does not apply | Navigation or illustration |
 | 500 | Edit | does not apply | Navigation or illustration |
-| 501 | Multiple pies chart | cannot | No circular proportion charts |
-| 502 | Donut chart | cannot | No circular proportion charts |
-| 503 | Multiple donuts chart | cannot | No circular proportion charts |
-| 504 | Election donut | cannot | No circular proportion charts |
-| 505 | How to create a pie chart | cannot | No circular proportion charts |
-| 506 | Dos and don’ts for pie charts | cannot | No circular proportion charts |
+| 501 | Multiple pies chart | cannot | One whole per chart. Multiple circular panels are unavailable. |
+| 502 | Donut chart | can | Two to six rounded shares or amounts in one unit (`tests/revision.test.js`, `scripts/proof/imports.mjs`) |
+| 503 | Multiple donuts chart | cannot | One whole per chart. Multiple circular panels are unavailable. |
+| 504 | Election donut | partly | A semicircle with one dot per seat, group colours and a majority line. No segmented election ring. |
+| 505 | How to create a pie chart | can | Two to six rounded shares or amounts in one unit (`tests/revision.test.js`, `scripts/proof/imports.mjs`) |
+| 506 | Dos and don’ts for pie charts | partly | Checks part count and total and suggests bars for invalid input |
 | 507 | Blog Pie charts can be controversial – here's when to use them and how to improve them | does not apply | Editorial advice or personal accounts |
-| 508 | How to create a donut chart | cannot | No circular proportion charts |
-| 509 | How to create an election donut | cannot | No circular proportion charts |
-| 510 | How to create a Multiple Pies chart | cannot | No circular proportion charts |
-| 511 | How to create a Multiple Donuts chart | cannot | No circular proportion charts |
+| 508 | How to create a donut chart | can | Two to six rounded shares or amounts in one unit (`tests/revision.test.js`, `scripts/proof/imports.mjs`) |
+| 509 | How to create an election donut | partly | A semicircle with one dot per seat, group colours and a majority line. No segmented election ring. |
+| 510 | How to create a Multiple Pies chart | cannot | One whole per chart. Multiple circular panels are unavailable. |
+| 511 | How to create a Multiple Donuts chart | cannot | One whole per chart. Multiple circular panels are unavailable. |
 | 512 | ## preparing-data | does not apply | Section heading |
 | 513 | Section introduction | does not apply | Introduction to the section |
 | 514 | Using CSVs | can | Import CSV by picker or drop (`scripts/proof/job1.mjs`) |
@@ -583,26 +589,26 @@ and `scripts/proof/desk.mjs` for the supported cases.
 | 539 | How to get data from Google Trends for charts or maps | cannot | No trends service connector |
 | 540 | PDF data | cannot | No PDF extraction |
 | 541 | How to extract data out of a PDF | cannot | No PDF extraction |
-| 542 | GPX files | cannot | No route import |
-| 543 | How to create maps using GPX files | cannot | No route import |
+| 542 | GPX files | can | Read GPX tracks and routes with elapsed time and optional elevation (`tests/atlas.test.js`, `scripts/proof/atlas.mjs`) |
+| 543 | How to create maps using GPX files | can | Read GPX tracks and routes with elapsed time and optional elevation (`tests/atlas.test.js`, `scripts/proof/atlas.mjs`) |
 | 544 | ## scatter-plots | does not apply | Section heading |
 | 545 | Section introduction | does not apply | Introduction to the section |
 | 546 | Scatter plot | can | Scaled circles with direct labels (`scripts/proof/job4.mjs`) |
 | 547 | Show more examples | does not apply | Navigation or illustration |
 | 548 | Edit | does not apply | Navigation or illustration |
 | 549 | Scatter plot with trendline | can | Fitted linear trend (`scripts/proof/job4.mjs`) |
-| 550 | Scatter plot timeline | cannot | No scatter timeline |
+| 550 | Scatter plot timeline | can | Play and scrub years with gaps and named trails (`tests/exhibits.test.js`, `scripts/proof/seven.mjs`) |
 | 551 | How to create a scatter plot | can | Scaled circles with direct labels (`scripts/proof/job4.mjs`) |
 | 552 | Styling | does not apply | Subsection heading |
-| 553 | Connecting dots with lines | cannot | No scatter connections |
-| 554 | How to connect scatter plot dots with lines | cannot | No scatter connections |
-| 555 | Custom lines and areas | cannot | No custom scatter overlays |
-| 556 | How to add custom lines and areas in scatter plots | cannot | No custom scatter overlays |
+| 553 | Connecting dots with lines | can | Join successive observations in year order and break at gaps (`tests/exhibits.test.js`, `scripts/proof/seven.mjs`) |
+| 554 | How to connect scatter plot dots with lines | can | Join successive observations in year order and break at gaps (`tests/exhibits.test.js`, `scripts/proof/seven.mjs`) |
+| 555 | Custom lines and areas | partly | Equality line and rectangular target zone. No arbitrary polygons or line equations. |
+| 556 | How to add custom lines and areas in scatter plots | partly | Equality line and rectangular target zone. No arbitrary polygons or line equations. |
 | 557 | Choosing a trend line | partly | Least squares only |
 | 558 | How to choose a trend line | partly | Least squares only |
 | 559 | Advanced | does not apply | Subsection heading |
-| 560 | Timeline scatter plot | cannot | No scatter timeline |
-| 561 | How to create a timeline using scatter plots | cannot | No scatter timeline |
+| 560 | Timeline scatter plot | can | Play and scrub years with gaps and named trails (`tests/exhibits.test.js`, `scripts/proof/seven.mjs`) |
+| 561 | How to create a timeline using scatter plots | can | Play and scrub years with gaps and named trails (`tests/exhibits.test.js`, `scripts/proof/seven.mjs`) |
 | 562 | ## tables | does not apply | Section heading |
 | 563 | Section introduction | does not apply | Introduction to the section |
 | 564 | Table | can | Searchable, sortable reader table (`scripts/proof/job6.mjs`) |

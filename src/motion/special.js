@@ -10,7 +10,7 @@ export const special={
   places:'Use a city and a nonnegative amount. For towns outside the list add Latitude and Longitude.'
 };
 
-export const titles={rank:'Rank over time',pyramid:'Population pyramid',places:'Map of places'};
+export const titles={seats:'Parliament',cycle:'Year circle',radial:'Circular bars',locator:'Map of a place',rank:'Rank over time',pyramid:'Population pyramid',places:'Map of places'};
 const numeric=c=>['number','percent'].includes(c.type);
 const key=s=>String(s??'').trim().normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 const unique=labels=>labels.every(Boolean)&&new Set(labels).size===labels.length;

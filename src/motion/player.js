@@ -1,3 +1,5 @@
+import {inspector} from './inspect.js';
+import {spin} from '../atlas/spin.js';
 import {clamp,mix} from './data.js';
 import {frame} from './frame.js';
 import {spring,selectPoint} from './scene.js';
@@ -39,6 +41,7 @@ export function player(area,plan,night=true,previous){
   canvas.setAttribute('role','group');
   area.classList.add('moving');
   area.replaceChildren(canvas,status);
+  const info=inspector(area,canvas,status);
   const tiles=[canvas];
   // Limit each backing store independently of the height of the article.
   function paintChart(){
@@ -124,6 +127,7 @@ export function player(area,plan,night=true,previous){
       }
     }
     paintChart();
+    info.anchors(current);
     if(leaving) return;
     for(const bounds of current.controls){
       const {id,x,y,width,height,label}=bounds;
@@ -138,7 +142,7 @@ export function player(area,plan,night=true,previous){
       if(id==='year'){
         el.max=end;
         el.value=state.time;
-        el.setAttribute('aria-valuetext',current.when+(current.between?' interpolated':''));
+        el.setAttribute('aria-valuetext',(current.when??'View '+(Math.round(state.time)+1))+(current.between?' interpolated':''));
       }else if(id.startsWith('mode')) el.setAttribute('aria-pressed',String(+id.at(-1)===Math.round(state.mode)));
     }
   }
@@ -166,7 +170,7 @@ export function player(area,plan,night=true,previous){
     if(state.playing){
       state.phase+=dt*.32;
       if(end){
-        state.time=Math.min(end,state.time+dt*Math.max(1,end/11));
+        state.time=Math.min(end,state.time+dt*(plan.atlas?.stops ? .38 :Math.max(1,end/11)));
         if(state.time===end) state.playing=false;
       }
     }
@@ -174,17 +178,20 @@ export function player(area,plan,night=true,previous){
     if(state.grow<1||state.playing||transition||settling) schedule();
   }
   function action(id,value){
+    info.hide();
     previewTime=undefined;
     state.grow=1;
     if(id==='settle') settle();
     else if(id==='year'||id==='seek'){
       settling=null;
       state.playing=false;
+      if(plan.atlas?.stops) state.rotation=undefined;
       state.time=clamp(value,0,end);
     }else if(id==='play'){
       settling=null;
       if(state.playing) settle();
       else state.playing=true;
+      if(state.playing&&plan.atlas?.stops) state.rotation=undefined;
       if(state.playing&&state.time===end) state.time=0;
       last=performance.now();
     }else if(id==='previous'||id==='next'){
@@ -196,7 +203,7 @@ export function player(area,plan,night=true,previous){
     draw();
     schedule();
   }
-  function select(index){
+  function select(index,point){
     state.focus=index;
     draw();
     const hit=current.targets.find(t=>t.index===index&&t.time==null&&(state.row==null||t.row===state.row));
@@ -207,6 +214,7 @@ export function player(area,plan,night=true,previous){
       status.textContent=hit.name+' '+amount;
     }
     else status.textContent='';
+    info.show(current,point||hit);
   }
   function point(event){
     if(state.grow<1) return;
@@ -220,9 +228,18 @@ export function player(area,plan,night=true,previous){
     }else endPreview();
     const changed=hit?.row!==state.row;
     state.row=hit?.row;
-    if(changed||hit?.index!==state.focus||current.time!==state.time) select(hit?.index);
+    if(changed||hit?.index!==state.focus||current.time!==state.time) select(hit?.index,hit);
+    else info.show(current,hit);
   }
+  const globe=plan.data.kind==='globe'&&spin(canvas,plan.atlas.home,(rotation,turning)=>{
+    if(turning) info.hide();
+    if(plan.atlas?.stops) state.playing=false;
+    Object.assign(state,{rotation,turning,grow:1});
+    draw();
+  });
+  if(globe) canvas.setAttribute('aria-label',description+'. Arrow keys turn. Space stops. Home resets. Shift and arrows explore places.');
   function observePointer(e){
+    if(globe?.active&&e.type!=='pointerdown') return;
     if(e.target.tagName==='CANVAS') point(e);
   }
   area.addEventListener('pointermove',observePointer);
@@ -235,6 +252,10 @@ export function player(area,plan,night=true,previous){
   };
   area.addEventListener('pointerleave',leave);
   canvas.onkeydown=e=>{
+    if(globe&&globe.key(e)){
+      if(e.key==='Escape') select(undefined);
+      return;
+    }
     const key=e.key;
     if(key===' '||key==='Enter') action('play');
     else if(key==='ArrowLeft'||key==='ArrowRight'){
@@ -303,6 +324,8 @@ export function player(area,plan,night=true,previous){
       return frame(plan,w,h,{...state,time:Math.round(state.time),grow:1,playing:false,still:true});
     },
     destroy(){
+      if(globe) globe.destroy();
+      info.destroy();
       disposed=true;
       cancelAnimationFrame(request);
       cancelAnimationFrame(pendingSize);

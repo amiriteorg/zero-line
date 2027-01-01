@@ -1,3 +1,4 @@
+import {validAreas} from './map.js';
 import {isMotion} from './motion/data.js';
 import {languages} from './language.js';
 import {validate} from './data.js';
@@ -66,7 +67,14 @@ function checkChart(p){
     o.remainder!=null&&!string(o.remainder)||['target','groupBelow'].some(k=>o[k]!=null&&!Number.isFinite(o[k]))){
     throw Error('Invalid field or comparison settings.');
   }
-  const flags=['median','pairedCloud','pacific','mapNames','descending','manual','percent','shade','join','trend','transparent','night','live'];
+  if(['detailFields','keyWord','titleURL','introURL','noteURL','centre','omit','sunDate','labelNames','zone'].some(k=>o[k]!=null&&!string(o[k]))||
+     o.geo!==undefined&&!validAreas(o.geo)||
+     o.zoom!=null&&(!Number.isFinite(o.zoom)||o.zoom<1||o.zoom>36)||
+     o.radiusKm!=null&&(!Number.isFinite(o.radiusKm)||o.radiusKm<0||o.radiusKm>10000)){
+    throw Error('Invalid map settings.');
+  }
+  if(o.spark!=null&&!['line','bars','off'].includes(o.spark)||o.detailDigits!=null&&(!Number.isInteger(o.detailDigits)||o.detailDigits<0||o.detailDigits>4)) throw Error('Invalid mark details.');
+  const flags=['logIncome','fitRoutes','thin','connect','equality','straight','shadeCountries','median','pairedCloud','pacific','mapNames','descending','manual','percent','shade','join','trend','transparent','night','live'];
   if(o.decimals!==undefined&&(!Number.isInteger(o.decimals)||o.decimals<0||o.decimals>7)||
      o.markYears!==undefined&&(!Array.isArray(o.markYears)||o.markYears.length>2||!o.markYears.every(Number.isSafeInteger))||
      o.binWidth!==undefined&&(!Number.isFinite(o.binWidth)||o.binWidth<=0)||
@@ -74,6 +82,9 @@ function checkChart(p){
      o.topGap!==undefined&&(!Number.isSafeInteger(o.topGap)||o.topGap<2||o.topGap>5)||
      o.compareName!==undefined&&!string(o.compareName)||
      o.highlight!==undefined&&!string(o.highlight)) throw Error('Invalid display settings.');
+  if(o.annual&&(!Number.isSafeInteger(o.annual.year)||!Number.isFinite(o.annual.mean))) throw Error('Invalid annual mean.');
+  if(o.coalition&&(!Array.isArray(o.coalition)||!o.coalition.every(string))) throw Error('Invalid party list.');
+  if(o.seatColors&&(typeof o.seatColors!=='object'||Object.values(o.seatColors).some(v=>!string(v)||!/^#[a-f0-9]{6}$/i.test(v)))) throw Error('Invalid party colour.');
   if(o.theme&&(typeof o.theme.serif!=='boolean'||!/^#[a-f0-9]{6}$/i.test(o.theme.accent))) throw Error('Invalid theme.');
   if([o.language,p.table.language].some(code=>code!==undefined&&!languages.some(([key])=>code===key))||
      o.measureType!==undefined&&!['number','percent'].includes(o.measureType)||
