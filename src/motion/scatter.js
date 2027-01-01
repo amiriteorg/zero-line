@@ -19,7 +19,7 @@ export function scatter(f){
   const log=plan.project.options.logIncome&&data.series.every(s=>s.points.every(p=>!p||p[0]>0));
   const min=log?at(data.floors,time):plan.scale.min;
   const scale=log?{...plan.scale,min,ticks:plan.scale.ticks.filter(v=>v>=min)}:plan.scale;
-  const valueSize=log?size:11;
+  const valueSize=log?size:f.state.story?12:11;
   if(log&&plan.project.options.markYears){
     // Leave room above the cloud for the five-year summary.
     f.top+=42;

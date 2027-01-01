@@ -6,7 +6,7 @@ import {width} from './scene.js';
 
 export function pyramid(f){
   const {c,data,w,grow,time,phone}=f;
-  const size=phone?11:14;
+  const size=phone?(f.state.story?12:11):14;
   const gap=Math.min(w*.13,Math.max(...data.series.map(s=>width(s.name,size)))/2+9);
   const space=w/2-gap-f.pad;
   const top=f.top+31;

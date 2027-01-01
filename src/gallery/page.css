@@ -62,14 +62,15 @@ small{color:var(--quiet);font-size:13px}
  .brand:before{width:16px}
  .brand span,.brand .more{font-size:14px}
  .live .mounted .stage{display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:13px var(--pad)}
- .heading{font-size:11px;margin:0 0 10px;gap:10px}
+ .static svg{width:calc(100% + 2 * var(--pad));margin-inline:calc(-1 * var(--pad));max-height:none}
+ .heading{font-size:12px;margin:0 0 10px;gap:10px}
  h2{font-size:clamp(26px,7.6vw,44px);line-height:1.04}
  .subtitle{font-size:14px;margin-top:9px}
  .visual{margin:0 calc(-1 * var(--pad))}
  .plot{height:clamp(340px,60svh,640px)}
  .transport{gap:12px;padding:0 var(--pad);margin:0}
  .bottom{margin-top:6px;padding-top:8px}
- small{font-size:11px;max-width:60%}
+ small{font-size:12px;max-width:60%}
  .use{font-size:14px}
  .story .words{min-height:142px}
 }

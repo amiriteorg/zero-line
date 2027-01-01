@@ -22,7 +22,7 @@ function still(scene,id){
   for(const [key,value] of Object.entries(palette(false))){
     if(['page','ink','quiet','hair','blue','Solar'].includes(key)) svg=svg.replaceAll(value,'var(--'+key.toLowerCase()+')');
   }
-  // At the 330 px fallback size, tenths of a pixel are sufficient for paths.
+  // At the 320 px fallback size, tenths of a pixel are sufficient for paths.
   return svg.replace(/ d="[^"]+"/g,d=>d.replace(/-?\d+\.\d+/g,n=>String(Math.round(n*10)/10)));
 }
 
@@ -40,7 +40,7 @@ function section(entry,i){
     assert.deepEqual(p.table.errors,[]);
     if(step.kind==='places') p.features=world;
     const plan=prepare(p);
-    const scene=frame(plan,330,430,{dense:true,story:true,night:false,still:true});
+    const scene=frame(plan,320,430,{dense:true,story:true,night:false,still:true});
     pictures.push(scene);
     return `<article class="static"><div class="heading">${label} · ${types[j]}</div>
 <h2>${esc(step.title)}</h2><p class="subtitle">${esc(step.subtitle)}</p>
