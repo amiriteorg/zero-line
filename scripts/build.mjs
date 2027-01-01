@@ -1,3 +1,4 @@
+import {portable} from './portable.mjs';
 import {atlas} from './atlas.mjs';
 import {collection} from './collection.mjs';
 import {fonts} from './fonts.mjs';
@@ -18,10 +19,10 @@ const storyReader=await build({entryPoints:['src/story/page.js'],bundle:true,wri
 const storyStyle=await readFile('src/story/story.css','utf8');
 const motion={
   STORY_CSS:JSON.stringify(storyStyle),
-  STORY_READER:JSON.stringify(storyReader.outputFiles[0].text),
+  STORY_READER:JSON.stringify(portable(storyReader)),
   MOTION_FONTS:JSON.stringify(fonts),
   MOTION_CSS:JSON.stringify(article+motionStyle),
-  MOTION_READER:JSON.stringify(motionReader.outputFiles[0].text)
+  MOTION_READER:JSON.stringify(portable(motionReader))
 };
 const result = await build({entryPoints:['src/app.js'],bundle:true,write:false,format:'iife',minify:true,target:'es2022',define:{...motion,GALLERY:JSON.stringify(collection),READER:JSON.stringify(script),READER_CSS:JSON.stringify(readerCSS),BORDERS:JSON.stringify({europe,world,fine:atlas()}),EXAMPLES:JSON.stringify(examples)}});
 const css=style+article+motionStyle+storyStyle+fonts+await readFile('src/studio.css','utf8');
