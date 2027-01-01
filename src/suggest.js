@@ -1,3 +1,4 @@
+import {orderedLabels} from './motion/years.js';
 import {recommend} from './motion/special.js';
 import {categoryAxis} from './motion/data.js';
 import {horizontal} from './time.js';
@@ -58,6 +59,7 @@ export function suggestion(table,policy=scalePolicy(table)){
   const match=recommend(table);
   if(match) return match;
   const {time,wide,units,apart,fields}=policy;
+  if(fields.length===1&&orderedLabels(table)) return ['vertical','Columns keep the order of the labels.'];
   if(!time&&(units||apart)){
     const pair=fields.length===2&&table.rows.some(row=>fields.every(c=>Number.isFinite(row[table.columns.indexOf(c)])));
     return pair?['scatter','A scatter plot gives these measurements separate scales.']:

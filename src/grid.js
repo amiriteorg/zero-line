@@ -1,4 +1,4 @@
-import {specialData} from './motion/special.js';
+import {missingTowns,specialData} from './motion/special.js';
 import {distributionReview} from './desk-options.js';
 import {calculationForm} from './calculations.js';
 import {remove} from './removal.js';
@@ -140,6 +140,8 @@ export function grid(project,remember,render){
     };
     report.append(column.name+' uses dots for '+(thousands?'thousands. ':'decimals. '),change);
   });
+  const missing=missingTowns(t);
+  if(missing.length) report.append(' For a map, add latitude and longitude for '+missing.slice(0,6).join(', ')+(missing.length>6?' and '+(missing.length-6)+' more':'')+'. ');
   const o=project.options;
   if(o.kind==='waterfall'){
     const chart=specialData(t,o.kind,o);

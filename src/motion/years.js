@@ -9,6 +9,23 @@ const weekdays=[
   'lunes martes miércoles jueves viernes sábado domingo'
 ].map(list=>list.split(' '));
 
+// Labels such as 00 and 02 are names even when they sort numerically.
+export function orderedLabels({columns,rows}){
+  const first=columns[0];
+  if(first.period==='monthName') return true;
+  if(first.type==='date'||rows.length<2) return false;
+  const labels=rows.map(r=>String(r[0]).trim());
+  if(labels.every(year)) return false;
+  if(labels.every(s=>/^[+-]?\d+(?:\.\d+)?$/.test(s))){
+    return labels.every((s,i)=>!i||Number(s)>Number(labels[i-1]));
+  }
+  if(/^school year|academic year$/i.test(first.name)){
+    const start=labels.map(s=>Number(s.match(/^(?:year\s*)?(\d+)(?:[–/-]\d+)?$/i)?.[1]));
+    return start.every((s,i)=>Number.isFinite(s)&&(!i||s>start[i-1]));
+  }
+  return categoryAxis(first,rows);
+}
+
 // A heading describes the dimension. The observations tell us whether
 // connecting neighbouring points would join one ordered sequence.
 export function categoryAxis(first,rows){

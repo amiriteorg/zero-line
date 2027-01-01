@@ -53,12 +53,13 @@ export function rank(f){
   const left=f.left+32,right=f.right-label-12;
   const years=data.years;
   const x=i=>mix(left,right,(at(years,i)-years[0])/(years.at(-1)-years[0]));
-  room(f,data.series.length*(size+9));
-  const y=v=>mix(f.top,f.bottom,(v-1)/(data.series.length-1));
+  const last=Math.max(data.series.length,...data.series.flatMap(s=>s.values));
+  room(f,last*(size+9));
+  const y=v=>mix(f.top,f.bottom,(v-1)/(last-1));
   f.noBaseline=true;
   const rows=[];
   const now=time*grow;
-  for(let i=1;i<=data.series.length;i++){
+  for(let i=1;i<=last;i++){
     f.text(i,left-12,y(i),12,c.quiet,'end',{mono:true});
     f.line(left,y(i),right,y(i),c.hair);
   }

@@ -1,6 +1,6 @@
 import {towns} from './towns.js';
 import {unit,unitKey} from '../unit-names.js';
-import {categoryAxis,seriesTable,year} from './years.js';
+import {categoryAxis,orderedLabels,seriesTable,year} from './years.js';
 
 export const special={
   distribution:'Use at least three observations of one measurement, with names in the first column.',
@@ -16,12 +16,21 @@ const key=s=>String(s??'').trim().normalize('NFD').replace(/\p{M}/gu,'').toLower
 const unique=labels=>labels.every(Boolean)&&new Set(labels).size===labels.length;
 const compatible=fields=>new Set(fields.map(c=>unitKey(unit(c))||unit(c))).size===1;
 
+function positions(table){
+  if(!/^(season|round|matchday)$/i.test(table.columns[0].name)) return false;
+  return table.rows.every(row=>{
+    const values=row.slice(1);
+    return values.includes(1)&&values.every(v=>Number.isInteger(v)&&v>0&&v<=100);
+  });
+}
+
 function ranks(table){
   const series=seriesTable(table);
   if(!series||series.series.length<2||series.years.length<3||!unique(series.years)) return;
   if(!unique(series.series.map(s=>key(s.name)))||series.series.some(s=>!s.values.every(Number.isFinite))) return;
   const fields=table.columns.slice(1).filter(numeric);
   if(!compatible(fields)||new Set(table.rowMeasures?.filter(Boolean)).size>1) return;
+  if(positions(table)) return {...series,measure:{name:'Rank',digits:0}};
   const standings=series.years.map((_,i)=>{
     const sorted=series.series.map(s=>s.values[i]).sort((a,b)=>b-a);
     return new Map(sorted.map((v,j)=>[v,j+1]).reverse());
@@ -115,11 +124,24 @@ export function specialData(table,kind,options={}){
   return observations(table,kind,options);
 }
 
+export function missingTowns({columns,rows}){
+  if(!/^(city|town|place|location)$/i.test(columns[0].name)||columns.some(c=>/^(lon|lng|longitude)$/i.test(c.name))) return [];
+  return [...new Set(rows.map(r=>r[0]).filter(name=>!towns.has(key(name))))];
+}
+
+function anonymous(table){
+  const names=table.rows.map(r=>String(r[0]));
+  if(names.length<=30||orderedLabels(table)||table.columns[0].type==='date'||names.every(year)) return false;
+  if(/^(town|city|place|country|region|station|location|year|date)$/i.test(table.columns[0].name)) return false;
+  const prefixes=new Set(names.map(s=>s.replace(/\s*\d+$/,'')));
+  return prefixes.size<=2||/^(person|worker|respondent|employee|id|observation|record)$/i.test(table.columns[0].name);
+}
+
 export function recommend(table){
   const label=key(table.columns[0].name);
   for(const kind of ['pyramid','places','waterfall','rank','distribution']){
-    if(kind==='rank'&&!/^(team|player|club|school|contestant|league|athlete)$/.test(label)) continue;
-    if(kind==='distribution'&&!/^(sample|observation|trial|reading|specimen|measurement|test)$/.test(label)) continue;
+    if(kind==='rank'&&!positions(table)&&!/^(team|player|club|school|contestant|league|athlete)$/.test(label)) continue;
+    if(kind==='distribution'&&!anonymous(table)&&!/^(sample|observation|trial|reading|specimen|measurement|test)$/.test(label)) continue;
     if(specialData(table,kind)) return [kind,special[kind]];
   }
 }
