@@ -258,6 +258,9 @@ async function open(){
     await new Promise(resolve=>requestAnimationFrame(resolve));
   }
   for(let i=0;i<sections.length;i++) mount(i);
+  // Mounting replaces the stills and changes the heights above a deep link.
+  const target=document.getElementById(location.hash.slice(1));
+  if(target?.matches('section')) target.scrollIntoView();
   document.documentElement.dataset.ready='true';
 }
 open();

@@ -71,7 +71,7 @@ try{
       const errors=[];
       for(const [i,id] of ids.entries()){
         const select='#'+id;
-        await p.eval('(()=>{document.querySelector("'+select+'").scrollIntoView();scrollBy(0,-document.querySelector("nav").offsetHeight)})()');
+        await p.eval('(()=>{document.querySelector("'+select+'").scrollIntoView()})()');
         await sleep(45);
         const story=await p.eval('document.querySelector("'+select+'").classList.contains("story")');
         const states=story?[0,500,1000]:[500,1000];

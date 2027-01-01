@@ -13,7 +13,7 @@ nav{height:var(--rail);padding:0 var(--pad);gap:24px;border-bottom:1px solid var
 .brand span,.brand .more{color:var(--quiet);font-weight:450}
 #editor,.use{color:var(--blue);font-weight:630;white-space:nowrap}
 #theme{color:var(--quiet)}
-section{background:var(--page);color:var(--ink);border-bottom:1px solid var(--hair)}
+section{scroll-margin-top:var(--rail);background:var(--page);color:var(--ink);border-bottom:1px solid var(--hair)}
 #life{--page:#fbf9f4;--ink:#18181b;--quiet:#636369;--hair:#dedbd3;--blue:#214fb0;--solar:#b76300}
 #heat{--dark:1;--page:#211923;--ink:#fff5ee;--quiet:#c1aab2;--blue:#ff9863;--hair:#48343d;--solar:#ffd094}
 #age{--page:#ebf3ee;--ink:#112f2c;--quiet:#496560;--blue:#006e62;--hair:#bfd8ce;--solar:#994815}
