@@ -6,7 +6,7 @@ import {escapeHTML as esc} from '../data.js';
 
 export function storyData(project){
   return steps(project).map((step,i)=>{
-    const data=publicChart(step,borders(step.options));
+    const data=publicChart(step,borders(step.options,step.table));
     const plan=prepare(data);
     if(!plan||plan.map&&!plan.map.shapes.some(s=>s.index>=0)){
       throw Error('Choose a chart that fits the data in step '+(i+1)+'.');

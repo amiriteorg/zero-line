@@ -96,7 +96,7 @@ function keepChoice(kind,recommended){
   if(['scatter','table'].includes(recommended)&&!['scatter','table'].includes(kind)) return false;
   if(recommended==='lines'&&project.table.rows.length>60&&['bars','vertical','columns'].includes(kind)) return false;
   const options={...project.options,kind};
-  const plan=prepare({...project,options,features:borders(options)});
+  const plan=prepare({...project,options,features:borders(options,project.table)});
   if(!plan||plan.map&&!plan.map.shapes.some(s=>s.index>=0)) return false;
   Object.assign(project.options,{kind,manual:true});
   return true;
@@ -175,7 +175,7 @@ filmEditor({project:()=>project,save,desk});
 const story=storyEditor({
   desk,save,
   project:()=>project,
-  plan:()=>active?.plan??prepare({...project,features:borders(project.options)}),
+  plan:()=>active?.plan??prepare({...project,features:borders(project.options,project.table)}),
   commit(change){
     remember();
     const next=change(project);
@@ -189,7 +189,7 @@ const story=storyEditor({
 });
 function picture(transparent=false){
   if(active) return vector(active.still(),MOTION_FONTS,transparent);
-  return draw(project,width,dark,{features:borders(project.options),transparent});
+  return draw(project,width,dark,{features:borders(project.options,project.table),transparent});
 }
 function renderPreview(){
   audit(project,update);
@@ -197,9 +197,9 @@ function renderPreview(){
   active?.destroy();
   active=null;
   const moving=live(project.options);
-  const plan=moving&&prepare({...project,features:borders(project.options)});
+  const plan=moving&&prepare({...project,features:borders(project.options,project.table)});
   const map=project.options.kind==='map';
-  const empty=moving&&!plan||map&&(moving?!plan?.map?.shapes.some(s=>s.index>=0):!match(borders(project.options),project.table.rows,project.options).values.size);
+  const empty=moving&&!plan||map&&(moving?!plan?.map?.shapes.some(s=>s.index>=0):!match(borders(project.options,project.table),project.table.rows,project.options).values.size);
   for(const id of ['svg','png','pdf','html']) $('#'+id).disabled=empty;
   $('#embed').hidden=empty;
   const table=!moving&&project.options.kind==='table';
@@ -271,7 +271,7 @@ function renderChart(){
 $('#kind').onchange=e=>update('kind',e.target.value);
 $('#svg').onclick=()=>save('chart.svg',picture(),'image/svg+xml');
 function publish(){
-  return publication(project,borders(project.options));
+  return publication(project,borders(project.options,project.table));
 }
 function snippet(){
   $('#snippet').value=$('#embed').hidden?'':publish().embed;

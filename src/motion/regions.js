@@ -37,6 +37,18 @@ export function geographic(plan){
   // Clip at the projected position of 45° E in central Europe. Cutting
   // along the curved meridian itself would draw a false diagonal coast.
   const bounds=europe?[-.33,-.327,project([45,50],true)[0],.317]:[-Math.PI*.8,-1.25,Math.PI*.8,1.25];
+  let local=false;
+  if(options.fit){
+    const points=series.map(s=>project(s.coords,europe));
+    const x=points.map(p=>p[0]),y=points.map(p=>p[1]);
+    const dx=Math.max(...x)-Math.min(...x),dy=Math.max(...y)-Math.min(...y);
+    const span=Math.max(dx,dy,.004);
+    local=span<.12;
+    if(europe||span<2.5){
+      const pad=span*.15;
+      bounds.splice(0,4,Math.min(...x)-pad,Math.min(...y)-pad,Math.max(...x)+pad,Math.max(...y)+pad);
+    }
+  }
   if(!europe&&!world){
     bounds.splice(0,4,Infinity,Infinity,-Infinity,-Infinity);
     for(const shape of projected) for(const ring of shape.rings) for(const [x,y] of ring){
@@ -52,7 +64,7 @@ export function geographic(plan){
     const rings=region.rings.map(ring=>crop(crop(crop(crop(ring,0,l,1),0,r,-1),1,t,1),1,b,-1)).filter(r=>r.length>=3);
     if(rings.length) shapes.push({...region,rings});
   }
-  return {bounds,shapes,europe,limits:breaks(options,series.flatMap(s=>s.values))};
+  return {bounds,shapes,europe,local,limits:breaks(options,series.flatMap(s=>s.values))};
 }
 
 export function pixels(model,left,top,w,h){

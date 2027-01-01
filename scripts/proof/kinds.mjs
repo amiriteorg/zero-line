@@ -46,7 +46,12 @@ try{
     }else{
       const [a,b]=tags(svg,'circle','place-dot');
       check(Math.abs((a.r/b.r)**2-9)<.001&&+a.cx<+b.cx&&+a.cy>+b.cy,'coordinates and nine to one area ratio');
-      check(tags(svg,'path').length>100,'world borders');
+      check(svg.includes('data-region="Italy"')&&!svg.includes('data-region="Canada"')&&
+        b.cx-a.cx>180,'regional map crops to the points with relevant borders');
+      await p.click('#start-again');
+      await p.type('#paste-data',text.replace('30,0','30,-142'));
+      await p.click('#import-data');
+      check(tags(await file(p),'path').length>100,'world borders');
     }
   }
   check(!p.errors.length,'no editor exceptions',p.errors.join());

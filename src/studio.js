@@ -44,7 +44,7 @@ function suggestions(project){
   const plans=[];
   for(const kind of kinds){
     const settings={...options,kind};
-    const plan=prepare({...project,options:settings,features:borders(settings)});
+    const plan=prepare({...project,options:settings,features:borders(settings,table)});
     if(!plan) continue;
     plans.push(plan);
     if(plans.length===3) break;

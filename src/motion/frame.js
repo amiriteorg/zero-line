@@ -1,3 +1,4 @@
+import {localEurope} from './special.js';
 import {display} from '../display.js';
 import {places,pyramid} from './population.js';
 import {distribution,rank,waterfall} from './comparisons.js';
@@ -46,7 +47,10 @@ export function prepare(project){
   const lead=changes||delta?indices.slice().sort((a,b)=>magnitude(b)-magnitude(a))[0]:order.at(-1);
   const focus=chosen>=0?chosen:data.kind==='rank'?order[0]:lead;
   const plan={project,data,energy,order,scale,focus,max:scale.max||1};
-  if(data.kind==='places') plan.land=geographic({...plan,project:{...project,options:{region:'world'}}});
+  if(data.kind==='places'){
+    const region=localEurope(data.series)?'europe':'world';
+    plan.land=geographic({...plan,project:{...project,options:{region,fit:true}}});
+  }
   if(data.kind==='map') plan.map=geographic(plan);
   if(data.kind==='lights') plan.lights=transfers(data);
   return plan;

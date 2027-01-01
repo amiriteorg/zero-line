@@ -64,6 +64,10 @@ function observations({columns,rows},kind,options){
   return data;
 }
 
+export function localEurope(series){
+  return series.every(({coords:[lon,lat]})=>lon>=-25&&lon<=35&&lat>=36&&lat<=70);
+}
+
 function paired({columns,rows},kind){
   const pyramid=kind==='pyramid';
   const names=columns.map(c=>key(c.name));
