@@ -1,3 +1,4 @@
+import {seatColours} from './motion/seat-colours.js';
 import {deskOptions,formats} from './desk-options.js';
 import {titles} from './motion/special.js';
 import {kinds,choices,isMotion,moving,seriesTable,year} from './motion/data.js';
@@ -169,6 +170,22 @@ export function controls(project,update){
       panel.append(help);
     }
   }
+  if(o.kind==='seats'){
+    const colours=seatColours(table.rows.map(([name,,color])=>({name,color})),o);
+    const group=document.createElement('fieldset');
+    group.className='party-colours';
+    group.innerHTML='<legend>Group colours</legend>';
+    table.rows.forEach(([name],i)=>{
+      const label=document.createElement('label');
+      const picker=document.createElement('input');
+      picker.type='color';
+      picker.value=colours[i];
+      picker.onchange=()=>update('seatColors',{...o.seatColors,[name]:picker.value});
+      label.append(picker,String(name));
+      group.append(label);
+    });
+    panel.append(group);
+  }
   if(o.kind==='scatter'){
     field('labelNames','Always label · names separated by commas');
     toggle('trend','Show fitted line');
@@ -187,7 +204,7 @@ export function controls(project,update){
     if(o.kind==='globe'){
       field('sunDate','Night side · UTC date and time');
       document.querySelector('#sunDate').type='datetime-local';
-    }else choice('zoom','Zoom',[[1,'World'],[2,'2×'],[5,'5×'],[12,'12×'],[24,'24×'],[36,'36× · coastline limit']]);
+    }else choice('zoom','Zoom',[[null,'Fit data'],[1,'World'],[2,'2×'],[5,'5×'],[12,'12×'],[24,'24×'],[36,'36× · coastline limit']]);
     field('radiusKm','Radius in km · up to 10,000',true);
     field('omit','Hide places, separated by commas');
     toggle('straight','Keep routes on the great circle');

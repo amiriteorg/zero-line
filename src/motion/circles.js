@@ -1,3 +1,6 @@
+import {seatColours} from './seat-colours.js';
+import {width} from './scene.js';
+import {room} from './layout.js';
 import {months} from '../calendar.js';
 import {short} from './axes.js';
 
@@ -15,12 +18,15 @@ export function parts(f){
   const columns=phone?2:3;
   const rows=Math.ceil(data.series.length/columns);
   const step=Math.min(226,(f.right-f.left)/columns);
+  room(f,rows*23+(seats?230:160));
   const edge=f.bottom-rows*23-12;
   const x=f.w/2;
   const radius=Math.max(1,Math.min((f.right-f.left)*.48,(edge-f.top)/(seats?1.26:2)));
   const y=seats?edge-24:(edge+f.top)/2;
   const palette=f.night?['#84cff7','#d6e5ec','#7ba295','#f2ca89','#d78c75','#8775b0','#96a6ca','#52809b','#a89b94']:
     ['#145cab','#8eb5cb','#267e73','#d6a652','#af5549','#765a89','#8596b2','#345064','#988375'];
+  const colours=seats?seatColours(data.series,f.plan.project.options):palette;
+  const labels=[];
   const positions=[];
   if(seats){
     const layers=Math.max(1,Math.round(Math.sqrt(data.total/4)));
@@ -46,10 +52,20 @@ export function parts(f){
   }
   let n=0;
   for(const [i,s] of data.series.entries()){
-    const v=s.values[0],ink=palette[i%palette.length];
+    const v=s.values[0],ink=colours[i];
     const record=[i];
     if(seats){
       const size=radius*.415/Math.sqrt(data.total);
+      if(v&&v>=data.total*.07){
+        const {a}=positions[n+Math.floor(v/2)];
+        const [u,t]=polar(x,y,radius*.72,a);
+        const label=short(s.name,radius*.66,13);
+        const w=width(label,13);
+        const left=Math.max(f.left,Math.min(u-w/2,f.right-w));
+        if(!labels.some(p=>Math.abs(p.y-t)<20&&p.right>left-6&&p.left<left+w+6)){
+          labels.push({left,right:left+w,y:t,label});
+        }
+      }
       for(let j=0;j<v;j++){
         const {r,a}=positions[n+j];
         const p=polar(x,y,r,a);
@@ -57,7 +73,7 @@ export function parts(f){
         f.target(...p,i,s.name,v);
       }
     }else if(v>0){
-      const a=n*tau/100,b=a+v*tau*grow/100;
+      const a=n*tau/data.total,b=a+v*tau*grow/data.total;
       const inner=data.kind==='ring'?radius*.62:0;
       f.shape([...arc(x,y,radius,a,b),...arc(x,y,inner,b,a),polar(x,y,radius,a)],c.page,2,1,ink,{role:'slice',record});
       f.target(...polar(x,y,(radius+inner)/2,(a+b)/2),i,s.name,v);
@@ -65,10 +81,13 @@ export function parts(f){
     n+=v;
     const l=x-columns*step/2+i%columns*step;
     const top=edge+21+Math.floor(i/columns)*23;
-    const text=short(s.name,step-70,12);
+    const text=short(s.name,step-40-width(f.format(v),12,true),12);
     f.rect(l,top-5,10,10,ink);
     f.text(text,l+15,top,12,c.ink,'start',{role:'name'});
     f.text(f.format(v),l+step-17,top,12,c.ink,'end',{mono:true,role:'value'});
+  }
+  for(const p of labels){
+    f.text(p.label,p.left,p.y,13,c.ink,'start',{weight:630,halo:4,role:'party'});
   }
 }
 
@@ -97,6 +116,13 @@ export function cycle(f){
       if(path.length>1) f.shape(path,ink,lit?2.3:1.1,lit?1:daily?.23:.58,null,{role:'cycle',record:[i]});
       path=[];
     }
+    function connect(j,v){
+      if(n===12&&path.length){
+        const prev=s.values[j-1];
+        for(let k=1;k<16;k++) path.push(at(j-1+k/16,prev+(v-prev)*k/16));
+      }
+      path.push(at(j,v));
+    }
     for(const [j,v] of s.values.entries()){
       if(v==null){
         flush();
@@ -106,10 +132,10 @@ export function cycle(f){
       if(data.kind==='radial'){
         const a=tau*(j-.4)/n,b=tau*(j+.4)/n;
         f.shape([...arc(x,y,radius(v*grow),a,b),...arc(x,y,radius(0),b,a)],null,0,1,v<0?c.quiet:ink,{role:'radial',record:[j]});
-      }else path.push(p);
+      }else connect(j,v);
       f.target(...p,i,s.name,v,{sourceRow:j});
     }
-    if(path.length&&s.values[0]!=null&&grow===1) path.push(at(0,s.values[0]));
+    if(path.length&&s.values[0]!=null&&grow===1) connect(n,s.values[0]);
     flush();
   }
   f.shape(arc(x,y,radius(0),0,tau),c.ink,1.2,1,null,{role:'zero-ring'});
