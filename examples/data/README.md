@@ -16,7 +16,14 @@ population estimates. The extracts retain the source precision. Display
 values are rounded separately.
 
 - [Life expectancy at birth](https://data.worldbank.org/indicator/SP.DYN.LE00.IN).
-  `life.csv` contains six countries at decade intervals and in 2024.
+  The gallery uses `oecd.csv`, the 38 current members of the OECD, with observations
+  for 1961, each decade from 1970 to 2020 and 2024. Israel has no 1960 value.
+  Ranking the full-precision values puts South Korea 36th in 1961
+  (54.47685366 years) and sixth in 2024 (83.62926829). The three highest in
+  2024 were Switzerland (84.40731707), Sweden (84.06341463) and Japan
+  (84.03634146). The spread is 0.37097561 years. Chart data keep five decimals.
+
+  The earlier `life.csv` contains six countries at decade intervals and in 2024.
   Sorting by years of life from high to low puts South Korea sixth in 1960
   (53.79756) and third in 2024 (83.62927). Japan led in 2024 at 84.03634.
   Subtracting the third value from the first gives 0.40707 years.
@@ -31,8 +38,11 @@ values are rounded separately.
   Dividing gives 2.219 times the starting figure. The gallery divides
   the raw figures by 1,000 to show billions.
 - [Total fertility rate](https://data.worldbank.org/indicator/SP.DYN.TFRT.IN).
-  `births.csv` contains births per woman in five countries. The South
-  Korean observations were 5.994 in 1960 and 0.748 in 2024.
+  `fertility.csv` includes the 216 countries and territories with both a 1960
+  and a 2024 value. We excluded World Bank aggregates and the West Bank and
+  Gaza, which lacks an observation for one of the years. In 215 of the 216
+  pairs the latter value is smaller. South Korea went from 5.994 to 0.748
+  births per woman. `births.csv` retains the five earlier examples.
 - [Urban population share](https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS).
   `cities.csv` contains the world series for 1960–2024. The first value
   over 50% is 50.4155% in 2007, up from 49.8728% in 2006. The rural
@@ -46,7 +56,19 @@ US government data in the public domain. The server dated the file
 for the 146 complete years from 1880 through 2025. The maximum is
 1.28 °C above the 1951–80 mean, in 2024. December 2026 was missing.
 
-## Daylight
+## Earthquakes
+
+The [USGS earthquake catalogue](https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=1900-01-01&endtime=2027-01-01&minmagnitude=8&eventtype=earthquake&orderby=magnitude)
+is US government data in the public domain. The 1 January 2027 extract
+in `earthquakes.csv` retains origin time in UTC, latitude, longitude, magnitude
+and catalogue ID. We queried earthquakes of magnitude 8 or greater from
+1 January 1900 up to 1 January 2027. The 100 returned events span 1903–2025.
+Their coordinates trace the boundary of the Pacific. Five reached magnitude 9
+or greater, in 1952, 1960, 1964, 2004 and 2011. Sorting all magnitudes and
+averaging the 50th and 51st yields 8.135. The largest was 9.5 on 22 May 1960.
+The map and distribution identify each earthquake by its UTC date and minute.
+
+## Earlier daylight example
 
 [Natural Earth populated places](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_populated_places_simple.geojson),
 public domain, snapshot of 1 January 2027. `latitude.csv` keeps the latitudes
