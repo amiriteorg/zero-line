@@ -1,3 +1,4 @@
+import {makeGIF} from './gif.js';
 import {storyData} from '../story/publish.js';
 import {vector} from '../motion/svg.js';
 import {pdf} from '../pictures.js';
@@ -12,6 +13,7 @@ export function filmEditor({project,save,desk}){
   const canvas=$('#film-preview');
   const size=$('#film-size');
   const slider=$('#film-frame');
+  const gif=$('#gif');
   const make=$('#film-make');
   const file=$('#film-file');
   const status=$('#film-status');
@@ -70,9 +72,26 @@ export function filmEditor({project,save,desk}){
     canvas.width=0;
     $('#quick-export').focus();
   };
+  gif.onclick=async()=>{
+    const {signal}=job;
+    size.disabled=make.disabled=gif.disabled=true;
+    close.textContent='Cancel';
+    try{
+      const data=await makeGIF(film,signal,(i,n)=>status.textContent='GIF · '+i+' of '+n+' frames');
+      if(!signal.aborted){
+        save('zero-line.gif',data,'image/gif');
+        status.textContent='GIF · '+(data.length/1e6).toFixed(2)+' MB';
+      }
+    }catch(error){
+      if(!signal.aborted) status.textContent=error.message;
+    }finally{
+      size.disabled=make.disabled=gif.disabled=false;
+      close.textContent='Close';
+    }
+  };
   make.onclick=async()=>{
     const {signal}=job;
-    size.disabled=make.disabled=true;
+    size.disabled=make.disabled=gif.disabled=true;
     close.textContent='Cancel';
     try{
       for(const option of options){
@@ -94,7 +113,7 @@ export function filmEditor({project,save,desk}){
       }
       status.textContent=unavailable;
     }finally{
-      size.disabled=make.disabled=false;
+      size.disabled=make.disabled=gif.disabled=false;
       close.textContent='Close';
     }
   };

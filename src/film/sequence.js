@@ -83,7 +83,7 @@ function compose(step,n){
   const progress=end>move?clamp((n-move)/(end-move)):1;
   const time=timeAt(path,progress);
   const phase=state.continuous?n/fps*.32:0;
-  const reveal=state.continuous&&plan.data.years.length===1&&['distribution','waterfall','places','pyramid'].includes(plan.data.kind);
+  const reveal=state.continuous&&plan.data.years.length===1&&['distribution','waterfall','places','pyramid','globe','locator','seats','pie','ring','cycle','radial'].includes(plan.data.kind);
   const grow=reveal?1-(1-clamp(n/(2*fps)))**3:1;
   const current=frame(plan,w,h,{...state,time,phase,grow});
   if(current.h>h||current.pages>1) throw Error('Choose a taller frame or fewer rows.');
