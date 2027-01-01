@@ -16,6 +16,7 @@ try{
     if(kind) await p.choose('#kind',kind);
   }
   await paste('Country,Year,X,Y\nA,2000,1,2\nA,2002,2,4\nA,2003,4,8\nB,2000,3,6\nB,2003,1,2','Scatter plot');
+  check((await p.text('#import-report')).includes('Dots disappear'),'import explains missing scatter years');
   await p.type('#labelNames','B, A');
   await p.click('#connect');
   await p.click('#equality');

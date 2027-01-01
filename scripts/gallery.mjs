@@ -1,3 +1,4 @@
+import {exhibits} from './exhibits.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {build} from 'esbuild';
@@ -60,11 +61,14 @@ const html=`<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
 <title>Gallery · Zero Line</title><style>${fonts}\n${css}</style></head>
-<body><nav><div class="brand">Zero Line <span>Gallery</span></div><button id="theme">Night</button><a id="editor" href="index.html">Open editor ↗</a></nav>
+<body><nav><div class="brand">Zero Line <a class="more" href="atlas.html">10–15 →</a></div><button id="theme">Night</button><a id="editor" href="index.html">Open editor ↗</a></nav>
 <main>${sections[0]}
 <script>${code.outputFiles[0].text.replaceAll('</script','<\\/script')}</script>
 ${sections.slice(1).join('\n')}</main></body></html>`;
 const bytes=Buffer.byteLength(html);
 assert.ok(bytes<2000000,bytes);
+const second=await exhibits();
+assert.ok(bytes+second<4000000,bytes+second);
+console.log('Six more exhibits, '+second+' bytes');
 writeFileSync('examples/gallery.html',html);
 console.log(collection.length+' exhibits, '+seen.size+' distinct chart types, '+bytes+' bytes');

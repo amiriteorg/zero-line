@@ -1,4 +1,5 @@
 import {readGPX} from './atlas/gpx.js';
+import {moreProject,expand} from './gallery/more.js';
 import {galleryProject} from './gallery/project.js';
 import {filmEditor} from './film/editor.js';
 import {storyEditor} from './story/editor.js';
@@ -199,6 +200,13 @@ function renderPreview(){
   active=null;
   const moving=live(project.options);
   const plan=moving&&prepare({...project,features:borders(project.options,project.table)});
+  $('#scatter-gaps')?.remove();
+  if(plan?.data.kind==='scatter'&&plan.data.years.length>1){
+    const note=document.createElement('span');
+    note.id='scatter-gaps';
+    note.textContent=' Dots disappear in missing years. Trails stop at the gap.';
+    $('#import-report').append(note);
+  }
   const map=project.options.kind==='map';
   const empty=moving&&!plan||map&&(moving?!plan?.map?.shapes.some(s=>s.index>=0):!match(borders(project.options,project.table),project.table.rows,project.options).values.size);
   for(const id of ['svg','png','pdf','html']) $('#'+id).disabled=empty;
@@ -472,7 +480,24 @@ document.body.classList.add('studio');
 const saved=recover();
 const [,slug,step,mode,focus]=location.hash.match(/^#example=([a-z]+),([01]),(night|paper)(?:&focus=(\d+))?$/)||[];
 const entry=GALLERY.find(item=>item.id===slug);
-if(entry?.steps[step]){
+const exhibit=location.hash.match(/^#more=([a-z]+),(paper|night),([a-zA-Z0-9+/=]+)$/);
+if(exhibit){
+  const [,key,mode,encoded]=exhibit;
+  window.history.replaceState(null,'',location.pathname+location.search);
+  expand(encoded).then(text=>{
+    const incoming=moreProject(key,text,mode==='night');
+    if(saved) history.push(JSON.stringify(saved));
+    browsing=true;
+    dark=incoming.options.night;
+    theme();
+    openProject(incoming);
+    $('#storage-status').textContent='Gallery example. Your first edit saves it in this browser.';
+  }).catch(error=>{
+    if(saved) openProject(saved,true);
+    else example('wind-and-solar-by-year.csv');
+    message(error.message);
+  }).finally(()=>document.body.classList.add('ready'));
+}else if(entry?.steps[step]){
   if(saved){
     history.push(JSON.stringify(saved));
     $('#undo').disabled=false;
@@ -493,4 +518,4 @@ else{
   setSize(0);
   example('wind-and-solar-by-year.csv');
 }
-document.body.classList.add("ready");
+if(!exhibit) document.body.classList.add("ready");

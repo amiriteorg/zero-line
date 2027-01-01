@@ -60,7 +60,31 @@ function paths(f,i,x,y,base,small=false){
   return {i,name:s.name,value:f.format(amount,s.unit,s.digits,false,s.format??null),ideal:py,px,stroke,lit};
 }
 
+function hairline(f){
+  f.noBaseline=true;
+  const s=f.data.series[0];
+  const values=s.values;
+  const high=Math.max(...values);
+  const low=Math.min(...values);
+  const line=[];
+  const j=values.indexOf(high);
+  for(const [i,v] of values.entries()){
+    if(i>f.grow*(values.length-1)) break;
+    const x=mix(f.left,f.right,i/(values.length-1));
+    const y=mix(f.bottom,f.top+22,(v-low)/(high-low||1));
+    line.push([x,y]);
+    f.target(x,y,0,s.name,v,{sourceRow:i});
+  }
+  f.shape(line,f.c.blue,1.7,1,null,{role:'hairline'});
+  if(line[j]){
+    f.dot(...line[j],4,f.c.blue,1,{role:'peak'});
+    f.text(f.format(high),line[j][0],line[j][1]-16,13,f.c.ink,'middle',{mono:true});
+  }
+  f.text('January',f.left,f.bottom+16,12,f.c.quiet);
+  f.text('December',f.right,f.bottom+16,12,f.c.quiet,'end');
+}
 export function lines(f){
+  if(f.plan.project.options.thin&&f.data.series.length===1) return hairline(f);
   const {c,data,plan,phone,grow}=f;
   // Reserve the widest endpoint, so neither the plot nor the label moves
   // sideways when playback reaches a longer number.

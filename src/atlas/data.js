@@ -1,3 +1,4 @@
+import {threads} from './threads.js';
 import {towns} from '../motion/towns.js';
 import {route,vector} from './sphere.js';
 
@@ -13,10 +14,12 @@ export function locate(text){
 }
 
 export function records({columns,rows},options){
+  if(options.kind==='globe'&&columns.map(c=>c.name).join()==='Storm,Year,Wind,Path') return threads({columns,rows},options.kind);
   const find=re=>columns.findIndex(c=>re.test(c.name));
   const lat=find(/^(latitude|lat)$/i),lon=find(/^(longitude|lon|lng)$/i);
   const time=find(/^(time|year|timestamp)$/i);
   const links=/^from$/i.test(columns[0].name)&&/^to$/i.test(columns[1].name);
+  const origin=find(/^origin$/i),destination=find(/^destination$/i);
   const tracks=time>0&&lat>0&&lon>0;
   const country=find(/^country$/i);
   const col=columns.findIndex((c,i)=>i>Number(links)&&![lat,lon,time].includes(i)&&c.type==='number');
@@ -27,9 +30,9 @@ export function records({columns,rows},options){
   for(const [i,row] of rows.entries()){
     const name=String(row[0]);
     if(hidden.has(name.toLowerCase())||links&&hidden.has(String(row[1]).toLowerCase())) continue;
-    const coords=lat>=0&&lon>=0?[row[lon],row[lat]]:locate(name);
+    const coords=lat>=0&&lon>=0?[row[lon],row[lat]]:locate(row[origin]||name);
     if(!coords?.every(Number.isFinite)||Math.abs(coords[0])>180||Math.abs(coords[1])>90) return;
-    const to=links?locate(row[1]):null;
+    const to=links?locate(row[destination]||row[1]):null;
     if(links&&!to) return;
     const value=col<0?1:row[col];
     if(!Number.isFinite(value)) return;

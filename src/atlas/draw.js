@@ -1,3 +1,4 @@
+import {weave} from './threads.js';
 import {camera,vector,wrap,destination,sun,horizon} from './sphere.js';
 import {land,polygon} from './land.js';
 import {width} from '../motion/scene.js';
@@ -11,13 +12,13 @@ function projection(f){
   const {home}=f.plan.atlas;
   const o=f.plan.project.options;
   const globe=f.data.kind==='globe';
-  const centre=f.state.rotation||[home[0]+(1-f.grow)*70,home[1]];
+  const centre=f.state.rotation||[home[0]+(globe?(1-f.grow)*70:0),home[1]];
   const view=camera(centre);
   const x=f.w/2,y=(f.top+f.bottom)/2;
   const r=Math.max(2,Math.min(f.right-f.left,f.bottom-f.top)/2-5);
   const pixel=([a,b])=>[x+a*r,y+b*r];
   const zoom=Math.max(1,Math.min(36,+o.zoom||1));
-  const period=Math.min(f.right-f.left,(f.bottom-f.top)*2)*zoom;
+  const period=o.fitRoutes?Math.min((f.right-f.left)*13,(f.bottom-f.top)*16):Math.min(f.right-f.left,(f.bottom-f.top)*2)*zoom;
   const cos=zoom===1?1:Math.max(.2,Math.cos(centre[1]*rad));
   const flat=([lon,lat])=>[x+wrap(lon-centre[0])*period/360,y+(centre[1]-lat)*period/(360*cos)];
   const box=[Math.max(f.left,x-period/2),Math.max(f.top,flat([0,90])[1]),
@@ -145,6 +146,7 @@ export function atlas(f){
   const m=projection(f);
   f.rotation=m.centre;
   base(f,m);
+  if(data.threads) return weave(f,m);
   const negative=f.night?'#ff9866':'#b4481d';
   if(signed){
     f.dot(f.left+5,f.top-9,4,f.night?'#78d9ff':c.blue);
@@ -183,10 +185,15 @@ export function atlas(f){
       const p=m.project(s.coords);
       if(m.inside(p)) f.target(...m.screen(p),i,s.name,v);
     }else if(s.to){
-      trace(f,m,s.arc,colour,1+5*ratio,'route',.88,o.straight?0:Math.min(15,m.r*.06));
+      const arc=m.globe||f.grow===1?s.arc:s.arc.slice(0,1+Math.floor(f.grow*(s.arc.length-1)));
+      trace(f,m,arc,colour,1+5*ratio,'route',.88,o.straight?0:Math.min(15,m.r*.06));
       mark(s.coords,s.name,i,3,colour,v);
       mark(s.to,s.end,i,3,colour,v);
     }else mark(s.coords,s.name,i,Math.max(1,Math.sqrt(ratio)*Math.min(17,m.r*.08)),colour,v);
   }
-  if(o.mapNames!==false&&!m.moving) labels(f,[...places.values()]);
+  if(o.mapNames!==false&&!m.moving){
+    const pins=[...places.values()];
+    if(o.fitRoutes) pins.sort((a,b)=>Number(b.name==='Italy')-Number(a.name==='Italy'));
+    labels(f,pins);
+  }
 }

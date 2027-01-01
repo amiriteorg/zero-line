@@ -14,7 +14,7 @@ export function parts(f){
   const seats=data.kind==='seats';
   const columns=phone?2:3;
   const rows=Math.ceil(data.series.length/columns);
-  const step=(f.right-f.left)/columns;
+  const step=Math.min(226,(f.right-f.left)/columns);
   const edge=f.bottom-rows*23-12;
   const x=f.w/2;
   const radius=Math.max(1,Math.min((f.right-f.left)*.48,(edge-f.top)/(seats?1.26:2)));
@@ -35,7 +35,11 @@ export function parts(f){
     }
     positions.sort((p,q)=>p.a-q.a||p.r-q.r);
     const majority=Math.floor(data.total/2)+1;
-    const a=positions[majority-1].a;
+    const a=0;
+    for(const [i,p] of positions.entries()){
+      // Split the central aisle between the last minority seat and the majority.
+      p.a=p.a*.957+(i<majority-1?-.033:.033);
+    }
     f.shape([polar(x,y,radius*.32,a),polar(x,y,radius*1.04,a)],c.ink,1.3,1,null,{role:'majority'});
     f.text('Majority '+majority,x,y+12,13,c.ink,'middle',{weight:600});
     f.text(data.total,x,y-Math.min(28,radius*.14),Math.min(29,radius*.16),c.ink,'middle',{weight:640});
@@ -45,7 +49,7 @@ export function parts(f){
     const v=s.values[0],ink=palette[i%palette.length];
     const record=[i];
     if(seats){
-      const size=radius*.54/Math.sqrt(data.total);
+      const size=radius*.415/Math.sqrt(data.total);
       for(let j=0;j<v;j++){
         const {r,a}=positions[n+j];
         const p=polar(x,y,r,a);
@@ -59,12 +63,12 @@ export function parts(f){
       f.target(...polar(x,y,(radius+inner)/2,(a+b)/2),i,s.name,v);
     }
     n+=v;
-    const l=f.left+i%columns*step;
+    const l=x-columns*step/2+i%columns*step;
     const top=edge+21+Math.floor(i/columns)*23;
     const text=short(s.name,step-70,12);
     f.rect(l,top-5,10,10,ink);
     f.text(text,l+15,top,12,c.ink,'start',{role:'name'});
-    f.text(f.format(v),l+step-8,top,12,c.ink,'end',{mono:true,role:'value'});
+    f.text(f.format(v),l+step-17,top,12,c.ink,'end',{mono:true,role:'value'});
   }
 }
 

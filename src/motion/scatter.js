@@ -17,12 +17,15 @@ export function scatter(f){
   f.bottom-=30;
   const right=f.right-radius;
   const {left,y}=grid(f,plan.scale,right);
-  const x=position(data.xScale,left+radius,right);
+  const log=plan.project.options.logIncome&&data.series.every(s=>s.points.every(p=>!p||p[0]>0));
+  const x=log?v=>mix(left+radius,right,(Math.log10(v)-2)/3.5):position(data.xScale,left+radius,right);
   f.baseline=left;
   const plot=v=>mix(f.bottom,y(v),grow);
   f.text(short(b.name,f.right-f.left,size),f.left,f.top-25,size,c.quiet);
-  f.text(short(a.name,f.right-f.left,size),f.right,f.bottom+43,size,c.quiet,'end');
-  numericLabels({...f,data:{unit:a.name.includes('%')?'%':''}},data.xScale,left+radius,right);
+  f.text(short(a.name+(log?' · log scale':''),f.right-f.left,size),f.right,f.bottom+43,size,c.quiet,'end');
+  if(log){
+    for(const n of [100,1000,10000,100000]) f.text(n.toLocaleString('en-US'),x(n),f.bottom+19,11,c.quiet,'middle',{mono:true});
+  }else numericLabels({...f,data:{unit:a.name.includes('%')?'%':''}},data.xScale,left+radius,right);
   const options=plan.project.options;
   const pinned=new Set(String(options.labelNames||'').split(',').map(s=>s.trim()).filter(Boolean));
   guides(f,x,y);
@@ -31,7 +34,7 @@ export function scatter(f){
     const now=point(s,time);
     if(!now) continue;
     const [u,v,z]=now;
-    const r=radius*Math.sqrt(z/data.maxArea)*grow;
+    const r=(log?(pinned.has(s.name)?6:phone?2.3:3.7):radius)*Math.sqrt(z/data.maxArea)*grow;
     const px=x(u),py=plot(v);
     const value=f.format(u,a.name.includes('%')?'%':'',a.digits)+' · '+f.format(v,data.unit,b.digits);
     const trail=[];
@@ -68,9 +71,26 @@ export function scatter(f){
     const lit=priority(p)>0;
     f.dot(p.x,p.y,p.r,lit?c.blue:c.quiet,lit?1:f.state.focus==null?.69:.29,{role:'bubble',record:[p.i]});
   }
+  if(log&&time===f.end&&aPoint){
+    const s=data.series[aPoint.i];
+    const years=options.markYears||[];
+    for(const [i,year] of years.entries()){
+      const point=s.points[data.years.indexOf(year)];
+      if(!point) continue;
+      const px=x(point[0]),py=y(point[1]);
+      const tx=clamp(px+22,left+8,f.right-110);
+      const ty=py+(i?32:-14);
+      f.line(px,py,tx-3,ty,c.blue,1);
+      f.dot(px,py,4,c.blue,1,{role:'year-dot'});
+      f.text(year+' · '+point[1].toFixed(2),tx,ty,12,c.blue,'start',{halo:4,mono:true,role:'value'});
+    }
+    f.text(s.name,left+4,f.top+14,phone?13:16,c.ink,'start',{halo:4,role:'name'});
+    return;
+  }
   const labels=[];
   if(grow<.6) return;
   for(const p of largest.sort((a,b)=>priority(b)-priority(a))){
+    if(log&&!priority(p)) continue;
     if(!priority(p)&&labels.length>=(phone?6:11)) break;
     const lit=priority(p)>0;
     const value=compare?f.format(p.v,data.unit,b.digits):p.value;
