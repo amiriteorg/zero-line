@@ -53,6 +53,14 @@ test('year as background under an uninterrupted grid, and circular interpolation
 
 test('local extents and route framing survive narrow and wide exports',()=>{
   for(const w of [320,390,600,900,1440]){
+    const flights=draw(make(tables.flights,'globe'),w);
+    const near=new Set(marks(flights,'place').map(t=>t.label));
+    const pairs=tables.flights.split('\n').slice(1).map(row=>row.split(','));
+    const visible=pairs.filter(([a,b])=>near.has(a)&&near.has(b));
+    // Counting the routes at every pair of intersecting endpoint horizons
+    // gives an upper bound of 1,855,000 passengers for this table.
+    assert.equal(visible.reduce((sum,row)=>sum+Number(row[2]),0),1855000);
+    assert.equal(marks(flights,'arrowhead').length,5);
     for(const id of ['cities','danish','ride','refugees']){
       const items=draw(make(tables[id],'locator'),w);
       const points=marks(items,'marker');
