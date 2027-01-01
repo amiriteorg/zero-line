@@ -8,6 +8,8 @@ const {check,done}=checker('First impression, room for the plot and reader selec
 const chrome=(process.env.ZERO_LINE_BROWSER||'chrome')==='chrome';
 try{
   const p=await openPage(b,{url,width:1280,height:800});
+  await p.waitFor('document.documentElement.dataset.ready');
+  await p.eval('scrollTo(0,document.querySelector("#life").offsetTop-document.querySelector("nav").offsetHeight)');
   const first='document.querySelector("#life canvas")';
   const moving=()=>p.eval(`new Promise(resolve=>{
     const canvas=${first};
@@ -15,10 +17,10 @@ try{
     setTimeout(()=>resolve(canvas.toDataURL()!==before),300);
   })`);
   check(await moving(),'opening rank chart moves on its own');
-  await p.waitFor('document.querySelectorAll("section.mounted").length===9');
+  await p.waitFor('document.querySelectorAll("section.mounted").length===15');
   await p.eval('document.fonts.ready.then(()=>true)');
   if(await p.eval('document.documentElement.dataset.night==="true"')) await p.click('#theme');
-  const metrics=await p.eval(`[...document.querySelectorAll('section')].map(s=>{
+  const metrics=await p.eval(`[...document.querySelectorAll('section[data-names]')].map(s=>{
     const box=s.querySelector('canvas').getBoundingClientRect();
     const style=getComputedStyle(s);
     return [s.id,box.width,box.height,style.backgroundColor,style.getPropertyValue('--dark')];
@@ -71,7 +73,7 @@ try{
   if(chrome){
     await p.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     await p.goto(url);
-    await p.waitFor('document.querySelectorAll("section.mounted").length===9');
+    await p.waitFor('document.querySelectorAll("section.mounted").length===15');
     await p.eval('document.fonts.ready.then(()=>true)');
     await sleep(200);
     check(await p.eval('matchMedia("(prefers-reduced-motion: reduce)").matches')&&!await moving(),'reduced motion stays still');

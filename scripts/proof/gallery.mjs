@@ -24,7 +24,7 @@ try{
     });
     return {boxes,w:svg.viewBox.baseVal.width,h:svg.viewBox.baseVal.height};
   })`);
-  check(stills.length===12&&await page.eval('document.querySelectorAll("section").length===9&&document.body.scrollWidth<=320'),'nine examples and all twelve views work without scripts');
+  check(stills.length===12&&await page.eval('document.querySelectorAll("section").length===15&&document.querySelectorAll("section[data-names]").length===9&&document.body.scrollWidth<=320'),'nine examples and all twelve views work without scripts');
   for(const [i,{boxes,w,h}] of stills.entries()){
     const overlap=collisions(boxes,w,h);
     check(boxes.length&&!overlap.length,'print labels clear in view '+(i+1),JSON.stringify(overlap));
@@ -35,12 +35,13 @@ try{
     const height=width===320?800:width===390?844:width===768?1024:900;
     const p=await openPage(b,{url,width,height});
     await p.waitFor('document.documentElement.dataset.ready');
-    const first=await p.eval('Number(document.documentElement.dataset.ready)');
+    const first=await p.eval('Number(document.documentElement.dataset.first)');
     check(first<1000&&await p.eval('document.querySelector("canvas").getContext("2d").getImageData(0,0,1,1).data[3]===255'),width+' first chart drawn in under one second',Math.round(first)+' ms');
     if(width===390){
+      const start=await p.eval('document.querySelector("#life").offsetTop-document.querySelector("nav").offsetHeight');
       const offset=await p.eval('document.querySelector("#life").offsetHeight-document.querySelector("#life .stage").offsetHeight');
       const seek=async t=>{
-        await p.eval('scrollTo(0,'+Math.round(t*offset)+')');
+        await p.eval('scrollTo(0,'+Math.round(start+t*offset)+')');
         await sleep(120);
         return p.eval('document.querySelector("#life canvas").toDataURL()');
       };
@@ -57,8 +58,8 @@ try{
       await p.waitFor('document.querySelector("#life input").value==="1000"');
       check((await p.text('#life h2')).startsWith('Less than half'),'Next plays through to the comparison');
     }
-    await p.waitFor('document.querySelectorAll("section.mounted").length===9');
-    const ids=await p.eval('[...document.querySelectorAll("section")].map(s=>s.id)');
+    await p.waitFor('document.querySelectorAll("section.mounted").length===15');
+    const ids=await p.eval('[...document.querySelectorAll("section[data-names]")].map(s=>s.id)');
     for(const mode of ['paper','night']){
       if(await p.eval('document.documentElement.dataset.night')!==String(mode==='night')) await p.click('#theme');
       const prefix=root+width+'-'+mode+'-';
@@ -118,6 +119,8 @@ try{
   await editor.waitFor('document.documentElement.dataset.ready');
   // The link is already visible. Scrolling it to the centre would also
   // advance the story, changing which step the editor should open.
+  await editor.eval('scrollTo(0,document.querySelector("#life").offsetTop-document.querySelector("nav").offsetHeight)');
+  await sleep(180);
   const link=await editor.eval(`(()=>{
     const r=document.querySelector('#life .use').getBoundingClientRect();
     return [r.left+r.width/2,r.top+r.height/2];

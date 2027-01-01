@@ -3,20 +3,15 @@ import {prepare,frame} from '../motion/frame.js';
 import {paint} from '../motion/canvas.js';
 import {spin} from '../atlas/spin.js';
 
-const prefers=matchMedia('(prefers-color-scheme: dark)');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const path=location.protocol==='file:'&&location.pathname.endsWith('/examples/atlas.html')?'../dist/index.html':'index.html';
-document.querySelector('#editor').href=path;
-const button=document.querySelector('#theme');
-let night=prefers.matches;
-const exhibits=[];
 const earth=EARTH;
 
-async function mount(section){
-  const key=section.id;
+export async function mountAtlas(section,path,isNight){
+  const key=section.dataset.key;
+  let night=isNight();
   const get=s=>section.querySelector(s);
   const packed=get('script').textContent;
-  const project=moreProject(key,await expand(packed),night);
+  const project=moreProject(key,await expand(packed,key==='storms'),night);
   if(['globe','locator'].includes(project.options.kind)) project.features=earth;
   const plan=prepare(project);
   const end=plan.data.years.length-1;
@@ -37,6 +32,7 @@ async function mount(section){
     const f=frame(plan,w,h,state);
     paint(canvas.getContext('2d'),f,scale);
     bar.value=Math.round(t*1000);
+    bar.style.setProperty('--progress',t*100+'%');
     const label=end?f.when:Math.round(t*100)+'%';
     get('output').textContent=label;
     bar.setAttribute('aria-valuetext',label);
@@ -51,7 +47,7 @@ async function mount(section){
     const from=position===1?0:position;
     const now=performance.now();
     function step(time){
-      const t=Math.min(1,from+Math.max(0,time-now)/(end?8200:1850));
+      const t=Math.min(1,from+Math.max(0,time-now)/(end?8200:key==='seats'?3600:1850));
       request=t<1?requestAnimationFrame(step):0;
       if(key!=='storms'||Math.floor(t*end)!==Math.floor(position*end)||t===1) draw(t);
     }
@@ -80,13 +76,14 @@ async function mount(section){
   };
   bar.onchange=()=>draw(end?Math.round(position*end)/end:position);
   function refresh(){
+    night=isNight();
     const css=getComputedStyle(section);
     for(const name of ['page','ink','quiet','hair','blue']) colours[name]=css.getPropertyValue('--'+name).trim();
     get('.use').href=path+'#more='+key+','+(night?'night':'paper')+','+packed;
     if(reduce.matches) stop();
     draw(reduce.matches?1:position);
   }
-  exhibits.push(refresh);
+
   refresh();
   new IntersectionObserver(([entry])=>{
     visible=entry.intersectionRatio>.55;
@@ -99,30 +96,5 @@ async function mount(section){
     }
   },{threshold:[0,.55]}).observe(section);
   section.classList.add('mounted');
+  return refresh;
 }
-
-function refresh(){
-  document.documentElement.dataset.night=night;
-  button.textContent=night?'Paper':'Night';
-  exhibits.forEach(fn=>fn());
-}
-button.onclick=()=>{
-  night=!night;
-  refresh();
-};
-prefers.onchange=()=>{
-  night=prefers.matches;
-  refresh();
-};
-reduce.onchange=refresh;
-addEventListener('resize',refresh);
-refresh();
-async function open(){
-  await document.fonts.ready;
-  for(const section of document.querySelectorAll('section')){
-    await mount(section);
-    await new Promise(resolve=>requestAnimationFrame(resolve));
-  }
-  document.documentElement.dataset.ready='true';
-}
-open();

@@ -1,3 +1,4 @@
+import {mountAtlas} from './atlas.js';
 import {gallerySteps} from './project.js';
 import {journey} from '../story/travel.js';
 import {paint} from '../motion/canvas.js';
@@ -187,6 +188,10 @@ function exhibit(section,entry){
       manual=false;
       return;
     }
+    if(!seen&&entry.id==='life'&&box.top<=innerHeight*.15){
+      seen=true;
+      introduce();
+    }
     if(story&&!manual){
       const runway=box.height-find('.stage').offsetHeight;
       if(runway<8) return;
@@ -204,7 +209,8 @@ function exhibit(section,entry){
 }
 
 // Leave each static SVG in place until the interactive version is ready.
-const sections=document.getElementsByTagName('section');
+const sections=document.querySelectorAll('section[data-names]');
+const maps=[];
 const exhibits=[];
 function mount(i){
   const section=sections[i];
@@ -213,12 +219,13 @@ function mount(i){
   exhibits.push(chart);
   chart.resize();
   chart.scroll();
-  chart.introduce();
+
 }
 function resize(){
   document.documentElement.dataset.night=night;
   theme.textContent=night?'Paper':'Night';
   for(const item of exhibits) item.resize();
+  for(const refresh of maps) refresh();
 }
 let pending;
 function scroll(){
@@ -233,20 +240,24 @@ dark.onchange=()=>{
   night=dark.matches;
   resize();
 };
-reduce.onchange=()=>exhibits.forEach(item=>item.reduce());
+reduce.onchange=()=>{
+  exhibits.forEach(item=>item.reduce());
+  resize();
+};
 addEventListener('resize',resize);
 addEventListener('scroll',()=>{
   if(!pending) pending=requestAnimationFrame(scroll);
 },{passive:true});
 document.documentElement.classList.add('live');
 resize();
-mount(0);
-document.documentElement.dataset.ready=performance.now();
-// The first chart runs as soon as its section has arrived. Wait for the
-// remaining markup and a paint before parsing the other tables.
-addEventListener('DOMContentLoaded',()=>{
-  document.fonts.ready.then(resize);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    for(let i=1;i<sections.length;i++) mount(i);
-  }));
-});
+async function open(){
+  await document.fonts.ready;
+  for(const section of document.querySelectorAll('.atlas')){
+    maps.push(await mountAtlas(section,path,()=>night));
+    if(section.id==='storms') document.documentElement.dataset.first=performance.now();
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+  }
+  for(let i=0;i<sections.length;i++) mount(i);
+  document.documentElement.dataset.ready='true';
+}
+open();

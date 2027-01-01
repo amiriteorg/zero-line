@@ -19,7 +19,7 @@ const browser=await startBrowser();
 try{
   for(const [width,height] of [[320,800],[1440,900]]){
     const p=await openPage(browser,{url:pathToFileURL('dist/gallery.html').href,width,height});
-    await p.waitFor('document.querySelectorAll("section.mounted").length===9');
+    await p.waitFor('document.querySelectorAll("section.mounted").length===15');
     await p.eval('document.fonts.ready.then(()=>true)');
     for(const [id,views] of Object.entries(expected)){
       for(const [index,labels] of views.entries()){

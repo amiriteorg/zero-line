@@ -5,7 +5,7 @@ const {check,done}=checker('Turning all storm tracks in Chrome');
 const b=await startBrowser();
 try{
  for(const width of [1280,390]){
-   const q=await openPage(b,{url:pathToFileURL('dist/atlas.html').href,width,height:width===390?844:800});
+   const q=await openPage(b,{url:pathToFileURL('dist/gallery.html').href,width,height:width===390?844:800});
    await q.waitFor('document.documentElement.dataset.ready');
    await q.eval("const bar=document.querySelector('#storms input');bar.value=1000;bar.dispatchEvent(new Event('input'))");
    if(width===390) await q.send('Emulation.setCPUThrottlingRate',{rate:4});
