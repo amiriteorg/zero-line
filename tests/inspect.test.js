@@ -27,3 +27,11 @@ test('a series colour too pale for the page leaves the title legible',()=>{
   assert.ok(!f.items.some(t=>t.role==='title-key'));
   assert.ok(f.items.some(t=>t.role==='title'&&t.label===project.title));
 });
+
+test('subtitle and note links stay on their own text in the exported SVG',()=>{
+  const options={...project.options,introURL:'https://example.org/about',noteURL:'https://example.org/notes'};
+  const f=frame(prepare({...project,options,footnote:'Preliminary counts'}),800,600,{still:true});
+  const svg=vector(f);
+  assert.match(svg,/<a href="https:\/\/example\.org\/about"><text class="intro"[^>]*>The latest results<\/text><\/a>/);
+  assert.match(svg,/<a href="https:\/\/example\.org\/notes"><text class="credit"[^>]*>Preliminary counts<\/text><\/a>/);
+});
