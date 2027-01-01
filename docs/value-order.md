@@ -34,7 +34,7 @@ also decodes the forty country traces using the printed zero and top ticks.
 | Pie | A part is its angle out of one full turn. Slice position is categorical. |
 | Ring | Compare angles or lengths along the same radius. Rounding can affect the sum of labels. |
 | Lights | Count lights for shares to one part in a thousand. Rounding can produce ties. |
-| Map of places | Symbol area gives amount. Closely spaced magnitudes can look identical. |
+| Map of places | Symbol area gives amount unless the key names a threshold. The earthquake map uses two sizes for the groups below and above its cutoff. |
 | Map of a place | Size encodes magnitude and colour distinguishes signs. Geography determines position. |
 | Globe | Route width represents volume. The horizon can hide destinations, so a route list accompanies the view. |
 | Map | Colour encodes the measure. Region area is geographic. |

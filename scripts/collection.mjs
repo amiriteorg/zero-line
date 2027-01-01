@@ -39,7 +39,7 @@ export const collection=[
   ]},
   {id:'quakes',topic:'Earthquakes',source:'USGS · Public domain · 1 Jan 2027',steps:[
     step('places','The biggest quakes trace the Pacific rim','100 earthquakes of magnitude 8 or greater, 1900–2025. Each dot marks an epicentre.',
-      csv('Event,Latitude,Longitude,Magnitude',earthquakes),{decimals:2,pacific:true}),
+      csv('Event,Latitude,Longitude,Magnitude',earthquakes),{decimals:2,pacific:true,highlightFrom:9}),
     step('distribution','Only five reached magnitude 9','The same 100 earthquakes, grouped by magnitude. Each dot is one earthquake.',
       csv('Event,Magnitude',earthquakes.map(([event,,,mag])=>[event,mag])),{decimals:2,binWidth:.1,highlightFrom:9})
   ]},

@@ -150,3 +150,22 @@ test('all named subjects in the headlines are labelled in the drawings',()=>{
     }
   }
 });
+
+test('the same five epicentres stand out on the Pacific map and in the bins',()=>{
+  const values=file('earthquakes').map(row=>Number(row[3]));
+  const expected=values.flatMap((v,i)=>v>=9?[i]:[]);
+  assert.equal(expected.length,5);
+  for(const [i,role] of ['place-dot','sample'].entries()){
+    const f=frame(prepare(find('quakes',i)),390,470,{story:true,still:true});
+    const marks=f.items.filter(t=>t.role===role);
+    assert.equal(marks.length,100);
+    const lit=marks.filter(t=>t.fill===f.c.blue);
+    assert.deepEqual(lit.map(t=>t.record[0]).sort(),expected.sort());
+    if(i===0){
+      assert.ok(!f.items.some(t=>t.label?.includes('Circle area')));
+      assert.ok(f.items.some(t=>t.label?.includes('9 or higher')));
+      assert.equal(new Set(marks.map(t=>t.r)).size,2);
+      assert.ok(lit.every(t=>t.r>marks.find(m=>m.fill!==f.c.blue).r));
+    }
+  }
+});
