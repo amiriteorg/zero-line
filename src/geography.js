@@ -1,6 +1,6 @@
 import {match,nameOf} from './map.js';
 const builtIn=BORDERS;
-export const borders=o=>o.kind!=='map'?undefined:o.region==='custom'?o.geo:builtIn[o.region||'europe'];
+export const borders=o=>o.kind==='places'?builtIn.world:o.kind!=='map'?undefined:o.region==='custom'?o.geo:builtIn[o.region||'europe'];
 
 function distance(a,b){
   const prev=Array.from({length:b.length+1},(_,i)=>i);

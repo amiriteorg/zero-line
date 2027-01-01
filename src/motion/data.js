@@ -1,6 +1,10 @@
 // Plans retain the source order. The screen, print and film renderers have
 // no separate data interpretation, sorting or interpolation rules.
+import {year,seriesTable} from './years.js';
+import {unit} from '../unit-names.js';
+import {special,specialData} from './special.js';
 export const kinds={
+  ...special,
   climb:'Two or more years, with a nonnegative series for each name.',
   zero:'Two or more years and a measurement per name. Gaps leave a dot out.',
   stream:'Years and two or more nonnegative parts with a positive total each year.',
@@ -12,7 +16,7 @@ export const isMotion=kind=>Object.hasOwn(kinds,kind);
 export const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v));
 export const mix=(a,b,t)=>a+(b-a)*t;
 export const sum=values=>values.reduce((a,b)=>a+b,0);
-export const year=v=>/^\d{4}$/.test(String(v));
+export {year,seriesTable,categoryAxis} from './years.js';
 export const moving=options=>options.live===true||isMotion(options.kind);
 const numeric=c=>c.type==='number'||c.type==='percent';
 
@@ -32,60 +36,6 @@ export function apportion(parts){
   const left=1000-sum(counts);
   for(let i=0;i<left;i++) counts[order[i]]++;
   return counts;
-}
-
-const weekdays=[
-  'monday tuesday wednesday thursday friday saturday sunday',
-  'mandag tirsdag onsdag torsdag fredag lørdag søndag',
-  'montag dienstag mittwoch donnerstag freitag samstag sonntag',
-  'lundi mardi mercredi jeudi vendredi samedi dimanche',
-  'lunes martes miércoles jueves viernes sábado domingo'
-].map(list=>list.split(' '));
-
-// A heading describes the dimension. The observations tell us whether
-// connecting neighbouring points would join one ordered sequence.
-export function categoryAxis(first,rows){
-  if(first.period==='monthName'||first.type==='date') return true;
-  const heading=first.name.trim().toLowerCase();
-  const labels=rows.map(r=>String(r[0]).trim().toLowerCase());
-  const increasing=values=>values.every((n,i)=>n>=0&&(!i||n>values[i-1]));
-  if(/^(weekday|day of week|ugedag|wochentag|jour|día)$/.test(heading)){
-    return weekdays.some(days=>increasing(labels.map(s=>days.indexOf(s))));
-  }
-  if(/^(quarter|kvartal|quartal|trimestre)$/.test(heading)){
-    return increasing(labels.map(s=>Number(s.match(/^[qt]?([1-4])$/)?.[1])));
-  }
-  if(!/^(age|age group|alder|alter|âge|edad|size|størrelse|größe|taille|tamaño)$/.test(heading)) return false;
-  const sizes=['xxs','xs','s','m','l','xl','xxl','xxxl'];
-  if(increasing(labels.map(s=>sizes.indexOf(s)))) return true;
-  let previous=-Infinity;
-  for(const label of labels){
-    const band=label.match(/^(\d+(?:\.\d+)?)(?:\s*[-–—]\s*(\d+(?:\.\d+)?)|(\+))?$/);
-    if(!band||+band[1]<=previous) return false;
-    previous=band[3]?Infinity:Number(band[2]??band[1]);
-    if(previous<+band[1]) return false;
-  }
-  return true;
-}
-
-export function seriesTable({rows,columns}){
-  const fields=columns.map((_,i)=>i).filter(i=>i&&numeric(columns[i]));
-  const wide=fields.filter(i=>year(columns[i].name)).sort((a,b)=>columns[a].name-columns[b].name);
-  if(categoryAxis(columns[0],rows)) return;
-  if(wide.length>=2&&!rows.every(r=>year(r[0]))){
-    return {
-      years:wide.map(i=>+columns[i].name),
-      series:rows.map(r=>({name:String(r[0]),values:wide.map(i=>r[i])})),
-      measure:columns[wide[0]]
-    };
-  }
-  if(!fields.length||!rows.every(r=>year(r[0]))) return;
-  const sorted=rows.slice().sort((a,b)=>a[0]-b[0]);
-  return {
-    years:sorted.map(r=>+r[0]),
-    series:fields.map(i=>({name:columns[i].name,values:sorted.map(r=>r[i])})),
-    measure:columns[fields[0]]
-  };
 }
 
 function flowTable({rows,columns}){
@@ -116,6 +66,13 @@ function flowTable({rows,columns}){
 export function motionData({table,options}){
   const {kind}=options;
   if(!isMotion(kind)) return;
+  if(Object.hasOwn(special,kind)){
+    const data=specialData(table,kind);
+    if(!data) return;
+    const c=data.measure;
+    const percent=kind!=='rank'&&(options.percent||c.type==='percent');
+    return {...data,kind,unit:unit(c)||(percent?'%':'')};
+  }
   const data=kind==='flow'?flowTable(table):seriesTable(table);
   if(!data) return;
   const {years,series,measure}=data;

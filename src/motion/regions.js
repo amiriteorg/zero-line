@@ -55,13 +55,14 @@ export function geographic(plan){
   return {bounds,shapes,europe,limits:breaks(options,series.flatMap(s=>s.values))};
 }
 
-function pixels(model,left,top,w,h){
+export function pixels(model,left,top,w,h){
   const key=[left,top,w,h].join();
   if(model.key===key) return model.pixels;
   const [l,t,r,b]=model.bounds;
   const scale=Math.min(w/(r-l),h/(b-t));
   const dx=left+(w-(r-l)*scale)/2;
   const dy=top+(h-(b-t)*scale)/2;
+  model.point=([x,y])=>[dx+(x-l)*scale,dy+(y-t)*scale];
   model.key=key;
   model.pixels=model.shapes.map(shape=>{
     const rings=shape.rings.map(r=>r.map(([x,y])=>[dx+(x-l)*scale,dy+(y-t)*scale]));

@@ -1,3 +1,4 @@
+import {titles} from './motion/special.js';
 import {kinds,choices,isMotion,moving,seriesTable,year} from './motion/data.js';
 import {tableOptions} from './table-options.js';
 import {range} from './intervals.js';
@@ -43,7 +44,7 @@ export function controls(project,update){
   const compatible=choices(table);
   group.replaceChildren();
   for(const name of compatible){
-    group.append(new Option(name[0].toUpperCase()+name.slice(1),name));
+    group.append(new Option(titles[name]||name[0].toUpperCase()+name.slice(1),name));
   }
   group.hidden=!compatible.length&&!isMotion(o.kind);
   document.querySelector('#publication-theme').hidden=isMotion(o.kind);

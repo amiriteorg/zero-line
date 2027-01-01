@@ -1,3 +1,4 @@
+import {recommend} from './motion/special.js';
 import {categoryAxis} from './motion/data.js';
 import {horizontal} from './time.js';
 import {cellUnit,namedUnit,unit,unitKey} from './unit-names.js';
@@ -54,6 +55,8 @@ export function scalePolicy(table){
 }
 
 export function suggestion(table,policy=scalePolicy(table)){
+  const match=recommend(table);
+  if(match) return match;
   const {time,wide,units,apart,fields}=policy;
   if(!time&&(units||apart)){
     const pair=fields.length===2&&table.rows.some(row=>fields.every(c=>Number.isFinite(row[table.columns.indexOf(c)])));

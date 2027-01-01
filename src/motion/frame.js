@@ -1,3 +1,5 @@
+import {places,pyramid} from './population.js';
+import {distribution,rank,waterfall} from './comparisons.js';
 import {range} from '../intervals.js';
 import {geographic,regions} from './regions.js';
 import {table} from './table.js';
@@ -15,7 +17,7 @@ import {stream} from './stream.js';
 import {lights,transfers} from './lights.js';
 import {flow} from './flow.js';
 
-const charts={climb,zero,stream,lights,flow,lines,area:lines,small,bars:ranks,grouped:ranks,arrows:ranks,dots:ranks,
+const charts={distribution,rank,waterfall,pyramid,places,climb,zero,stream,lights,flow,lines,area:lines,small,bars:ranks,grouped:ranks,arrows:ranks,dots:ranks,
   columns,clusters:columns,vertical:columns,stacked:columns,scatter,table,map:regions};
 const fuels=['Coal','Gas','Other fossil','Nuclear','Hydro','Other renewables','Bioenergy','Solar','Wind'];
 export function prepare(project){
@@ -39,8 +41,9 @@ export function prepare(project){
   const delta=/change|difference|growth|gain|loss|net|ændring|forskel|udvikling|ændret|vækst|variation|delta|Δ/i.test(data.measure.name);
   const magnitude=i=>Math.abs(changes?change(i):data.series[i].values?.at(-1));
   const lead=changes||delta?indices.slice().sort((a,b)=>magnitude(b)-magnitude(a))[0]:order.at(-1);
-  const focus=chosen>=0?chosen:lead;
+  const focus=chosen>=0?chosen:data.kind==='rank'?order[0]:lead;
   const plan={project,data,energy,order,scale,focus,max:scale.max||1};
+  if(data.kind==='places') plan.land=geographic({...plan,project:{...project,options:{region:'world'}}});
   if(data.kind==='map') plan.map=geographic(plan);
   if(data.kind==='lights') plan.lights=transfers(data);
   return plan;
