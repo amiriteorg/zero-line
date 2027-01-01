@@ -4,6 +4,15 @@ import {short,position} from './axes.js';
 import {room,ticks} from './layout.js';
 import {domain} from '../layout.js';
 
+function eventLabel(f,x,y,r,s){
+  const size=f.phone?14:17;
+  const label=short(s.name.split(' · ')[0]+'  '+f.tick(s.values[0]),f.right-f.left,size);
+  const ty=Math.max(f.top+60,y-Math.max(70,r*4));
+  const tx=clamp(x+8,f.left+width(label,size),f.right);
+  f.line(x,ty+15,x,y,f.c.blue,1,1,{role:'event-leader'});
+  f.text(label,tx,ty,size,f.c.blue,'end',{weight:600,halo:4,role:'event-name'});
+}
+
 export function distribution(f){
   room(f,180);
   const {data,c,left,right,bottom,grow}=f;
@@ -41,12 +50,11 @@ export function distribution(f){
   const y=f.top+Math.min(spare*.48,110)+size/2;
   f.text(label,x,y,size,c.blue,'start',{role:'median',weight:600});
   f.line(medianX,y+size*1.9,medianX,bottom,c.blue,1,.6,{role:'median-line'});
-  let selected;
   for(const [k,bin] of bins.entries()){
     for(const [j,i] of bin.entries()){
       const x=left+(k+.5)*pitch+(j%across-(across-1)/2)*step;
       const y=bottom-step*(Math.floor(j/across)+.55)*grow;
-      if(i===f.focus) selected={x,y};
+      if(i===f.focus&&fixed&&grow===1) eventLabel(f,x,y,r,data.series[i]);
       const lit=Number.isFinite(highlightFrom)?values[i]>=highlightFrom:i===f.focus;
       f.dot(x,y,r*grow,lit?c.blue:c.ink,lit?1:.77,{role:'sample',record:[i]});
       f.target(x,y,i,data.series[i].name,values[i]);
@@ -64,15 +72,7 @@ export function distribution(f){
   }else if(lo===hi) f.text(f.tick(lo),medianX,bottom+20,12,c.quiet,'middle',{mono:true});
   else ticks(f,Array.from({length:count+1},(_,i)=>Number(mix(lo,hi,i/count).toPrecision(4))),i=>left+i*pitch,v=>f.tick(v));
   const s=data.series[f.focus];
-  if(fixed&&selected&&grow===1){
-    const {x,y}=selected;
-    const size=f.phone?14:17;
-    const label=short(s.name.split(' · ')[0]+'  '+f.tick(s.values[0]),right-left,size);
-    const ty=Math.max(f.top+60,y-Math.max(70,r*4));
-    const tx=clamp(x+8,left+width(label,size),right);
-    f.line(x,ty+15,x,y,c.blue,1,1,{role:'event-leader'});
-    f.text(label,tx,ty,size,c.blue,'end',{weight:600,halo:4,role:'event-name'});
-  }else if(s&&!fixed) f.text(short(s.name+'   '+f.format(s.values[0]),right-left,13),(left+right)/2,y+size*.7+14,13,c.ink,'middle',{halo:4});
+  if(s&&!fixed) f.text(short(s.name+'   '+f.format(s.values[0]),right-left,13),(left+right)/2,y+size*.7+14,13,c.ink,'middle',{halo:4});
 }
 
 function ordinal(n){
