@@ -63,12 +63,12 @@ export function suggestion(table,policy=scalePolicy(table)){
   const map=mapSuggestion(table);
   if(map) return map;
   const {columns,rows}=table;
+  const match=recommend(table);
+  if(match) return match;
   const date=columns.findIndex(c=>/^(year|år|jahr|année|año)$/i.test(c.name));
   if(date>0&&policy.fields.length>=3&&rows.every(r=>year(r[date]))&&new Set(rows.map(r=>r[0])).size<rows.length){
     return ['scatter','Follow two measurements for each name through time.'];
   }
-  const match=recommend(table);
-  if(match) return match;
   const {time,wide,units,apart,fields}=policy;
   if(fields.length===1&&orderedLabels(table)) return ['vertical','Columns keep the order of the labels.'];
   if(!time&&(units||apart)){

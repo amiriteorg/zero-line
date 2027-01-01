@@ -39,7 +39,10 @@ export function circularData(table,kind){
     if(!/^seats?$/i.test(measure.name)||!total||total>5000||rows.some(r=>!Number.isInteger(r[1]))) return;
   }else{
     if(count<2||count>6||!total||columns[0].type==='date'||/^(year|år|jahr|année|año)$/i.test(columns[0].name)) return;
-    if(!shares&&/average|mean|rate|temperature|ratio|per person/i.test(measure.name)) return;
+    if(!shares&&/average|mean|rate|temperature|ratio|per person|age in years/i.test(measure.name)) return;
+    // Individual earnings are observations. Income sources in a budget
+    // can still be parts of a single total.
+    if(!shares&&/income|salary/i.test(measure.name)&&/^(name|person|worker|employee)$/i.test(columns[0].name)) return;
     if(shares){
       // Half-up rounding includes the lower endpoint and excludes the upper.
       const error=sharePrecision(table).reduce((sum,d)=>sum+.5*10**-d,0);
