@@ -149,6 +149,7 @@ function drawPanel(f,section,scale,annual){
       const u=center-length/2+(clustered?j*band:0);
       const lo=Math.min(a,b),extent=Math.abs(b-a);
       const attrs={role:'column',record:[i,j]};
+      if(single) attrs.head={x:u+band/2,y:b,r:Math.min(6,band/2),square:true};
       const gap=Math.min(.8,band*.12);
       if(stacked) f.rect(lo,u,Math.max(0,extent-.65),band,stroke,full?1:.22,attrs);
       else f.rect(u,lo,band-gap,extent,full?stroke:muted(stroke,c.page),1,attrs);

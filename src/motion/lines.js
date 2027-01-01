@@ -55,7 +55,7 @@ function paths(f,i,x,y,base,small=false){
   if(amount==null) while(last>=0&&s.values[last]==null) last--;
   if(last<0) return;
   const px=x(amount==null?last:now),py=y(amount??s.values[last]);
-  if(grow>.1) f.dot(px,py,lit?4.7:2.4,stroke);
+  if(grow>.1) f.dot(px,py,lit?4.7:2.4,stroke,1,{role:'endpoint',record:[i]});
   if(amount!=null) f.target(px,py,i,s.name,amount);
   return {i,name:s.name,value:f.format(amount,s.unit,s.digits),ideal:py,px,stroke,lit};
 }

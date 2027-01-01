@@ -2,7 +2,7 @@ import {at,clamp,mix} from './data.js';
 import {width,wrap} from './scene.js';
 import {amountWidth} from './format.js';
 import {room} from './layout.js';
-import {ink,numericLabels,position} from './axes.js';
+import {ink,numericLabels,position,short} from './axes.js';
 
 function rows(f){
   const {data,time,end}=f;
@@ -43,6 +43,7 @@ export function ranks(f){
   const pair=data.kind==='grouped';
   const change=['arrows','dots'].includes(data.kind);
   const list=rows(f);
+  const compact=f.state.dense&&data.kind==='bars'&&list.length>10;
   const portrait=f.state.inset&&f.h>f.w&&list.length<=4;
   const size=portrait?16:phone?12:14;
   const visible=list;
@@ -55,12 +56,12 @@ export function ranks(f){
   // Place its labels above and below their dots, leaving the full axis.
   const stacked=change&&2*numbers>(f.right-f.left)*.6;
   const before=stacked?5:change||pair?numbers:0;
-  const above=stacked||f.w<=340||widest+numbers+before>(f.right-f.left)*.65;
-  const names=above?f.right-f.left:widest;
-  const lines=data.series.map(r=>wrap(r.name,names,labelSize));
+  const above=!compact&&(stacked||f.w<=340||widest+numbers+before>(f.right-f.left)*.65);
+  const names=above?f.right-f.left:compact?Math.min(widest,(f.right-f.left)*.38):widest;
+  const lines=data.series.map(r=>compact?[short(r.name,names,labelSize)]:wrap(r.name,names,labelSize));
   const offset=above?Math.max(...lines.map(a=>a.length))*(labelSize+4)+5:0;
   const minimum=offset+(stacked?2*size+40:pair?37:change?26:24);
-  room(f,minimum*visible.length+4);
+  if(!compact) room(f,minimum*visible.length+4);
   const pitch=Math.min(Math.max(portrait?280:155,minimum),(f.bottom-f.top)/visible.length);
   if(portrait) f.top+=(f.bottom-f.top-pitch*visible.length)/2;
   const left=f.left+(above?0:names+12)+before;
@@ -96,7 +97,8 @@ export function ranks(f){
     const to=mix(zero,x(v),grow);
     const first=mix(zero,x(from),grow);
     const alpha=muted?.27:selected?1:.7;
-    const mark={role:data.kind,record:[i]};
+    const head={x:to,y,r:Math.max(1.5,Math.min(7,thick/2)),square:!change};
+    const mark={role:data.kind,record:[i],head};
     if(change){
       f.line(first,y,to,y,stroke,selected?2.8:1.5,alpha,mark);
       f.dot(first,y,3.8,c.quiet,alpha);

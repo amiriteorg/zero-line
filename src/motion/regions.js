@@ -107,7 +107,8 @@ export function regions(f){
     const fill=valid?colors[limits.filter(t=>v>=t).length]:c.hair;
     const lit=f.state.focus==null||index===selected;
     f.items.push({type:'region',rings,fill,opacity:lit?1:.42,stroke:index===selected?c.ink:c.page,
-      size:index===selected?1.9:.7,role:'region',record:[index],name,grow,base:f.bottom});
+      size:index===selected?1.9:.7,role:'region',record:[index],name,grow,base:f.bottom,
+      head:valid?{x:region.x,y:region.y,r:Math.min(9,Math.max(3,region.span*.3))}:null});
     if(valid) f.target(region.x??0,region.y??0,index,name,v,{rings});
   }
   if(grow<.85||plan.project.options.mapNames===false) return;
