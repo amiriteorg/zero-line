@@ -1,3 +1,4 @@
+import {galleryProject} from './gallery/project.js';
 import {filmEditor} from './film/editor.js';
 import {storyEditor} from './story/editor.js';
 import {studio} from './studio.js';
@@ -56,7 +57,9 @@ let project, history = [], width = innerWidth<600?320:600;
 function snapshot(){
   return {...project,view:full?{width,dark,studio:true}:{width,dark}};
 }
+let browsing=false;
 function remember() {
+  browsing=false;
   future.length=0;
   $("#undo").disabled=false;
   history.push(JSON.stringify(project));
@@ -217,7 +220,7 @@ function renderPreview(){
   $('#redo').disabled=!future.length;
   desk.refresh(project,empty);
   story.refresh();
-  keep(snapshot());
+  if(!browsing) keep(snapshot());
 }
 function update(key,value){
   remember();
@@ -456,7 +459,19 @@ function openProject(p,restoring=false){
 }
 document.body.classList.add('studio');
 const saved=recover();
-if(saved) openProject(saved,true);
+const [,slug,step,mode]=location.hash.match(/^#example=([a-z]+),([01]),(night|paper)$/)||[];
+const entry=GALLERY.find(item=>item.id===slug);
+if(entry?.steps[step]){
+  if(saved){
+    history.push(JSON.stringify(saved));
+    $('#undo').disabled=false;
+  }
+  browsing=true;
+  dark=mode==='night';
+  openProject(galleryProject(entry,dark,+step));
+  $('#storage-status').textContent='Gallery example. Your first edit saves it in this browser.';
+  window.history.replaceState(null,'',location.pathname+location.search);
+}else if(saved) openProject(saved,true);
 else{
   setSize(0);
   example('wind-and-solar-by-year.csv');
