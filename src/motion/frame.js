@@ -1,3 +1,4 @@
+import {display} from '../display.js';
 import {places,pyramid} from './population.js';
 import {distribution,rank,waterfall} from './comparisons.js';
 import {range} from '../intervals.js';
@@ -21,7 +22,7 @@ const charts={distribution,rank,waterfall,pyramid,places,climb,zero,stream,light
   columns,clusters:columns,vertical:columns,stacked:columns,scatter,table,map:regions};
 const fuels=['Coal','Gas','Other fossil','Nuclear','Hydro','Other renewables','Bioenergy','Solar','Wind'];
 export function prepare(project){
-  const data=motionData(project)||ordinary(project);
+  const data=display(motionData(project)||ordinary(project),project);
   if(!data) return;
   const indices=data.series.map((_,i)=>i);
   const order=indices.slice().sort((i,j)=>(data.series[i].values?.at(-1)??0)-(data.series[j].values?.at(-1)??0));
@@ -31,6 +32,8 @@ export function prepare(project){
     energy.sort((i,j)=>rank(i)-rank(j));
   }
   const values=data.series.flatMap(s=>s.values||[]);
+  for(const s of data.series) if(s.interval) values.push(...s.interval);
+  if(Number.isFinite(data.benchmark)) values.push(data.benchmark);
   if(data.interval) values.push(...project.table.rows.flatMap(row=>range(row,project.options)));
   if(['lines','area'].includes(data.kind)) values.push(project.options.reference);
   const scale=domain(values,data.kind==='scatter');

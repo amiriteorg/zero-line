@@ -1,3 +1,4 @@
+import {whisker} from '../display.js';
 import {contrast} from '../audit.js';
 import {domain} from '../layout.js';
 import {at,clamp,mix} from './data.js';
@@ -50,12 +51,17 @@ function key(f,fields){
   f.top+=34;
 }
 
+function dataShort(rows,size){
+  return rows.every(row=>width(row.name,size)<=36);
+}
+
 function panels(f,rows,stacked,annual){
   const size=f.phone&&!f.state.inset?11:13;
   const span=f.right-f.left;
   const above=stacked&&f.phone;
   const nameSpace=stacked&&!above?Math.min(span*.3,230):0;
-  const capacity=stacked||annual?rows.length:Math.max(2,Math.floor((span-68)/(f.phone?60:72)));
+  const compact=dataShort(rows,size)&&f.data.kind==='vertical';
+  const capacity=stacked||annual?rows.length:Math.max(2,Math.floor((span-68)/(compact?46:f.phone?60:72)));
   const count=Math.ceil(rows.length/capacity);
   const available=f.bottom-f.top;
   const pitch=stacked?Math.max(37,available/rows.length):Math.max(180,available);
@@ -162,8 +168,10 @@ function drawPanel(f,section,scale,annual){
         const foreground=contrast(stroke,'#000000')>=4.5?'#000000':'#ffffff';
         f.text(label,px,py,11,foreground,'middle',{mono:true,role:'part'});
       }
+      if(single&&row.interval) whisker(f,i,px,row.interval.map(amount),false,Math.min(6,band*.42));
       if(single&&grow>.8&&width(label,11,true)<slot-1){
-        f.text(label,px,b+(v<0?11:-11),11,i===f.focus?c.blue:c.ink,'middle',{mono:true,halo:3,role:'value'});
+        const tip=row.interval?amount(v<0?Math.min(v,row.interval[0]):Math.max(v,row.interval[1])):b;
+        f.text(label,px,tip+(v<0?11:-11),11,i===f.focus?c.blue:c.ink,'middle',{mono:true,halo:3,role:'value'});
       }
       if(!single&&f.state.focus===index&&i===f.state.row) hover={name,label,px,py};
     }

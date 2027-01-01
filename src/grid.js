@@ -1,3 +1,4 @@
+import {distributionReview} from './desk-options.js';
 import {calculationForm} from './calculations.js';
 import {remove} from './removal.js';
 import {measure} from './layout.js';
@@ -23,6 +24,7 @@ function gridCell(table,r,c,series){
 
 export function grid(project,remember,render){
   const t=project.table;
+  distributionReview(t);
   calculationForm(project,remember,()=>{
     project.table=validate(t);
     render();

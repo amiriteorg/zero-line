@@ -1,6 +1,6 @@
 import {project,match,breaks,nameOf} from '../map.js';
 import {widestSpan} from '../places.js';
-import {at,mix} from './data.js';
+import {at,mix,clamp} from './data.js';
 import {width} from './scene.js';
 import {room} from './layout.js';
 
@@ -112,9 +112,26 @@ export function regions(f){
       head:valid?{x:region.x,y:region.y,r:Math.min(9,Math.max(3,region.span*.3))}:null});
     if(valid) f.target(region.x??0,region.y??0,index,name,v,{rings});
   }
-  if(grow<.85||plan.project.options.mapNames===false) return;
+  if(grow<.85) return;
+  const labels=plan.project.options.mapLabels||[];
+  const pinned=new Set();
+  for(const item of labels){
+    const place=shapes.find(s=>s.name===item.name&&s.span);
+    if(!place||!Number.isFinite(current[place.index])) continue;
+    const label=item.name+'  '+f.format(current[place.index]);
+    const size=phone?11:13;
+    const half=width(label,size)/2+4;
+    const px=clamp(place.x+item.x*(right-left)/100,f.pad+half,right-half);
+    const py=clamp(place.y+item.y*(bottom-top)/100,top+10,bottom-12);
+    f.line(place.x,place.y,px,py,c.ink,1);
+    f.dot(place.x,place.y,2,c.ink);
+    f.text(label,px,py,size,c.ink,'middle',{halo:5,role:'pin',weight:620});
+    taken.push({x:px,y:py,half});
+    pinned.add(place.index);
+  }
+  if(plan.project.options.mapNames===false) return;
   for(const {index,name,x,y,span} of shapes){
-    if(!span||!Number.isFinite(current[index])) continue;
+    if(pinned.has(index)||!span||!Number.isFinite(current[index])) continue;
     const size=phone&&!f.state.inset?11:13;
     const half=width(name,size)/2+4;
     const py=mix(f.bottom,y,grow);

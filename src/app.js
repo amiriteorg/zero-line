@@ -222,7 +222,8 @@ function renderPreview(){
 function update(key,value){
   remember();
   const o=project.options;
-  o[key]=value;
+  if(['target','groupBelow'].includes(key)&&!Number.isFinite(value)) delete o[key];
+  else o[key]=value;
   if(key==='language') o.numbers=notation(value);
   if(key==='kind') o.manual=true;
   if(key==='focus') delete o.highlight;
@@ -391,7 +392,7 @@ function swap(asLines){
   remember();
   project.table = transpose(project.table);
   if(asLines) project.options.kind="lines";
-  const dependent=['focus','stackFocus','metric','lower','upper','sortBy','heat','sparkFrom','sparkTo','colors','matches','anchor','note','notes','noteSeries','from','to','band','shade'];
+  const dependent=['formats','headers','formatField','groupBelow','whiskerLow','whiskerHigh','barGuide','barOrder','mapLabels','hiddenSeries','focus','stackFocus','metric','lower','upper','sortBy','heat','sparkFrom','sparkTo','colors','matches','anchor','note','notes','noteSeries','from','to','band','shade'];
   const hadNote=project.options.note||project.options.band;
   for(const key of dependent) delete project.options[key];
   if(hadNote) message('Rows and columns swapped. Notes and marked dates were removed. Undo restores them.');

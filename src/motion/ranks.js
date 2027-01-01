@@ -1,3 +1,4 @@
+import {whisker} from '../display.js';
 import {at,clamp,mix} from './data.js';
 import {width,wrap} from './scene.js';
 import {amountWidth} from './format.js';
@@ -18,7 +19,7 @@ function rows(f){
   const final=r=>data.series[r.i].values.at(-1)??r.v;
   const sorted=data.chronological?ranked:ranked.sort((a,b)=>compare?final(b)-b.from-(final(a)-a.from):paired?final(b)-final(a):b.v-a.v);
   for(const [k,row] of sorted.entries()) row.rank=k;
-  if(end&&!compare&&!paired&&!Number.isInteger(time)&&ranked.length<=300){
+  if(!data.chronological&&end&&!compare&&!paired&&!Number.isInteger(time)&&ranked.length<=300){
     const j=Math.floor(time);
     const t=time-j;
     for(const [k,p] of ranked.entries()){
@@ -50,7 +51,10 @@ export function ranks(f){
   if(!visible.length) return;
   const labelSize=portrait?18:phone?13:visible.length>20?14:17;
   const widest=Math.max(...data.series.map(r=>width(r.name,labelSize)))+6;
-  const labelFor=(i,v)=>f.format(v,data.series[i].unit,data.series[i].digits);
+  const labelFor=(i,v)=>f.format(v,data.series[i].unit,data.series[i].digits,false,data.series[i].format);
+  const average=data.averages&&at(data.averages,f.time);
+  const guide=average??data.benchmark;
+  if(Number.isFinite(guide)) f.top+=30;
   const numbers=amountWidth(f,size)+12;
   // Long amounts can squeeze an arrow to a few pixels on a phone.
   // Place its labels above and below their dots, leaving the full axis.
@@ -80,6 +84,13 @@ export function ranks(f){
     if(above){
       for(let j=0;j<visible.length;j++) rule(f.top+pitch*j+offset,f.top+pitch*(j+1));
     }else rule(f.top,floor);
+  }
+  if(Number.isFinite(guide)){
+    const label=(average==null?'Target':'Average')+'  '+f.tick(Number(guide.toPrecision(6)));
+    const half=width(label,13)/2;
+    const px=x(guide);
+    f.line(px,f.top-8,px,floor,c.Solar,1.8,1,{role:'guide'});
+    f.text(label,clamp(px,f.left+half,f.right-half),f.top-21,13,c.Solar,'middle',{role:'benchmark',weight:600});
   }
   const crowded=new Set();
   const drawn=[];
@@ -124,7 +135,9 @@ export function ranks(f){
       f.text(finish,centered(to,finish),y+size+5,size,selected?c.blue:c.quiet,'middle',{mono:true,halo:3,role:'value',record:[i]});
       continue;
     }
-    const tip=!change&&!pair&&v>=0;
+    const interval=data.series[i].interval;
+    if(interval) whisker(f,i,y,interval.map(v=>mix(zero,x(v),grow)),true,Math.min(thick*.45,6));
+    const tip=!interval&&!change&&!pair&&v>=0;
     const falling=change&&first>to;
     const valueX=falling?to-9:tip?to+9:f.right;
     f.text(labelFor(i,v),valueX,y,size,selected?c.blue:c.quiet,tip?'start':'end',{mono:true,role:'value',record:[i],halo:3});

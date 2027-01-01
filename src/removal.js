@@ -27,16 +27,17 @@ function removeColumn(table,o,index){
   const position=i=>i>index?i-1:i;
   if(o.notes) o.notes=o.notes.filter(n=>n.noteSeries!==index).map(n=>({...n,noteSeries:position(n.noteSeries)}));
   if((o.noteSeries??1)===index) delete o.note;
-  for(const key of ['focus','stackFocus','metric','noteSeries','lower','upper','sortBy','heat','sparkFrom','sparkTo']){
+  for(const key of ['focus','stackFocus','metric','noteSeries','lower','upper','sortBy','formatField','whiskerLow','whiskerHigh','heat','sparkFrom','sparkTo']){
     if(o[key]===index) delete o[key];
     else if(o[key]!==undefined) o[key]=position(o[key]);
   }
-  if(o.colors){
-    const colors={};
-    for(const [key,c] of Object.entries(o.colors)){
-      if(+key!==index&&position(+key)>0) colors[position(+key)]=c;
+  for(const field of ['colors','formats','headers']){
+    if(!o[field]) continue;
+    const next={};
+    for(const [key,value] of Object.entries(o[field])){
+      if(+key!==index&&position(+key)>0) next[position(+key)]=value;
     }
-    o.colors=colors;
+    o[field]=next;
   }
   if(index===0) delete o.matches;
 }

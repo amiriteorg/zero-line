@@ -17,7 +17,9 @@ export const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v));
 export const mix=(a,b,t)=>a+(b-a)*t;
 export const sum=values=>values.reduce((a,b)=>a+b,0);
 export {year,seriesTable,categoryAxis} from './years.js';
-export const moving=options=>options.live===true||isMotion(options.kind);
+export const moving=options=>options.live===true||isMotion(options.kind)||
+  !!(options.hiddenSeries?.length||options.mapLabels?.length||options.barOrder||options.groupBelow||
+    options.whiskerLow||options.whiskerHigh||options.barGuide||options.formats&&options.kind!=='table');
 const numeric=c=>c.type==='number'||c.type==='percent';
 
 export function at(values,time){

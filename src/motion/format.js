@@ -1,3 +1,4 @@
+import {rounded} from '../display.js';
 import {language} from '../language.js';
 import {formatter,precision} from '../numbers.js';
 import {wrap,width} from './scene.js';
@@ -8,9 +9,10 @@ export function formatting(project,data){
   const local=formatter(project);
   const english=language(project)==='en';
   const digits=project.options.decimals??data.digits??data.measure?.digits??0;
-  function format(v,unit=data.unit,precision=digits,exact=false){
+  function format(v,unit=data.unit,precision=digits,exact=false,style=data.format){
     if(!Number.isFinite(v)) return '—';
-    const places=exact?precision:project.options.decimals??precision;
+    if(!exact) v=rounded(v,style);
+    const places=exact?precision:style?.digits??project.options.decimals??precision;
     const tiny=!!v&&!Number(v.toFixed(places));
     let s=local.number(v,places);
     if(tiny) s=(v>0?'<':'>-')+local.number(10**-places,places);
@@ -28,7 +30,7 @@ export function formatting(project,data){
 export function amountWidth(f,size){
   const {min,max}=f.plan.scale;
   return Math.max(...f.data.series.map(s=>{
-    const length=v=>width(f.format(v,s.unit,s.digits),size,true);
+    const length=v=>width(f.format(v,s.unit,s.digits,false,s.format),size,true);
     return Math.max(length(min),length(max));
   }));
 }
