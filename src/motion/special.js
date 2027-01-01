@@ -39,6 +39,14 @@ function ranks(table){
   return {...series,measure:{name:'Rank',digits:0}};
 }
 
+// A running sum needs an additive quantity. Check both the heading and
+// the parsed unit, since a percent sign can occur in either place.
+function additive(measure){
+  const label=measure.name+' '+unit(measure);
+  if(measure.type==='percent'||/[%‰°/]|\bK\b/.test(label)) return false;
+  return !/\b(percent(age)?s?|pct|rates?|per|ratios?|shares?|averages?|avg|mean|median|index(es)?|indices|temp(erature)?s?|celsius|fahrenheit|kelvin|ppm|ppb|procent|andel|indeks|gennemsnit|temperatur|taux|durchschnitt|porcentaje)\b/i.test(label);
+}
+
 function observations({columns,rows},kind,options){
   const fields=columns.slice(1).filter(numeric);
   const measure=fields[0];
@@ -46,6 +54,7 @@ function observations({columns,rows},kind,options){
   const series=rows.map(r=>({name:String(r[0]),values:[r[columns.indexOf(measure)]]}));
   const data={series,years:[null],measure};
   if(kind==='distribution') return data;
+  if(!additive(measure)||options.percent) return;
   if(columns.length!==2||!(/^(step|item|component|transaction|movement)$/i.test(columns[0].name)||
     /^(change|delta|net|balance|amount change)\b/i.test(measure.name))) return;
   let balance=0;
@@ -131,19 +140,34 @@ export function missingTowns({columns,rows}){
   return [...new Set(rows.map(r=>r[0]).filter(name=>!towns.has(key(name))))];
 }
 
+function running(data){
+  // Two equal purchases alone are not evidence of a balance.
+  return data.series.some((s,i)=>s.subtotal&&i>=2);
+}
+
 function anonymous(table){
   const names=table.rows.map(r=>String(r[0]));
-  if(names.length<=30||orderedLabels(table)||table.columns[0].type==='date'||names.every(year)) return false;
-  if(/^(town|city|place|country|region|station|location|year|date)$/i.test(table.columns[0].name)) return false;
+  const heading=key(table.columns[0].name);
+  if(table.columns[0].type==='date'||names.every(year)) return false;
+  const sample=/^(sample|observation|trial|reading|specimen|measurement|test|person|worker|respondent|employee|record)$/.test(heading);
+  if(sample&&names.every(s=>/^\d+$/.test(s))) return true;
+  if(orderedLabels(table)||/^(town|city|place|country|region|station|location|year|date)$/.test(heading)) return false;
+  if(names.every(s=>/^(worker|sample|person|trial|employee|record|respondent|observation)\s*#?\d+$/i.test(s))) return true;
+  // A sequence of sample codes A, B, C ... can stand for replicates.
+  // Three or four named readings are still easier to compare directly.
+  if(sample&&names.length>=6&&names.every((s,i)=>s===String.fromCharCode(65+i))) return true;
+  if(names.length<20) return false;
   const prefixes=new Set(names.map(s=>s.replace(/\s*\d+$/,'')));
-  return prefixes.size<=2||/^(person|worker|respondent|employee|id|observation|record)$/i.test(table.columns[0].name);
+  return sample||prefixes.size<=2;
 }
 
 export function recommend(table){
   const label=key(table.columns[0].name);
   for(const kind of ['pyramid','places','waterfall','rank','distribution']){
     if(kind==='rank'&&!positions(table)&&!/^(team|player|club|school|contestant|league|athlete)$/.test(label)) continue;
-    if(kind==='distribution'&&!anonymous(table)&&!/^(sample|observation|trial|reading|specimen|measurement|test)$/.test(label)) continue;
-    if(specialData(table,kind)) return [kind,special[kind]];
+    if(kind==='distribution'&&!anonymous(table)) continue;
+    const data=specialData(table,kind);
+    if(!data||kind==='waterfall'&&!running(data)) continue;
+    return [kind,special[kind]];
   }
 }
