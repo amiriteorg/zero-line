@@ -1,3 +1,4 @@
+import {reviewPaste} from './grid.js';
 import {printPlot} from './print-tools.js';
 import {prepare,frame} from './motion/frame.js';
 import {paint} from './motion/canvas.js';
@@ -241,6 +242,8 @@ export function studio({scene,plan,project,update,importData,addNote,removeCapti
   $('#example').addEventListener('change',()=>{
     if(!wide.matches) close();
   });
+  reviewPaste($('#paste-data'));
+  reviewPaste($('#clipboard'));
   $('#paste-start').onclick=e=>{
     if(show($('#quick-paste'),e.currentTarget)) $('#clipboard').focus();
   };
@@ -249,7 +252,7 @@ export function studio({scene,plan,project,update,importData,addNote,removeCapti
     if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)) $('#use-clipboard').click();
   };
   document.addEventListener('paste',e=>{
-    if(e.target!==$('#clipboard')&&e.target.closest('input,textarea,select,[contenteditable]')) return;
+    if(e.target.closest('input,textarea,select,[contenteditable]')) return;
     const text=e.clipboardData?.getData('text/plain');
     if(!text) return;
     e.preventDefault();
@@ -332,6 +335,7 @@ export function studio({scene,plan,project,update,importData,addNote,removeCapti
   function suggest(p){
     close();
     $('#clipboard').value='';
+    $('#pending-clipboard').hidden=true;
     const choices=document.createElement('div');
     choices.id='choices';
     cards.replaceChildren(importReview(p),choices);

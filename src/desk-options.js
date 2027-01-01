@@ -21,8 +21,7 @@ function control(panel,id,label,options,value,change){
   return input;
 }
 
-export function distributionReview(table){
-  const panel=document.querySelector('#summary-fields');
+export function distributionReview(table,panel=document.querySelector('#summary-fields')){
   panel.replaceChildren();
   for(const [i,c] of table.columns.entries()){
     if(!i||!numericField(c)) continue;

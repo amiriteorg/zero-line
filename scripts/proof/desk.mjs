@@ -10,6 +10,11 @@ try{
   async function paste(text){
     await p.click('#start-again');
     await p.type('#paste-data',text);
+    if(text===sample){
+      await p.click('#pending-paste-data summary');
+      check((await p.text('#pending-paste-data')).includes('Min 3 · median 9 · mean 9.5 · max 17'),'summary available before drawing');
+      await p.click('#pending-paste-data summary');
+    }
     await p.click('#import-data');
   }
   async function output(name){
@@ -74,7 +79,18 @@ try{
   await p.click('#pin-0-Right');
   const after=pin(await output('pinned'));
   check(after.text==='France  13'&&+after.x>+before.x,'move a region name and value together');
-  check(!p.errors.length,'no editor exceptions',p.errors.join());
+  const phone=await openPage(b,{width:390,height:844});
+  await phone.click('#paste-start');
+  await phone.type('#clipboard',sample);
+  await phone.click('#pending-clipboard summary');
+  const review=await phone.text('#pending-clipboard');
+  check(review.includes('Min 3 · median 9 · mean 9.5 · max 17')&&
+    await phone.eval('document.querySelector("#previews").hidden'),'phone summary before accepting the paste');
+  save('out/sixth/paste-review.png',await phone.screenshot());
+  await phone.click('#use-clipboard');
+  await phone.waitFor('!document.querySelector("#previews").hidden');
+  check(await phone.eval('document.querySelector("#pending-clipboard").hidden'),'next paste starts with an empty summary');
+  check(!p.errors.length&&!phone.errors.length,'no editor exceptions',[...p.errors,...phone.errors].join());
 }finally{
   await b.close();
 }

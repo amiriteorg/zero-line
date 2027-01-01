@@ -3,7 +3,26 @@ import {calculationForm} from './calculations.js';
 import {remove} from './removal.js';
 import {measure} from './layout.js';
 import {rowFormats} from './numbers.js';
-import {escapeHTML as esc,correctCell,validate} from './data.js';
+import {escapeHTML as esc,correctCell,parseTable,validate} from './data.js';
+
+export function reviewPaste(input){
+  const review=document.createElement('details');
+  review.id='pending-'+input.id;
+  review.hidden=true;
+  const heading=document.createElement('summary');
+  heading.textContent='Check before drawing';
+  const fields=document.createElement('div');
+  review.append(heading,fields);
+  input.nextElementSibling.after(review);
+  input.addEventListener('input',()=>{
+    try{
+      distributionReview(parseTable(input.value),fields);
+    }catch{
+      // A partial table may still have an open quote or no numeric rows.
+      review.hidden=true;
+    }
+  });
+}
 
 function gridCell(table,r,c,series){
   const column=table.columns[c];
@@ -25,6 +44,7 @@ function gridCell(table,r,c,series){
 export function grid(project,remember,render){
   const t=project.table;
   distributionReview(t);
+  if(!document.querySelector('#paste-data').value) document.querySelector('#pending-paste-data').hidden=true;
   calculationForm(project,remember,()=>{
     project.table=validate(t);
     render();
