@@ -68,6 +68,7 @@ function checkChart(p){
   }
   const flags=['median','pairedCloud','pacific','mapNames','descending','manual','percent','shade','join','trend','transparent','night','live'];
   if(o.decimals!==undefined&&(!Number.isInteger(o.decimals)||o.decimals<0||o.decimals>7)||
+     o.topGap!==undefined&&(!Number.isSafeInteger(o.topGap)||o.topGap<2||o.topGap>5)||
      o.compareName!==undefined&&!string(o.compareName)||
      o.highlight!==undefined&&!string(o.highlight)) throw Error('Invalid display settings.');
   if(o.theme&&(typeof o.theme.serif!=='boolean'||!/^#[a-f0-9]{6}$/i.test(o.theme.accent))) throw Error('Invalid theme.');

@@ -56,6 +56,13 @@ export function ranks(f){
   const labelFor=(i,v)=>f.format(v,data.series[i].unit,data.series[i].digits,false,data.series[i].format);
   const average=data.averages&&at(data.averages,f.time);
   const guide=average??data.benchmark;
+  const leaders=data.kind==='bars'&&plan.project.options.topGap;
+  const count=leaders&&list.length>=leaders&&!data.chronological?leaders:0;
+  if(count&&grow===1&&!f.between){
+    const gap=f.format(list[0].v-list[count-1].v);
+    f.text('Top '+count+'  ·  Gap '+gap,f.left,f.top,phone?14:17,c.ink,'start',{role:'gap',weight:600});
+    f.top+=28;
+  }
   if(Number.isFinite(guide)) f.top+=30;
   const numbers=amountWidth(f,size)+12;
   // Long amounts can squeeze an arrow to a few pixels on a phone.
@@ -68,7 +75,8 @@ export function ranks(f){
   const offset=above?Math.max(...lines.map(a=>a.length))*(labelSize+4)+5:0;
   const minimum=offset+(stacked?2*size+40:pair?37:change?26:24);
   if(!compact) room(f,minimum*visible.length+4);
-  const pitch=Math.min(Math.max(portrait?280:155,minimum),(f.bottom-f.top)/visible.length);
+  const extra=compact&&count?Math.max(0,minimum-(f.bottom-f.top)/visible.length):0;
+  const pitch=Math.min(Math.max(portrait?280:155,minimum),(f.bottom-f.top-count*extra)/visible.length);
   if(portrait) f.top+=(f.bottom-f.top-pitch*visible.length)/2;
   const left=f.left+(above?0:names+12)+before;
   const right=stacked?f.right-5:f.right-numbers-(change?9:0);
@@ -78,8 +86,8 @@ export function ranks(f){
   };
   const x=position(plan.scale,left,right);
   const zero=x(0);
-  const middle=i=>f.top+(i+.5)*pitch+offset/2;
-  const floor=f.bottom=f.top+pitch*visible.length;
+  const middle=i=>f.top+(i+.5)*pitch+Math.min(i+.5,count)*extra+offset/2;
+  const floor=f.bottom=f.top+pitch*visible.length+count*extra;
   const thick=Math.min(portrait?58:35,(pitch-offset)*(pair?.23:.48));
   for(const v of plan.scale.ticks){
     const rule=(a,b)=>f.line(x(v),a,x(v),b,v===0?c.quiet:c.hair,1,1,{role:'grid'});
@@ -98,7 +106,8 @@ export function ranks(f){
   }
   const crowded=new Set();
   const drawn=[];
-  for(const row of visible.slice().sort((a,b)=>Number(b.i===f.focus)-Number(a.i===f.focus))){
+  const priority=row=>row.rank<count?2:Number(row.i===f.focus);
+  for(const row of visible.slice().sort((a,b)=>priority(b)-priority(a))){
     const y=middle(row.rank);
     if(drawn.some(other=>Math.abs(other-y)<minimum-3)) crowded.add(row.i);
     else drawn.push(y);
@@ -108,7 +117,7 @@ export function ranks(f){
     const y=middle(row.rank);
     const selected=i===f.focus;
     const muted=f.state.focus!=null&&!selected;
-    const stroke=ink(f,i);
+    const stroke=row.rank<count&&!selected?c.ink:ink(f,i);
     const to=mix(zero,x(v),grow);
     const first=mix(zero,x(from),grow);
     const alpha=muted?.27:selected?1:.7;
