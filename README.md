@@ -13,10 +13,10 @@ Paste a table, and get a chart, a table or a map for your article. It's free, it
 
 ## What's new
 
-Follow **10–15 →** in the local gallery to turn a globe of tropical storms,
-trace life expectancy against income, compare Arctic summers, count the
-seats in Parliament, follow electricity into Italy or see the year in daylight.
-The [second gallery sources](examples/seven/README.md) give the licences,
+The **Gallery** opens on a globe of tropical storms. Trace life expectancy
+against income, compare Arctic summers, count the seats in Parliament,
+follow electricity into Italy or see the seasonal rhythm of carbon dioxide.
+The [sources for these six charts](examples/seven/README.md) give the licences,
 inclusion rules and independent checks.
 
 Open the **Gallery** to follow all 38 current OECD members through the
@@ -66,7 +66,7 @@ Zero Line has no live data service or shared folders.
 
 An AI wrote it: Codex, with [Craft Anything](https://github.com/storytold/craft-anything). Another AI, Claude, planned and checked it. [Amirite](https://github.com/amiriteorg) decides what
 goes in. The editor’s electricity examples use [Ember](https://ember-energy.org/data/yearly-electricity-data/) (CC BY 4.0).
-See the [gallery sources and headline checks](examples/data/README.md) for the first nine examples.
+See the [gallery sources and headline checks](examples/data/README.md) for the other nine examples.
 
 ## Build it yourself
 
@@ -113,18 +113,25 @@ before leaving. The published reader files use no storage.
 
 * For a **Globe** or **Map of a place**, paste `City,Amount` or
   `Name,Latitude,Longitude,Amount`. Use `From,To,Amount` for routes between
-  towns and `Track,Time,Latitude,Longitude,Value` for paths. GPX tracks and
+  places. The headings can be in any language. Country names use a point in
+  the largest part of each country. On the globe, Play visits routes beyond
+  the horizon. For a path, use `Time,Latitude,Longitude,Speed`, with an
+  optional track name in the first column. GPX tracks and
   routes can also be opened as data. Use a town name or **longitude, latitude**
   for the centre. Drag the globe, turn with arrow keys, stop with Space and
-  reset with Home. The night side uses UTC. The flat map stops at 36×.
+  reset with Home. The night side uses UTC. Flat maps fit the data by default.
+  Manual zoom stops at 36×.
   Its ruler applies at the centre. Coastlines are approximate at close range.
   Named GeoJSON polygons can mark areas. Street maps are unavailable offline.
 * For moving **Scatter plots**, use `Name,Year,X,Y`, optionally followed by
-  area. A missing year breaks the trail and hides that point. List names to
+  area. Three or more evenly spaced years establish the interval. Otherwise a
+  missing year breaks the trail and hides that point. List names to
   pin, connect consecutive observations or add a fitted line, equality line
   or rectangular target zone. The fit describes the displayed observations.
-* **Pie** and **Ring** accept two to six shares adding to 100. For seats,
-  paste `Group,Seats` in order with up to 5,000 seats in all. A **Year circle**
+* **Pie** and **Ring** accept two to six shares adding to 100 after allowing
+  for rounding, or nonnegative amounts in one unit. For seats, paste
+  `Group,Seats` in order with up to 5,000 seats in all. Add a `Colour` column
+  with colours such as `#2363ab` or use the group colour fields. A **Year circle**
   takes a row per month or day from January and a column per year. Use
   **Circular bars** for 12 months or 24 hours starting at midnight.
 * Under **Words**, **Details on touch** takes column headings in display order, the number
@@ -223,8 +230,7 @@ reversed limits interrupt the shading. Zero Line draws limits you provide.
 Use it on another project in the same browser. Project files carry their
 active settings. **Footnote** puts a separate method note above the source.
 
-Keep `dist/gallery.html` and `dist/atlas.html` beside the editor.
-Rebuild both gallery files with
+Keep `dist/gallery.html` beside the editor. Rebuild the gallery with
 `node scripts/gallery.mjs`, then run `npm run build` to copy it to `dist`.
 Run `node --test tests/collection.test.js` for the data checks and
 `node scripts/proof/gallery.mjs` and `node scripts/proof/exhibits.mjs` for

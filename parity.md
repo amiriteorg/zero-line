@@ -484,8 +484,8 @@ and `scripts/proof/desk.mjs` for the supported cases.
 | 434 | How to style point markers | partly | Value controls area and sign controls colour. Shape is fixed. |
 | 435 | Styling area & line markers | partly | Measured tracks have a colour scale. Area style is fixed. |
 | 436 | How to style area & line markers | partly | Measured tracks have a colour scale. Area style is fixed. |
-| 437 | Styling arrow markers | partly | Weight by amount and choose whether to offset routes. Arrowhead shape is fixed. |
-| 438 | How to style arrow markers | partly | Weight by amount and choose whether to offset routes. Arrowhead shape is fixed. |
+| 437 | Styling arrow markers | partly | Frame town or country routes and vary width by amount. Arrowhead shape is fixed. |
+| 438 | How to style arrow markers | partly | Frame town or country routes and vary width by amount. Arrowhead shape is fixed. |
 | 439 | Adding icons | cannot | No icon library |
 | 440 | How to add icons to locator maps | cannot | No icon library |
 | 441 | Organizing your markers | cannot | No marker management |
@@ -545,18 +545,18 @@ and `scripts/proof/desk.mjs` for the supported cases.
 | 495 | How to disable certain visualization features | does not apply | Team administration |
 | 496 | ## pie-donut-charts | does not apply | Section heading |
 | 497 | Section introduction | does not apply | Introduction to the section |
-| 498 | Pie chart | can | Two to six nonnegative shares totalling 100% (`tests/circles.test.js`, `scripts/proof/seven.mjs`) |
+| 498 | Pie chart | can | Two to six rounded shares or amounts in one unit (`tests/revision.test.js`, `scripts/proof/imports.mjs`) |
 | 499 | Show more examples | does not apply | Navigation or illustration |
 | 500 | Edit | does not apply | Navigation or illustration |
 | 501 | Multiple pies chart | cannot | One whole per chart. Multiple circular panels are unavailable. |
-| 502 | Donut chart | can | Two to six nonnegative shares totalling 100% (`tests/circles.test.js`, `scripts/proof/seven.mjs`) |
+| 502 | Donut chart | can | Two to six rounded shares or amounts in one unit (`tests/revision.test.js`, `scripts/proof/imports.mjs`) |
 | 503 | Multiple donuts chart | cannot | One whole per chart. Multiple circular panels are unavailable. |
-| 504 | Election donut | partly | A semicircle with one dot per seat in input order and a majority line. No segmented election ring. |
-| 505 | How to create a pie chart | can | Two to six nonnegative shares totalling 100% (`tests/circles.test.js`, `scripts/proof/seven.mjs`) |
+| 504 | Election donut | partly | A semicircle with one dot per seat, group colours and a majority line. No segmented election ring. |
+| 505 | How to create a pie chart | can | Two to six rounded shares or amounts in one unit (`tests/revision.test.js`, `scripts/proof/imports.mjs`) |
 | 506 | Dos and don’ts for pie charts | partly | Checks part count and total and suggests bars for invalid input |
 | 507 | Blog Pie charts can be controversial – here's when to use them and how to improve them | does not apply | Editorial advice or personal accounts |
-| 508 | How to create a donut chart | can | Two to six nonnegative shares totalling 100% (`tests/circles.test.js`, `scripts/proof/seven.mjs`) |
-| 509 | How to create an election donut | partly | A semicircle with one dot per seat in input order and a majority line. No segmented election ring. |
+| 508 | How to create a donut chart | can | Two to six rounded shares or amounts in one unit (`tests/revision.test.js`, `scripts/proof/imports.mjs`) |
+| 509 | How to create an election donut | partly | A semicircle with one dot per seat, group colours and a majority line. No segmented election ring. |
 | 510 | How to create a Multiple Pies chart | cannot | One whole per chart. Multiple circular panels are unavailable. |
 | 511 | How to create a Multiple Donuts chart | cannot | One whole per chart. Multiple circular panels are unavailable. |
 | 512 | ## preparing-data | does not apply | Section heading |
