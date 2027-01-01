@@ -21,9 +21,10 @@ try{
       })()`);
       const points=[await sample()];
       const finger=(type,y)=>p.send('Input.dispatchTouchEvent',{type,touchPoints:y?[{id:1,x:213,y}]:[]});
-      if(touch) await finger('touchStart',750);
+      const start=Math.round(points[0][2]-28);
+      if(touch) await finger('touchStart',start);
       for(let i=1;i<=12;i++){
-        if(touch) await finger('touchMove',750-48*i);
+        if(touch) await finger('touchMove',start-48*i);
         else await p.send('Input.dispatchMouseEvent',{type:'mouseWheel',x:832,y:420,deltaX:0,deltaY:44});
         await sleep(85);
         points.push(await sample());

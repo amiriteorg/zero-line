@@ -2,6 +2,7 @@ import {gallerySteps} from './project.js';
 import {journey} from '../story/travel.js';
 import {paint} from '../motion/canvas.js';
 import {prepare,frame} from '../motion/frame.js';
+import {selectPoint} from '../motion/scene.js';
 import {clamp} from '../motion/data.js';
 
 const dark=matchMedia('(prefers-color-scheme: dark)');
@@ -28,7 +29,8 @@ function exhibit(section,entry){
   const story=plans.length===2;
   const years=plans[0].data.years;
   const end=years.length-1;
-  let tween,w,h,cache,initial,stop;
+  let tween,w,h,cache,initial,stop,opening,selected;
+  let colours,reverse;
   let position=story?0:1;
   let manual=false;
   let seen=false;
@@ -39,15 +41,23 @@ function exhibit(section,entry){
     canvas.setAttribute('aria-label',step.title+'. '+step.subtitle);
     subtitle.textContent=step.subtitle;
     chapter.textContent=section.dataset.names.split('|')[i];
-    find('.use').href=path+'#example='+[entry.id,i,night?'night':'paper'].join(',');
+    find('.use').href=path+'#example='+[entry.id,i,reverse?'night':'paper'].join(',');
+    if(selected!==undefined) find('.use').href+='&focus='+selected;
     current=i;
   }
   function picture(i,t=1){
-    const state={story:true,dense:true,night,still:true,time:story?undefined:t*end};
+    const state={story:true,dense:true,night:reverse,colours,still:true,time:story?undefined:t*end};
+    if(entry.id==='life'&&selected!==undefined) state.focus=selected;
     if(!story&&!end) state.grow=t;
     return frame(plans[i],w,h,state);
   }
   function resize(){
+    const style=getComputedStyle(section);
+    reverse=style.getPropertyValue('--dark').trim()==='1';
+    colours={};
+    for(const key of ['page','ink','quiet','hair','blue','Solar']){
+      colours[key]=style.getPropertyValue('--'+key.toLowerCase()).trim();
+    }
     if(story){
       // A caption change must not move the canvas or change the scroll distance.
       const copy=find('.words');
@@ -75,6 +85,10 @@ function exhibit(section,entry){
     draw(position);
   }
   function draw(t){
+    if(opening&&t!==0){
+      cancelAnimationFrame(opening);
+      opening=0;
+    }
     if(reduce.matches&&story) t=Math.round(t);
     const i=Number(story&&t>=.5);
     if(i!==current) words(i);
@@ -90,6 +104,7 @@ function exhibit(section,entry){
     find('.words').style.opacity=story?clamp(Math.abs(t-.5)*4):1;
   }
   function pause(){
+    cancelAnimationFrame(opening);
     cancelAnimationFrame(stop);
     stop=0;
   }
@@ -121,6 +136,46 @@ function exhibit(section,entry){
       draw(!story&&end?Math.round(position*end)/end:position);
     }else play();
   };
+  function follow(index){
+    pause();
+    selected=index;
+    resize();
+    const name=plans[0].data.series[index].name;
+    canvas.setAttribute('aria-label',entry.steps[0].title+'. Following '+name+'.');
+  }
+  if(entry.id==='life'){
+    canvas.tabIndex=0;
+    canvas.style.cursor='pointer';
+    canvas.onclick=e=>{
+      if(position!==0) return;
+      const rect=canvas.getBoundingClientRect();
+      const p=selectPoint(cache[0].targets,e.clientX-rect.left,e.clientY-rect.top,24);
+      if(p) follow(p.index);
+    };
+    canvas.onkeydown=e=>{
+      if(position!==0||!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+      e.preventDefault();
+      const count=plans[0].data.series.length;
+      const next=(selected??plans[0].focus)+(e.key==='ArrowRight'?1:-1);
+      follow((next+count)%count);
+    };
+  }
+  function introduce(){
+    if(entry.id!=='life'||reduce.matches||position!==0) return;
+    const start=performance.now();
+    function reveal(now){
+      const progress=clamp((now-start)/2700);
+      if(progress>=1||position!==0){
+        opening=0;
+        draw(position);
+        return;
+      }
+      const view=frame(plans[0],w,h,{story:true,still:true,night:reverse,colours,time:progress*end});
+      paint(canvas.getContext('2d'),view,canvas.width/w);
+      opening=requestAnimationFrame(reveal);
+    }
+    opening=requestAnimationFrame(reveal);
+  }
   function scroll(){
     const box=section.getBoundingClientRect();
     const visible=box.bottom>0&&box.top<innerHeight;
@@ -142,7 +197,7 @@ function exhibit(section,entry){
       if(!manual&&!reduce.matches) play();
     }
   }
-  return {resize,scroll,reduce(){
+  return {resize,scroll,introduce,reduce(){
     pause();
     draw(story?Math.round(position):1);
   }};
@@ -158,6 +213,7 @@ function mount(i){
   exhibits.push(chart);
   chart.resize();
   chart.scroll();
+  chart.introduce();
 }
 function resize(){
   document.documentElement.dataset.night=night;

@@ -47,7 +47,13 @@ try{
       const a=await seek(0),mid=await seek(.5),z=await seek(1);
       check(a!==mid&&mid!==z&&a!==z&&mid===await seek(.5),'scrolling back retraces the same halfway marks');
       await seek(0);
-      await p.click('#life .play');
+      // Centering a sticky button scrolls the reader to the next chapter.
+      const next=await p.eval(`(()=>{
+        const r=document.querySelector('#life .play').getBoundingClientRect();
+        return [r.left+r.width/2,r.top+r.height/2];
+      })()`);
+      check(next[1]<height&&await p.text('#life .play')==='Next','Next is visible at the start without scrolling');
+      await p.point(next);
       await p.waitFor('document.querySelector("#life input").value==="1000"');
       check((await p.text('#life h2')).startsWith('Less than half'),'Next plays through to the comparison');
     }
@@ -102,7 +108,7 @@ try{
     const p=await openPage(b,{url:href,width:1280,height:800});
     await p.waitFor('document.body.classList.contains("ready")');
     const project=JSON.parse(new TextDecoder().decode((await p.download('#save-project')).bytes));
-    const story=['life','sun','carbon'].some(id=>href.includes('example='+id+','));
+    const story=['life','quakes','carbon'].some(id=>href.includes('example='+id+','));
     check(project.title===title&&project.table.rows.length&&!!project.story===story&&!p.errors.length&&
       await p.eval('!!document.querySelector("#preview canvas")&&!localStorage.getItem("zero-line/current/v1")'),'editable data for '+title,p.errors.join());
     await p.close();

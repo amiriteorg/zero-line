@@ -459,7 +459,7 @@ function openProject(p,restoring=false){
 }
 document.body.classList.add('studio');
 const saved=recover();
-const [,slug,step,mode]=location.hash.match(/^#example=([a-z]+),([01]),(night|paper)$/)||[];
+const [,slug,step,mode,focus]=location.hash.match(/^#example=([a-z]+),([01]),(night|paper)(?:&focus=(\d+))?$/)||[];
 const entry=GALLERY.find(item=>item.id===slug);
 if(entry?.steps[step]){
   if(saved){
@@ -468,7 +468,13 @@ if(entry?.steps[step]){
   }
   browsing=true;
   dark=mode==='night';
-  openProject(galleryProject(entry,dark,+step));
+  const exampleProject=galleryProject(entry,dark,+step);
+  if(slug==='life'&&exampleProject.table.rows[focus]){
+    const name=exampleProject.table.rows[focus][0];
+    exampleProject.options.highlight=name;
+    for(const other of exampleProject.story.steps) if(other) other.options.highlight=name;
+  }
+  openProject(exampleProject);
   $('#storage-status').textContent='Gallery example. Your first edit saves it in this browser.';
   window.history.replaceState(null,'',location.pathname+location.search);
 }else if(saved) openProject(saved,true);

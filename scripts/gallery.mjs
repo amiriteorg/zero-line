@@ -12,7 +12,7 @@ import {journey} from '../src/story/travel.js';
 
 const world=JSON.parse(readFileSync('maps/countries-110m.geojson')).features;
 const names={rank:'Rank over time',bars:'Bars',lines:'Lines',pyramid:'Population pyramid',places:'Map of places',
-  dots:'Connected dots',climb:'Climb',waterfall:'Waterfall',arrows:'Arrows',scatter:'Scatter plot',distribution:'Distribution',stream:'Stream'};
+  zero:'Dot plot',dots:'Paired distributions',climb:'Climb',waterfall:'Waterfall',arrows:'Arrows',scatter:'Scatter plot',distribution:'Distribution',stream:'Stream'};
 const seen=new Set();
 function still(scene,id){
   let svg=vector(scene).replaceAll('wash',id+'-wash');
