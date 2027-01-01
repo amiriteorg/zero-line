@@ -40,6 +40,7 @@ export function spin(canvas,home,render){
     const k=125/Math.min(canvas.clientWidth,canvas.clientHeight);
     const dx=(e.clientX-drag.clientX)*k;
     const dy=(e.clientY-drag.clientY)*k;
+    if(!dx&&!dy) return;
     speed=Math.max(-.35,Math.min(.35,dx/Math.max(10,e.timeStamp-drag.timeStamp)));
     move(dx,dy);
     dirty||=Math.abs(dx)+Math.abs(dy)>.6;

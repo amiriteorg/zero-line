@@ -230,12 +230,13 @@ export function player(area,plan,night=true,previous){
     else info.show(current,hit);
   }
   const globe=plan.data.kind==='globe'&&spin(canvas,plan.atlas.home,(rotation,turning)=>{
+    if(turning) info.hide();
     Object.assign(state,{rotation,turning,grow:1});
     draw();
   });
   if(globe) canvas.setAttribute('aria-label',description+'. Arrow keys turn. Space stops. Home resets. Shift and arrows explore places.');
   function observePointer(e){
-    if(globe?.active) return;
+    if(globe?.active&&e.type!=='pointerdown') return;
     if(e.target.tagName==='CANVAS') point(e);
   }
   area.addEventListener('pointermove',observePointer);
@@ -248,7 +249,10 @@ export function player(area,plan,night=true,previous){
   };
   area.addEventListener('pointerleave',leave);
   canvas.onkeydown=e=>{
-    if(globe&&globe.key(e)) return;
+    if(globe&&globe.key(e)){
+      if(e.key==='Escape') select(undefined);
+      return;
+    }
     const key=e.key;
     if(key===' '||key==='Enter') action('play');
     else if(key==='ArrowLeft'||key==='ArrowRight'){
