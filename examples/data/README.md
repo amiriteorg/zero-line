@@ -66,7 +66,10 @@ and catalogue ID. We queried earthquakes of magnitude 8 or greater from
 Their coordinates trace the boundary of the Pacific. Five reached magnitude 9
 or greater, in 1952, 1960, 1964, 2004 and 2011. Sorting all magnitudes and
 averaging the 50th and 51st yields 8.135. The largest was 9.5 on 22 May 1960.
-The map and distribution identify each earthquake by its UTC date and minute.
+The map and distribution identify events by UTC date and minute. The largest
+event carries the place and date instead. USGS lists catalogue entry
+`official19600522191120_30` as the Great Chilean Earthquake at Valdivia.
+Bins include their lower limit and exclude their upper limit.
 
 ## Earlier daylight example
 

@@ -8,7 +8,10 @@ const wb='World Bank · WDI · CC BY 4.0 · 16 Dec 2026';
 const ember='Ember · CC BY 4.0 · 31 Dec 2026';
 const life=rows('oecd').map(([name,...values])=>[name,...values.map(v=>num(v,5))]);
 const carbon=read('carbon').split('\n').slice(1).map(s=>s.split(','));
-const earthquakes=rows('earthquakes').map(([time,lat,lon,mag])=>['UTC '+time.slice(0,16).replace('T',' '),lat,lon,mag]);
+const earthquakes=rows('earthquakes').map(([time,lat,lon,mag,id])=>{
+  const label=id==='official19600522191120_30'?'Chile · '+time.slice(0,10):'UTC '+time.slice(0,16).replace('T',' ');
+  return [label,lat,lon,mag];
+});
 const energy=read('denmark-by-source').split('\n').slice(1).map(s=>s.split(',').slice(1).map(Number));
 const total=row=>row.reduce((sum,v)=>sum+v,0);
 const change=energy.at(-1).map((v,i)=>v-energy[0][i]);
@@ -38,7 +41,7 @@ export const collection=[
     step('places','The biggest quakes trace the Pacific rim','100 earthquakes of magnitude 8 or greater, 1900–2025. Each dot marks an epicentre.',
       csv('Event,Latitude,Longitude,Magnitude',earthquakes),{decimals:2,pacific:true}),
     step('distribution','Only five reached magnitude 9','The same 100 earthquakes, grouped by magnitude. Each dot is one earthquake.',
-      csv('Event,Magnitude',earthquakes.map(([event,,,mag])=>[event,mag])),{decimals:2})
+      csv('Event,Magnitude',earthquakes.map(([event,,,mag])=>[event,mag])),{decimals:2,binWidth:.1,highlightFrom:9})
   ]},
   {id:'trains',topic:'Rail travel',source:'World Bank · UIC & OECD · CC BY 4.0 · 16 Dec 2026',steps:[
     step('climb','UK rail travel more than doubled by 2019','Billions of passenger-kilometres, 1995–2020. In the UK the total rose from 37.2 to 82.6 by 2019.',

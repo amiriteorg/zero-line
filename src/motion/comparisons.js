@@ -11,11 +11,19 @@ export function distribution(f){
   const sorted=values.slice().sort((a,b)=>a-b);
   const mid=Math.floor(values.length/2);
   const median=Number(((sorted[mid]+sorted[values.length-1-mid])/2).toPrecision(14));
-  const lo=sorted[0],hi=sorted.at(-1);
-  const count=hi===lo?1:Math.min(32,Math.ceil(Math.sqrt(values.length)));
+  const {binWidth,highlightFrom}=f.plan.project.options;
+  // Compute the bin index before subtracting the origin. A value of
+  // 9.1 belongs to [9.1, 9.2), even when division rounds just below 91.
+  const index=v=>Math.floor(Number((v/binWidth).toPrecision(14)));
+  const first=binWidth?index(sorted[0]):0;
+  const span=binWidth?index(sorted.at(-1))-first+1:0;
+  const fixed=span>0&&span<=64;
+  const lo=fixed?first*binWidth:sorted[0];
+  const hi=fixed?(first+span)*binWidth:sorted.at(-1);
+  const count=fixed?span:hi===lo?1:Math.min(32,Math.ceil(Math.sqrt(values.length)));
   const bins=Array.from({length:count},()=>[]);
   for(const [i,v] of values.entries()){
-    const k=hi===lo?0:Math.min(count-1,Math.floor(count*(v-lo)/(hi-lo)));
+    const k=fixed?index(v)-first:hi===lo?0:Math.min(count-1,Math.floor(count*(v-lo)/(hi-lo)));
     bins[k].push(i);
   }
   const pitch=(right-left)/count;
@@ -33,19 +41,38 @@ export function distribution(f){
   const y=f.top+Math.min(spare*.48,110)+size/2;
   f.text(label,x,y,size,c.blue,'start',{role:'median',weight:600});
   f.line(medianX,y+size*1.9,medianX,bottom,c.blue,1,.6,{role:'median-line'});
+  let selected;
   for(const [k,bin] of bins.entries()){
     for(const [j,i] of bin.entries()){
       const x=left+(k+.5)*pitch+(j%across-(across-1)/2)*step;
       const y=bottom-step*(Math.floor(j/across)+.55)*grow;
-      const focus=i===f.focus;
-      f.dot(x,y,r*grow,focus?c.blue:c.ink,focus?1:.77,{role:'sample',record:[i]});
+      if(i===f.focus) selected={x,y};
+      const lit=Number.isFinite(highlightFrom)?values[i]>=highlightFrom:i===f.focus;
+      f.dot(x,y,r*grow,lit?c.blue:c.ink,lit?1:.77,{role:'sample',record:[i]});
       f.target(x,y,i,data.series[i].name,values[i]);
     }
   }
-  if(lo===hi) f.text(f.tick(lo),medianX,bottom+20,12,c.quiet,'middle',{mono:true});
+  if(fixed){
+    const spacing=Math.max(1,Math.ceil(39/pitch));
+    const stride=[1,2,5,10,20,50].find(n=>n>=spacing)??spacing;
+    for(let i=0;i<count;i++){
+      const n=first+i;
+      if(n%stride!==0) continue;
+      const label=f.tick(Number((n*binWidth).toPrecision(12)));
+      f.text(label,left+i*pitch,bottom+20,12,c.quiet,i?'middle':'start',{mono:true,role:'tick'});
+    }
+  }else if(lo===hi) f.text(f.tick(lo),medianX,bottom+20,12,c.quiet,'middle',{mono:true});
   else ticks(f,Array.from({length:count+1},(_,i)=>Number(mix(lo,hi,i/count).toPrecision(4))),i=>left+i*pitch,v=>f.tick(v));
   const s=data.series[f.focus];
-  if(s) f.text(short(s.name+'   '+f.format(s.values[0]),right-left,13),(left+right)/2,y+size*.7+14,13,c.ink,'middle',{halo:4});
+  if(fixed&&selected&&grow===1){
+    const {x,y}=selected;
+    const size=f.phone?14:17;
+    const label=short(s.name.split(' · ')[0]+'  '+f.tick(s.values[0]),right-left,size);
+    const ty=Math.max(f.top+60,y-Math.max(70,r*4));
+    const tx=clamp(x+8,left+width(label,size),right);
+    f.line(x,ty+15,x,y,c.blue,1,1,{role:'event-leader'});
+    f.text(label,tx,ty,size,c.blue,'end',{weight:600,halo:4,role:'event-name'});
+  }else if(s&&!fixed) f.text(short(s.name+'   '+f.format(s.values[0]),right-left,13),(left+right)/2,y+size*.7+14,13,c.ink,'middle',{halo:4});
 }
 
 function ordinal(n){
