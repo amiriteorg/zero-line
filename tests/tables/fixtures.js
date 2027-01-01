@@ -1,9 +1,9 @@
 import {readFileSync} from 'node:fs';
 
 const read=name=>readFileSync(new URL(name,import.meta.url),'utf8');
-export function fixtures(){
+export function fixtures(file='first.txt'){
   const entries=[];
-  for(const block of read('first.txt').trim().split('\n\n')){
+  for(const block of read(file).trim().split('\n\n')){
     const [group,...lines]=block.split('\n');
     const tables=JSON.parse(read(group+'.json'));
     for(const line of lines){

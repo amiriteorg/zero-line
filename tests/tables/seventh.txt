@@ -1,0 +1,13 @@
+seventh
+cities locator Coordinates and signed changes need a fitted map with two colours.
+flights globe Long intercontinental journeys follow the Earth’s curvature.
+danish locator Two columns of towns and an amount describe local journeys.
+folketing seats Whole seat counts can be shown as one dot per member.
+thirds bars Compare the three rounded shares on the same baseline.
+election bars Eight vote shares are easier to compare as bars.
+months lines Compare the same months across three years.
+hours vertical Keep the visitor counts in hour order.
+gap scatter Follow each country’s income and life expectancy through time.
+ride locator Times and coordinates describe a track coloured by speed.
+costs bars Compare the size of each expense in kroner.
+refugees locator Two country names per row identify regional routes.

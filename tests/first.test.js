@@ -7,7 +7,9 @@ import {fixtures} from './tables/fixtures.js';
 
 const cases=fixtures();
 assert.equal(cases.length,65);
-for(const {name,text,kind,reason} of cases){
+const extra=fixtures('seventh.txt');
+assert.equal(extra.length,12);
+for(const {name,text,kind,reason} of [...cases,...extra]){
   test(name+' → '+kind+' · '+reason,()=>{
     if(kind==='refuse'){
       assert.throws(()=>parseTable(text),/empty|not a table/);
