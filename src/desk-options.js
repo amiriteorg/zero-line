@@ -111,6 +111,7 @@ export function formats(panel,{table,options:o},update){
   panel.append(list);
   const fields=table.columns.map((c,i)=>[i,c.name]).filter(([i])=>i&&numericField(table.columns[i]));
   list.hidden=!fields.length;
+  if(!fields.length) return;
   list.open=!!o.formats||!!o.formatField;
   const selected=o.formatField||fields[0]?.[0];
   control(list,'formatField','Field',fields,selected,v=>update('formatField',Number(v)));
