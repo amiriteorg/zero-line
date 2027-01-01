@@ -44,6 +44,15 @@ export function prepare(project){
   if(data.interval) values.push(...project.table.rows.flatMap(row=>range(row,project.options)));
   if(['lines','area'].includes(data.kind)) values.push(project.options.reference);
   const scale=domain(values,data.kind==='scatter');
+  if(data.kind==='scatter'&&project.options.logIncome){
+    const samples=data.series.flatMap(s=>s.points).filter(Boolean);
+    const income=samples.map(p=>Math.log10(p[0]));
+    data.logRange=[Math.min(...income)-.04,Math.max(...income)+.04];
+    const years=samples.map(p=>p[1]);
+    scale.min=Math.min(...years)-2;
+    scale.max=Math.max(...years)+2;
+    scale.ticks=Array.from({length:8},(_,i)=>(i+1)*10).filter(v=>v>=scale.min&&v<=scale.max);
+  }
   const requested=project.options.highlight;
   const chosen=data.series.findIndex(s=>s.name===requested||!requested&&s.column!=null&&s.column===project.options.focus);
   const change=i=>data.series[i].values.at(-1)-data.series[i].values[0];

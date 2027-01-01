@@ -16,15 +16,20 @@ export function scatter(f){
   f.top+=26;
   f.bottom-=30;
   const right=f.right-radius;
-  const {left,y}=grid(f,plan.scale,right);
   const log=plan.project.options.logIncome&&data.series.every(s=>s.points.every(p=>!p||p[0]>0));
-  const x=log?v=>mix(left+radius,right,(Math.log10(v)-2)/3.5):position(data.xScale,left+radius,right);
+  const scale=plan.scale;
+  if(log&&plan.project.options.markYears){
+    // Leave room above the cloud for the five-year summary.
+    f.top+=42;
+  }
+  const {left,y}=grid(f,scale,right);
+  const x=log?v=>mix(left+radius,right,(Math.log10(v)-data.logRange[0])/(data.logRange[1]-data.logRange[0])):position(data.xScale,left+radius,right);
   f.baseline=left;
   const plot=v=>mix(f.bottom,y(v),grow);
-  f.text(short(b.name,f.right-f.left,size),f.left,f.top-25,size,c.quiet);
+  f.text(short(b.name,f.right-f.left,size),f.left,f.top-(log&&plan.project.options.markYears?67:25),size,c.quiet);
   f.text(short(a.name+(log?' · log scale':''),f.right-f.left,size),f.right,f.bottom+43,size,c.quiet,'end');
   if(log){
-    for(const n of [100,1000,10000,100000]) f.text(n.toLocaleString('en-US'),x(n),f.bottom+19,11,c.quiet,'middle',{mono:true});
+    for(const n of [200,1000,10000,100000]) f.text(n.toLocaleString('en-US'),x(n),f.bottom+19,phone?11:14,c.quiet,'middle',{mono:true});
   }else numericLabels({...f,data:{unit:a.name.includes('%')?'%':''}},data.xScale,left+radius,right);
   const options=plan.project.options;
   const pinned=new Set(String(options.labelNames||'').split(',').map(s=>s.trim()).filter(Boolean));
@@ -42,7 +47,7 @@ export function scatter(f){
     // Small comparisons retain the recent path of each series. Dense
     // clouds show only selected trails unless all connections are requested.
     if(options.connect||marked||data.series.length<=5){
-      for(let j=options.connect?0:Math.max(0,Math.floor(time)-4);j<time;j++){
+      for(let j=options.connect||log?0:Math.max(0,Math.floor(time)-4);j<time;j++){
         const p=s.points[j];
         if(p) trail.push([x(p[0]),plot(p[1])]);
         else trail.length=0;
@@ -76,17 +81,22 @@ export function scatter(f){
   if(log&&time===f.end&&aPoint){
     const s=data.series[aPoint.i];
     const years=options.markYears||[];
+    const size=phone?12:15;
     for(const [i,year] of years.entries()){
-      const point=s.points[data.years.indexOf(year)];
-      if(!point) continue;
-      const px=x(point[0]),py=y(point[1]);
-      const tx=clamp(px+22,left+8,f.right-110);
-      const ty=py+(i?32:-14);
-      f.line(px,py,tx-3,ty,c.blue,1);
+      const first=year-(i?4:0);
+      const start=data.years.indexOf(first);
+      const window=s.points.slice(start,start+5);
+      if(start<0||window.length!==5||window.some(p=>!p)) continue;
+      const mean=k=>window.reduce((n,p)=>n+p[k],0)/5;
+      const px=x(mean(0)),py=y(mean(1));
+      const tx=clamp(px+(i?-35:28),left,f.right-size*10);
+      const ty=i?f.top-26:Math.min(f.bottom-36,py+34);
+      f.line(px,py,tx+6,ty,c.blue,1);
       f.dot(px,py,4,c.blue,1,{role:'year-dot'});
-      f.text(year+' · '+point[1].toFixed(2),tx,ty,12,c.blue,'start',{halo:4,mono:true,role:'value'});
+      f.text(first+'–'+String(first+4).slice(-2)+' · '+mean(1).toFixed(2),tx,ty,size,c.blue,'start',{halo:4,mono:true,role:'value'});
+      f.text('$'+Math.round(mean(0)).toLocaleString('en-US'),tx,ty+size+4,size,c.ink,'start',{halo:4,mono:true,role:'income'});
     }
-    f.text(s.name,left+4,f.top+14,phone?13:16,c.ink,'start',{halo:4,role:'name'});
+    f.text(s.name,left+4,f.top-25,phone?13:16,c.ink,'start',{halo:4,role:'name'});
     return;
   }
   const labels=[];

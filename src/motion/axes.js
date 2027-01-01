@@ -20,7 +20,7 @@ export function position(scale,a,b){
 }
 
 export function grid(f,scale,right=f.right,format=v=>f.tick(v,f.data.unit)){
-  const size=f.phone?11:12;
+  const size=f.phone?11:f.state.story&&f.plan.project.options.logIncome?14:12;
   const left=f.left+Math.max(...scale.ticks.map(v=>width(format(v),size,true)))+10;
   const y=position(scale,f.bottom,f.top);
   for(const v of scale.ticks){

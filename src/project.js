@@ -82,6 +82,8 @@ function checkChart(p){
      o.topGap!==undefined&&(!Number.isSafeInteger(o.topGap)||o.topGap<2||o.topGap>5)||
      o.compareName!==undefined&&!string(o.compareName)||
      o.highlight!==undefined&&!string(o.highlight)) throw Error('Invalid display settings.');
+  if(o.annual&&(!Number.isSafeInteger(o.annual.year)||!Number.isFinite(o.annual.mean))) throw Error('Invalid annual mean.');
+  if(o.coalition&&(!Array.isArray(o.coalition)||!o.coalition.every(string))) throw Error('Invalid party list.');
   if(o.seatColors&&(typeof o.seatColors!=='object'||Object.values(o.seatColors).some(v=>!string(v)||!/^#[a-f0-9]{6}$/i.test(v)))) throw Error('Invalid party colour.');
   if(o.theme&&(typeof o.theme.serif!=='boolean'||!/^#[a-f0-9]{6}$/i.test(o.theme.accent))) throw Error('Invalid theme.');
   if([o.language,p.table.language].some(code=>code!==undefined&&!languages.some(([key])=>code===key))||

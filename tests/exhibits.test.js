@@ -5,8 +5,8 @@ import {moreProject} from '../src/gallery/more.js';
 import {prepare,frame} from '../src/motion/frame.js';
 import {readProject} from '../src/project.js';
 
-const marks={storms:['thread','equator'],income:['trail','watermark'],seats:['majority','seat'],ice:['minimum','cycle'],power:['route','arrowhead'],daylight:['peak','hairline']};
-const names={ice:['2012','3.34'],power:['Italy','Switzerland','France'],income:['Central African Republic'],daylight:['20.47'],storms:['Equator'],seats:['717','Majority 359']};
+const marks={storms:['thread','equator'],income:['trail','watermark'],seats:['majority','seat'],ice:['minimum','cycle'],power:['route','arrowhead'],co2:['annual','hairline']};
+const names={ice:['2012','3.34','2026'],power:['Italy','Switzerland','France'],income:['Oman','37.47','78.38'],co2:['427.35','2025','1958'],storms:['Equator','Haiyan','2013','4,103'],seats:['717','Majority 359','396','Greens/EFA','The Left']};
 for(const [id,roles] of Object.entries(marks)){
   test(id+' reopens with its headline evidence',()=>{
     const p=moreProject(id,readFileSync('examples/seven/'+id+'.csv','utf8'),false);
@@ -23,7 +23,7 @@ for(const [id,roles] of Object.entries(marks)){
   });
 }
 
-test('the exceptional observation pair stays visible at the end, and seats have air between them',()=>{
+test('both five-year means stay visible at the end, and seats have air between them',()=>{
   const scene=id=>frame(prepare(moreProject(id,readFileSync('examples/seven/'+id+'.csv','utf8'),false)),390,480,{story:true,still:true});
   const seats=scene('seats').items.filter(t=>t.role==='seat');
   for(const [i,t] of seats.entries()){
@@ -31,8 +31,19 @@ test('the exceptional observation pair stays visible at the end, and seats have 
   }
   const scatter=scene('income');
   assert.equal(scatter.items.filter(t=>t.role==='year-dot').length,2);
-  assert.ok(scatter.items.some(t=>t.label==='2022 · 18.82'));
-  assert.ok(scatter.items.some(t=>t.label==='2023 · 57.41'));
+  assert.ok(scatter.items.some(t=>t.label==='1960–64 · 37.47'));
+  assert.ok(scatter.items.some(t=>t.label==='2020–24 · 78.38'));
+  assert.equal(scatter.items.find(t=>t.role==='trail').points.length,65);
+  assert.equal(seats.filter(t=>t.opacity===1).length,396);
+  assert.equal(new Set(seats.map(t=>t.fill)).size,9);
+  for(const seat of seats){
+    const rgb=seat.fill.slice(1).match(/../g).map(hex=>parseInt(hex,16));
+    assert.ok(Math.max(...rgb)*seat.opacity>=85,'night mode hides unselected '+seat.fill);
+  }
+  const flows=scene('power').items.filter(t=>t.role==='amount').map(t=>t.label);
+  assert.deepEqual(flows.sort(),['1.62 TWh','2.53 TWh','21.71 TWh','21.90 TWh','3.24 TWh','4.90 TWh','<0.01 TWh']);
+  assert.equal(scene('co2').items.find(t=>t.role==='hairline').points.length,825);
+  assert.ok(new Set(scene('ice').items.filter(t=>t.role==='cycle').map(t=>t.opacity)).size>=35);
 });
 
 test('electricity flows travel to the destination while the map stays in place',()=>{

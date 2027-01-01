@@ -11,17 +11,30 @@ function arc(x,y,r,a,b){
   return Array.from({length:n+1},(_,i)=>polar(x,y,r,a+(b-a)*i/n));
 }
 
+// A faded dark party colour can vanish on the night background. Lift
+// the printed colours in the example, preserving explicit editor choices.
+function nightTint(hex){
+  return hex.replace(/[a-f0-9]{2}/gi,pair=>{
+    const value=parseInt(pair,16);
+    return Math.round(value+(255-value)*.34).toString(16);
+  });
+}
+
 export function parts(f){
   f.noBaseline=true;
   const {data,c,phone,grow}=f;
   const seats=data.kind==='seats';
+  const coalition=seats&&f.plan.project.options.coalition;
+  const font=f.state.story&&!phone?15:12;
   const columns=phone?2:3;
   const rows=Math.ceil(data.series.length/columns);
   const step=Math.min(226,(f.right-f.left)/columns);
-  room(f,rows*23+(seats?230:160));
+  if(!f.state.story) room(f,rows*23+(seats?230:160));
   const edge=f.bottom-rows*23-12;
+  if(coalition&&f.state.story) f.top=5;
   const x=f.w/2;
-  const radius=Math.max(1,Math.min((f.right-f.left)*.48,(edge-f.top)/(seats?1.26:2)));
+  const span=coalition&&phone?Math.max(1,(f.w-101)/2):(f.right-f.left)*.48;
+  const radius=Math.max(1,Math.min(span,(edge-f.top)/(seats?1.26:2)));
   const y=seats?edge-24:(edge+f.top)/2;
   const palette=f.night?['#84cff7','#d6e5ec','#7ba295','#f2ca89','#d78c75','#8775b0','#96a6ca','#52809b','#a89b94']:
     ['#145cab','#8eb5cb','#267e73','#d6a652','#af5549','#765a89','#8596b2','#345064','#988375'];
@@ -47,16 +60,31 @@ export function parts(f){
       p.a=p.a*.957+(i<majority-1?-.033:.033);
     }
     f.shape([polar(x,y,radius*.32,a),polar(x,y,radius*1.04,a)],c.ink,1.3,1,null,{role:'majority'});
-    f.text('Majority '+majority,x,y+12,13,c.ink,'middle',{weight:600});
+    f.text('Majority '+majority,x,y+12,Math.max(13,font),c.ink,'middle',{weight:600});
     f.text(data.total,x,y-Math.min(28,radius*.14),Math.min(29,radius*.16),c.ink,'middle',{weight:640});
   }
-  let n=0;
+  let n=0,lit=0;
+  const threshold=coalition?Math.floor(grow*(coalition.length+1)):0;
   for(const [i,s] of data.series.entries()){
-    const v=s.values[0],ink=colours[i];
+    const v=s.values[0];
+    const tint=coalition&&f.night&&!f.plan.project.options.seatColors?.[s.name];
+    const ink=tint?nightTint(colours[i]):colours[i];
     const record=[i];
     if(seats){
       const size=radius*.415/Math.sqrt(data.total);
-      if(v&&v>=data.total*.07){
+      const rank=coalition?coalition.indexOf(s.name):-1;
+      const active=!coalition||rank>=0&&rank<threshold;
+      if(active) lit+=v;
+      if(coalition&&v){
+        const {a}=positions[n+Math.floor(v/2)];
+        const [u,t]=polar(x,y,radius*1.1,a);
+        const w=width(s.name,font);
+        const align=a<-.65?1:a>.65?0:.5;
+        const left=Math.max(2,Math.min(u-w*align,f.w-w-2));
+        let ty=t;
+        while(labels.some(p=>Math.abs(p.y-ty)<font+3&&p.right>left-6&&p.left<left+w+6)) ty-=font+4;
+        labels.push({left,right:left+w,y:ty,label:s.name});
+      }else if(v&&v>=data.total*.07){
         const {a}=positions[n+Math.floor(v/2)];
         const [u,t]=polar(x,y,radius*.72,a);
         const label=short(s.name,radius*.66,13);
@@ -69,7 +97,7 @@ export function parts(f){
       for(let j=0;j<v;j++){
         const {r,a}=positions[n+j];
         const p=polar(x,y,r,a);
-        if(n+j<data.total*grow) f.dot(...p,size,ink,1,{role:'seat',record});
+        if(coalition||n+j<data.total*grow) f.dot(...p,size,ink,active?1:f.night?.67:.36,{role:'seat',record});
         f.target(...p,i,s.name,v);
       }
     }else if(v>0){
@@ -81,22 +109,38 @@ export function parts(f){
     n+=v;
     const l=x-columns*step/2+i%columns*step;
     const top=edge+21+Math.floor(i/columns)*23;
-    const text=short(s.name,step-40-width(f.format(v),12,true),12);
+    const text=short(s.name,step-40-width(f.format(v),font,true),font);
     f.rect(l,top-5,10,10,ink);
-    f.text(text,l+15,top,12,c.ink,'start',{role:'name'});
-    f.text(f.format(v),l+step-17,top,12,c.ink,'end',{mono:true,role:'value'});
+    f.text(text,l+15,top,font,c.ink,'start',{role:'name'});
+    f.text(f.format(v),l+step-17,top,font,c.ink,'end',{mono:true,role:'value'});
+  }
+  if(coalition){
+    const target=Math.floor(data.total/2)+1;
+    const length=Math.min(300,radius*1.55);
+    const top=edge+rows*23+14;
+    f.line(x-length/2,top,x+length/2,top,c.hair,5);
+    f.line(x-length/2,top,x-length/2+length*lit/data.total,top,c.blue,5);
+    const mark=x-length/2+target*length/data.total;
+    f.line(mark,top-6,mark,top+6,c.ink,1.5);
+    f.text(lit+' of '+data.total,x,top+18,font,c.ink,'middle',{role:'coalition',mono:true});
   }
   for(const p of labels){
-    f.text(p.label,p.left,p.y,13,c.ink,'start',{weight:630,halo:4,role:'party'});
+    f.text(p.label,p.left,p.y,coalition?font:13,c.ink,'start',{weight:630,halo:4,role:'party'});
   }
 }
 
 export function cycle(f){
   f.noBaseline=true;
   const {data,c,phone,plan,grow}=f;
+  if(data.count>=365&&f.state.story){
+    f.top=6;
+    f.bottom=f.h-6;
+  }
+  const font=phone?11:f.state.story?15:13;
   const x=f.w/2,y=(f.top+f.bottom)/2;
   const outer=Math.max(10,Math.min(f.right-f.left-54,f.bottom-f.top-34)/2);
-  const min=Math.min(0,plan.scale.min),max=Math.max(0,plan.scale.max);
+  const min=Math.min(0,plan.scale.min);
+  const max=data.count>=365?data.series.reduce((peak,s)=>Math.max(peak,...s.values),0):Math.max(0,plan.scale.max);
   const radius=v=>outer*(.19+.81*(v-min)/(max-min||1));
   const n=data.count;
   const at=(i,v)=>polar(x,y,radius(v*grow),tau*i/n);
@@ -105,15 +149,17 @@ export function cycle(f){
     const a=tau*i/12;
     const label=hours?String(i*2).padStart(2,'0'):months[i].slice(0,3);
     f.line(...polar(x,y,radius(min),a),...polar(x,y,outer,a),c.hair,.7);
-    f.text(label,...polar(x,y,outer+15,a),phone?11:13,c.quiet,'middle',{role:'month'});
+    f.text(label,...polar(x,y,outer+15,a),font,c.quiet,'middle',{role:'month'});
   }
   const selected=plan.project.options.highlight?f.focus:data.series.length-1;
   for(const [i,s] of data.series.entries()){
     const lit=i===selected;
-    const ink=lit?c.blue:c.quiet;
+    const newest=daily&&i===data.series.length-1;
+    const ink=lit?c.blue:newest?c.ink:c.quiet;
+    const opacity=daily?.09+.54*i/data.series.length:.58;
     let path=[];
     function flush(){
-      if(path.length>1) f.shape(path,ink,lit?2.3:1.1,lit?1:daily?.23:.58,null,{role:'cycle',record:[i]});
+      if(path.length>1) f.shape(path,ink,lit?2.5:newest?1.8:1.1,lit||newest?1:opacity,null,{role:'cycle',record:[i]});
       path=[];
     }
     function connect(j,v){
@@ -136,18 +182,24 @@ export function cycle(f){
       f.target(...p,i,s.name,v,{sourceRow:j});
     }
     if(path.length&&s.values[0]!=null&&grow===1) connect(n,s.values[0]);
+    if(newest&&i!==selected&&s.values.some(Number.isFinite)){
+      const j=s.values.indexOf(Math.min(...s.values.filter(Number.isFinite)));
+      const p=at(j,s.values[j]);
+      f.dot(...p,3,c.ink);
+      f.text(s.name,p[0]-8,p[1]+14,font,c.ink,'end',{halo:4,role:'recent'});
+    }
     flush();
   }
   f.shape(arc(x,y,radius(0),0,tau),c.ink,1.2,1,null,{role:'zero-ring'});
-  f.text('0',x,y-radius(0),11,c.ink,'middle',{halo:4});
+  f.text('0',x,y-radius(0),font,c.ink,'middle',{halo:4});
   const focus=data.series[selected];
   if(data.kind==='cycle'){
-    f.text(short(focus.name,outer*.65,13),x,y,13,c.blue,'middle',{weight:620,role:'name'});
+    f.text(short(focus.name,outer*.65,font),x,y,font,c.blue,'middle',{weight:620,role:'name'});
     const j=focus.values.indexOf(Math.min(...focus.values.filter(Number.isFinite)));
     if(daily&&j>=0){
       const p=at(j,focus.values[j]);
       f.dot(...p,4,c.blue,1,{role:'minimum'});
-      f.text(f.format(focus.values[j]),x,y+17,12,c.ink,'middle',{halo:4,role:'value'});
+      f.text(f.format(focus.values[j]),x,y+17,font,c.ink,'middle',{halo:4,role:'value'});
     }
   }
 }

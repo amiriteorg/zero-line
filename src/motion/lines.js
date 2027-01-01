@@ -76,6 +76,22 @@ function hairline(f){
     f.target(x,y,0,s.name,v,{sourceRow:i});
   }
   f.shape(line,f.c.blue,1.7,1,null,{role:'hairline'});
+  const annual=f.plan.project.options.annual;
+  if(annual){
+    const labels=f.data.labels;
+    const size=f.phone?12:16;
+    const year=i=>String(labels[i]).slice(0,4);
+    const i=labels.findIndex((_,i)=>+year(i)===annual.year);
+    if(i>=0&&line[i]){
+      const x=line[Math.min(i+6,line.length-1)][0];
+      const y=mix(f.bottom,f.top+22,(annual.mean-low)/(high-low||1));
+      f.dot(x,y,5,f.c.blue,1,{role:'annual'});
+      f.text(annual.year+' · '+annual.mean.toFixed(2)+' ppm',x-18,y-14,size,f.c.ink,'end',{mono:true,halo:4});
+    }
+    f.text(year(0),f.left,f.bottom+19,size,f.c.quiet);
+    f.text(year(values.length-1),f.right,f.bottom+19,size,f.c.quiet,'end');
+    return;
+  }
   if(line[j]){
     f.dot(...line[j],4,f.c.blue,1,{role:'peak'});
     f.text(f.format(high),line[j][0],line[j][1]-16,13,f.c.ink,'middle',{mono:true});

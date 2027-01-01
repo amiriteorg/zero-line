@@ -110,6 +110,7 @@ function base(f,m){
     return;
   }
   // The inset and ruler sit outside the data rectangle.
+  if(f.state.story&&f.plan.project.options.fitRoutes) return;
   const {coarse}=f.plan.project.features||{};
   const w=Math.min(92,f.w*.23),h=w/2;
   const left=f.right-w,top=f.bottom+5;
@@ -129,14 +130,35 @@ function base(f,m){
 
 function labels(f,places){
   const taken=[];
+  const power=f.plan.project.options.fitRoutes;
+  const font=f.phone?12:power?16:12;
+  const imports=new Map(f.data.series.map(s=>[s.name,s.values[0]/1000]));
   for(const {x,y,name,r} of places){
-    const label=short(name,f.w*.38,12),w=width(label,12);
-    for(const [u,v] of [[x+r+4,y],[x-r-4-w,y],[x-w/2,y-r-10],[x-w/2,y+r+10]]){
-      if(u<f.left||u+w>f.right||v<f.top+9||v>f.bottom-9) continue;
-      if(taken.some(p=>Math.abs(p.v-v)<18&&p.u<u+w+5&&p.u+p.w>u-5)) continue;
-      if(places.some(p=>Math.abs(p.y-v)<p.r+8&&p.x+p.r>u&&p.x-p.r<u+w)) continue;
-      f.text(label,u,v,12,f.c.ink,'start',{halo:3,role:'place'});
-      taken.push({u,v,w});
+    const v=power&&imports.get(name);
+    const amount=v?(v<.01?'<0.01':v.toFixed(2))+' TWh':'';
+    const label=short(name,f.w*.38,font);
+    const w=Math.max(width(label,font),width(amount,font));
+    const extra=amount?font+4:0;
+    const spots=[[x+r+4,y],[x-r-4-w,y],[x-w/2,y-r-10-extra],[x-w/2,y+r+10]];
+    if(power){
+      for(let d=0;d<150;d+=8){
+        for(const u of [x+r+6+d,x-r-6-w-d,x-w/2]){
+          for(const v of [y-12-extra-d,y+12+d]) spots.push([Math.min(f.right-w,Math.max(f.left,u)),v]);
+        }
+      }
+    }
+    for(const [u,v] of spots){
+      if(u<f.left||u+w>f.right||v<f.top+9||v+extra>f.bottom-9) continue;
+      if(taken.some(p=>p.v+p.extra+18>v&&p.v<v+extra+18&&p.u<u+w+5&&p.u+p.w>u-5)) continue;
+      if(places.some(p=>p.y+p.r+8>v&&p.y-p.r-8<v+extra&&p.x+p.r>u&&p.x-p.r<u+w)) continue;
+      if(power){
+        const tx=Math.max(u,Math.min(u+w,x));
+        const ty=Math.max(v,Math.min(v+extra,y));
+        if(Math.hypot(tx-x,ty-y)>17) f.line(x,y,tx,ty,f.c.ink,.8);
+        if(amount) f.text(amount,u,v+extra,font,f.c.blue,'start',{halo:4,role:'amount'});
+      }
+      f.text(label,u,v,font,f.c.ink,'start',{halo:3,role:'place'});
+      taken.push({u,v,w,extra});
       break;
     }
   }
@@ -158,6 +180,12 @@ export function atlas(f){
   const signed=data.series.some(s=>s.values[0]<0);
   if(data.kind==='locator') f.bottom-=54;
   if(f.state.story&&!f.state.inset) f.top=4;
+  if(data.threads&&f.state.story) f.top=26;
+  if(o.fitRoutes&&f.state.story){
+    f.left=f.top=0;
+    f.right=f.w;
+    f.bottom=f.h;
+  }
   if(data.tracks||signed) f.top+=20;
   const index=data.kind==='globe'&&data.links;
   if(index) routeIndex(f);

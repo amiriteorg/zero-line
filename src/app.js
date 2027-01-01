@@ -481,11 +481,11 @@ document.body.classList.add('studio');
 const saved=recover();
 const [,slug,step,mode,focus]=location.hash.match(/^#example=([a-z]+),([01]),(night|paper)(?:&focus=(\d+))?$/)||[];
 const entry=GALLERY.find(item=>item.id===slug);
-const exhibit=location.hash.match(/^#more=([a-z]+),(paper|night),([a-zA-Z0-9+/=]+)$/);
+const exhibit=location.hash.match(/^#more=([a-z0-9]+),(paper|night),([a-zA-Z0-9+/=]+)$/);
 if(exhibit){
   const [,key,mode,encoded]=exhibit;
   window.history.replaceState(null,'',location.pathname+location.search);
-  expand(encoded).then(text=>{
+  expand(encoded,key==='storms').then(text=>{
     const incoming=moreProject(key,text,mode==='night');
     if(saved) history.push(JSON.stringify(saved));
     browsing=true;

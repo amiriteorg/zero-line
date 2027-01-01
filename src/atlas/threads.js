@@ -22,11 +22,19 @@ export function threads({rows,columns},kind){
 }
 export function weave(f,m){
   const colours=f.night?['#647d91','#55bcdb','#5ce5ca','#fde496','#ff945f']:['#8e9ba8','#327699','#138975','#ae631a','#b5341e'];
+  const size=f.phone?12:15;
+  let count=0,haiyan;
   for(const s of f.data.series){
     if(s.step>f.time) continue;
+    count++;
+    const latest=s.step===Math.floor(f.time);
+    if(s.name==='2013306N07162') haiyan=s.points.find(p=>p.wind===s.values[0]);
     let last,ink,path=[];
     function flush(){
-      if(path.length>1) f.shape(path,ink,m.moving?.7:.84,.62,null,{role:'thread'});
+      if(path.length>1){
+        if(latest&&!m.moving) f.shape(path,ink,5,.16);
+        f.shape(path,ink,latest?1.8:m.moving?.7:.84,latest?1:.48,null,{role:'thread'});
+      }
       path=[];
     }
     const turning=f.state.turning;
@@ -48,11 +56,22 @@ export function weave(f,m){
   }
   if(f.state.turning) f.text('Peak wind while turning',m.x,f.top+14,11,f.c.ink,'middle',{halo:3});
   const pos=m.pixel(m.view(vector([m.centre[0],0])));
-  f.text('Equator',pos[0],pos[1],11,f.c.ink,'middle',{role:'equator',halo:3});
+  f.text(count.toLocaleString('en-US')+' storms · '+f.when,m.x,f.top-9,size,f.c.ink,'middle',{role:'storm-count'});
+  if(haiyan&&!f.state.turning){
+    const q=m.view(haiyan.p);
+    if(q[2]>.25){
+      const [x,y]=m.pixel(q);
+      const side=x>m.x?-1:1;
+      f.dot(x,y,3.8,f.c.ink);
+      f.line(x,y,x+side*14,y-28,f.c.ink,1);
+      f.text('Haiyan 2013',x+side*16,y-30,size,f.c.ink,side===1?'start':'end',{halo:4,role:'storm-name'});
+    }
+  }
+  f.text('Equator',pos[0],pos[1],size,f.c.ink,'middle',{role:'equator',halo:3});
   const y=f.bottom+13;
   colours.slice(1).forEach((colour,i)=>{
     const x=m.x+(i-1.5)*61;
     f.rect(x-28,y,56,3,colour);
-    f.text(['< 34','34–63','64–95','96+'][i],x,y+14,11,f.c.ink,'middle',{mono:true});
+    f.text(['< 34','34–63','64–95','96+'][i],x,y+14,size,f.c.ink,'middle',{mono:true});
   });
 }
