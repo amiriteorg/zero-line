@@ -1,5 +1,5 @@
 import {specialData,localEurope} from './motion/special.js';
-import {match,nameOf} from './map.js';
+import {match,nameOf,validAreas} from './map.js';
 const builtIn=BORDERS;
 export function borders(o,table){
   if(o.kind==='globe'||o.kind==='locator') return {fine:builtIn.fine,coarse:builtIn.world};
@@ -40,12 +40,7 @@ export function areasFile(panel,update){
   input.onchange=async()=>{
     try{
       const data=JSON.parse(await input.files[0].text());
-      if(!data.features?.length||!data.features.every(f=>{
-        const g=f.geometry;
-        if(!f.properties||!nameOf(f)||!['Polygon','MultiPolygon'].includes(g.type)) return false;
-        const rings=g.type==='Polygon'?g.coordinates:g.coordinates.flat();
-        return rings.length&&rings.every(r=>r.length>=4&&r.every(([x,y])=>Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x)<=180&&Math.abs(y)<=90));
-      })) throw Error();
+      if(!validAreas(data.features)) throw Error();
       update('geo',data.features);
     }catch{
       label.append(' Choose a GeoJSON collection of named polygons.');

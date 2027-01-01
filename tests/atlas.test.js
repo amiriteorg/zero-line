@@ -95,3 +95,23 @@ test('arcs, tracks, signed points and distance circles',()=>{
   close(marks[0].r/marks[1].r,2);
   for(const role of ['locator','radius','scale','sign']) assert.ok(local.items.some(t=>t.role===role),role);
 });
+
+test('hiding a region refits the remaining data, and symbols sit over country shades',()=>{
+  const table=parseTable('Country,Amount\nDenmark,8\nAustralia,10');
+  const map=omit=>prepare({table,features:world,options:{kind:'map',region:'world',omit}}).map;
+  const before=map(''),after=map('Australia');
+  assert.equal(after.shapes.length,1);
+  assert.ok(after.bounds[2]-after.bounds[0]<before.bounds[2]-before.bounds[0]);
+  const local=scene('City,Amount,Country\nCopenhagen,5,Denmark\nParis,9,France',{shadeCountries:true});
+  const region=local.items.find(t=>t.name==='Denmark'&&t.role==='land');
+  assert.equal(region.fill,local.c.blue);
+  assert.ok(local.items.indexOf(region)<local.items.findIndex(t=>t.role==='marker'));
+});
+
+test('reject damaged polygon coordinates before opening an atlas project',async()=>{
+  const {readProject}=await import('../src/project.js');
+  const original='City,Count\nParis,4\nRome,8';
+  const p={format:'zero-line',version:1,original,table:parseTable(original),title:'',source:'',subtitle:'',corrections:[],
+    options:{kind:'globe',geo:[{properties:{name:'broken'},geometry:{type:'Polygon',coordinates:[[null]]}}]}};
+  assert.throws(()=>readProject(JSON.stringify(p)),/map settings/);
+});

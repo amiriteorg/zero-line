@@ -19,5 +19,5 @@ test('pinned names, quiet year, reference guides and regression in data units',(
   const f=frame(prepare(project),800,600,{story:true,still:true});
   for(const role of ['watermark','equality','zone','regression']) assert.ok(f.items.some(t=>t.role===role),role);
   for(const name of ['A','B']) assert.ok(f.items.some(t=>t.role==='name'&&t.label===name));
-  assert.match(draft(project),/y = 2x/);
+  assert.match(draft(project),/Fitted line 2003 y = 2x\.$/);
 });

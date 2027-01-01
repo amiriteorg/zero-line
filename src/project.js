@@ -1,3 +1,4 @@
+import {validAreas} from './map.js';
 import {isMotion} from './motion/data.js';
 import {languages} from './language.js';
 import {validate} from './data.js';
@@ -67,12 +68,13 @@ function checkChart(p){
     throw Error('Invalid field or comparison settings.');
   }
   if(['detailFields','keyWord','titleURL','introURL','noteURL','centre','omit','sunDate','labelNames','zone'].some(k=>o[k]!=null&&!string(o[k]))||
+     o.geo!==undefined&&!validAreas(o.geo)||
      o.zoom!=null&&(!Number.isFinite(o.zoom)||o.zoom<1||o.zoom>36)||
      o.radiusKm!=null&&(!Number.isFinite(o.radiusKm)||o.radiusKm<0||o.radiusKm>10000)){
     throw Error('Invalid map settings.');
   }
   if(o.spark!=null&&!['line','bars','off'].includes(o.spark)||o.detailDigits!=null&&(!Number.isInteger(o.detailDigits)||o.detailDigits<0||o.detailDigits>4)) throw Error('Invalid mark details.');
-  const flags=['connect','equality','straight','shadeCountries','median','pairedCloud','pacific','mapNames','descending','manual','percent','shade','join','trend','transparent','night','live'];
+  const flags=['logIncome','fitRoutes','thin','connect','equality','straight','shadeCountries','median','pairedCloud','pacific','mapNames','descending','manual','percent','shade','join','trend','transparent','night','live'];
   if(o.decimals!==undefined&&(!Number.isInteger(o.decimals)||o.decimals<0||o.decimals>7)||
      o.markYears!==undefined&&(!Array.isArray(o.markYears)||o.markYears.length>2||!o.markYears.every(Number.isSafeInteger))||
      o.binWidth!==undefined&&(!Number.isFinite(o.binWidth)||o.binWidth<=0)||

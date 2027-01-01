@@ -19,3 +19,11 @@ test('author order, number precision, all years accessible, safe title link',()=
   assert.ok(!svg.includes('javascript:'));
   assert.equal(f.items.find(t=>t.role==='title-key').fill,f.c.blue);
 });
+
+test('a series colour too pale for the page leaves the title legible',()=>{
+  const options={...project.options,colors:{1:'#eeeeee'}};
+  const f=frame(prepare({...project,options}),800,600,{still:true,night:false});
+  assert.ok(f.contrastWarning);
+  assert.ok(!f.items.some(t=>t.role==='title-key'));
+  assert.ok(f.items.some(t=>t.role==='title'&&t.label===project.title));
+});
