@@ -21,7 +21,7 @@ function control(panel,id,label,options,value,change){
   return input;
 }
 
-export function distributionReview(table,panel=document.querySelector('#summary-fields')){
+export function distributionReview(table,panel){
   panel.replaceChildren();
   for(const [i,c] of table.columns.entries()){
     if(!i||!numericField(c)) continue;
@@ -32,7 +32,6 @@ export function distributionReview(table,panel=document.querySelector('#summary-
       ' · median '+Number(s.median.toPrecision(10))+' · mean '+Number(s.mean.toPrecision(6))+' · max '+s.max;
     panel.append(detail);
   }
-  panel.parentNode.hidden=!panel.children.length;
 }
 
 export function deskOptions(panel,{table,options:o},update,choice,field,lines,annual){

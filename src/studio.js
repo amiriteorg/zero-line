@@ -335,6 +335,7 @@ export function studio({scene,plan,project,update,importData,addNote,removeCapti
   function suggest(p){
     close();
     $('#clipboard').value='';
+    $('#pending-clipboard').open=false;
     $('#pending-clipboard').hidden=true;
     const choices=document.createElement('div');
     choices.id='choices';

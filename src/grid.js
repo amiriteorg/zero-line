@@ -14,14 +14,25 @@ export function reviewPaste(input){
   const fields=document.createElement('div');
   review.append(heading,fields);
   input.nextElementSibling.after(review);
+  // Don't reparse a large spreadsheet on each keystroke. A change to
+  // the input invalidates the last review until the writer opens it again.
   input.addEventListener('input',()=>{
-    try{
-      distributionReview(parseTable(input.value),fields);
-    }catch{
-      // A partial table may still have an open quote or no numeric rows.
-      review.hidden=true;
-    }
+    review.open=false;
+    review.hidden=!input.value.length;
+    fields.replaceChildren();
   });
+  review.ontoggle=()=>{
+    if(!review.open) return;
+    let table;
+    try{
+      table=parseTable(input.value);
+    }catch(error){
+      fields.textContent=error.message;
+      return;
+    }
+    distributionReview(table,fields);
+    if(!fields.children.length) fields.textContent='No numeric columns to summarize.';
+  };
 }
 
 function gridCell(table,r,c,series){
@@ -43,7 +54,9 @@ function gridCell(table,r,c,series){
 
 export function grid(project,remember,render){
   const t=project.table;
-  distributionReview(t);
+  const fields=document.querySelector('#summary-fields');
+  distributionReview(t,fields);
+  fields.parentNode.hidden=!fields.children.length;
   if(!document.querySelector('#paste-data').value) document.querySelector('#pending-paste-data').hidden=true;
   calculationForm(project,remember,()=>{
     project.table=validate(t);

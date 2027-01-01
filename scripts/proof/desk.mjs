@@ -81,6 +81,10 @@ try{
   check(after.text==='France  13'&&+after.x>+before.x,'move a region name and value together');
   const phone=await openPage(b,{width:390,height:844});
   await phone.click('#paste-start');
+  await phone.type('#clipboard','Name,Value\nTown,"123');
+  await phone.click('#pending-clipboard summary');
+  check((await phone.text('#pending-clipboard')).includes('quotation mark'),'unfinished paste explains the missing quote');
+  await phone.click('#pending-clipboard summary');
   await phone.type('#clipboard',sample);
   await phone.click('#pending-clipboard summary');
   const review=await phone.text('#pending-clipboard');
