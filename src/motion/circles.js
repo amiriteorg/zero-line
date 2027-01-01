@@ -30,15 +30,18 @@ export function parts(f){
   const rows=Math.ceil(data.series.length/columns);
   const step=Math.min(226,(f.right-f.left)/columns);
   if(!f.state.story) room(f,rows*23+(seats?230:160));
-  const edge=f.bottom-rows*23-12;
+  let edge=f.bottom-rows*23-12;
   if(coalition&&f.state.story) f.top=5;
   const x=f.w/2;
   const span=coalition&&phone?Math.max(1,(f.w-101)/2):(f.right-f.left)*.48;
-  const radius=Math.max(1,Math.min(span,(edge-f.top)/(seats?1.26:2)));
+  const height=seats&&!coalition?edge-f.top-94:(edge-f.top)/(seats?1.26:2);
+  const radius=Math.max(1,Math.min(span,height));
+  if(seats&&!coalition) edge-=Math.max(0,height-radius)/2;
   const y=seats?edge-24:(edge+f.top)/2;
   const palette=f.night?['#84cff7','#d6e5ec','#7ba295','#f2ca89','#d78c75','#8775b0','#96a6ca','#52809b','#a89b94']:
     ['#145cab','#8eb5cb','#267e73','#d6a652','#af5549','#765a89','#8596b2','#345064','#988375'];
   const colours=seats?seatColours(data.series,f.plan.project.options):palette;
+  const partySize=coalition?font:phone?13:15;
   const labels=[];
   const positions=[];
   if(seats){
@@ -86,12 +89,18 @@ export function parts(f){
         labels.push({left,right:left+w,y:ty,label:s.name});
       }else if(v&&v>=data.total*.07){
         const {a}=positions[n+Math.floor(v/2)];
-        const [u,t]=polar(x,y,radius*.72,a);
-        const label=short(s.name,radius*.66,13);
-        const w=width(label,13);
-        const left=Math.max(f.left,Math.min(u-w/2,f.right-w));
-        if(!labels.some(p=>Math.abs(p.y-t)<20&&p.right>left-6&&p.left<left+w+6)){
-          labels.push({left,right:left+w,y:t,label});
+        const [u,t]=polar(x,y,radius+8,a);
+        const label=short(s.name,f.w*.4,partySize);
+        const w=width(label,partySize);
+        const left=Math.max(6,Math.min(u-w/2,f.w-w-6));
+        // Lift the whole label clear of the arc, even where a long
+        // name reaches back towards the middle of the chamber.
+        const dx=Math.max(0,Math.abs(left+w/2-x)-w/2-4);
+        let ty=y-Math.sqrt(Math.max(0,radius**2-dx**2))-17;
+        while(labels.some(p=>Math.abs(p.y-ty)<18&&p.right>left-8&&p.left<left+w+8)) ty-=19;
+        if(ty>=f.top-12){
+          labels.push({left,right:left+w,y:ty,label});
+          f.line(u,t,Math.min(left+w,Math.max(left,u)),ty+9,ink,1.3);
         }
       }
       for(let j=0;j<v;j++){
@@ -125,7 +134,7 @@ export function parts(f){
     f.text(lit+' of '+data.total,x,top+18,font,c.ink,'middle',{role:'coalition',mono:true});
   }
   for(const p of labels){
-    f.text(p.label,p.left,p.y,coalition?font:13,c.ink,'start',{weight:630,halo:4,role:'party'});
+    f.text(p.label,p.left,p.y,partySize,c.ink,'start',{weight:630,halo:4,role:'party'});
   }
 }
 
