@@ -34,7 +34,7 @@ try{
     await size(p,w,h);
     await sleep(500);
     const canvas=await p.rect('#preview canvas');
-    check(canvas.width===w&&canvas.height>h*.8&&await p.text('#paste-start')==='Paste a table.'&&
+    check(canvas.width===w&&canvas.height>h*.8&&await p.text('#paste-start')===(w===1280?'Paste a table.':'Replace data')&&
       await p.eval('document.documentElement.scrollWidth===innerWidth&&document.documentElement.scrollHeight<=innerHeight+1'),
       w+' chart and paste action fit the first screen',canvas.width+' × '+canvas.height);
     await p.click('#switch-paper');
