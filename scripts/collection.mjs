@@ -22,7 +22,7 @@ function step(kind,title,subtitle,data,options={}){
 export const collection=[
   {id:'life',topic:'Life expectancy',source:wb,steps:[
     step('rank','South Korea climbed from 36th to sixth','Life expectancy at birth in today’s 38 OECD countries. Tap a line to follow another country.',
-      csv('Country,1961,1970,1980,1990,2000,2010,2020,2024',life),{highlight:'South Korea'}),
+      csv('Country,1961,1970,1980,1990,2000,2010,2020,2024',life),{highlight:'South Korea',compareName:'South Korea'}),
     step('bars','Less than half a year separates the top three','Life expectancy at birth in years, 2024. The line marks the 38-country average.',
       csv('Country,Years',life.map(r=>[r[0],r.at(-1)])),{highlight:'South Korea',barGuide:'mean',decimals:2})
   ]},

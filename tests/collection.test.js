@@ -139,7 +139,13 @@ test('all named subjects in the headlines are labelled in the drawings',()=>{
       const f=frame(plan,w,w<500?430:640,{story:true,still:true,dense:true});
       const labels=f.items.filter(t=>t.type==='text').map(t=>t.label);
       for(const name of names) assert.ok(labels.includes(name),id+' '+name+' '+w);
-      if(id==='life') assert.equal(f.items.filter(t=>t.role==='rank').length,38);
+      if(id==='life'){
+        assert.equal(f.items.filter(t=>t.role==='rank').length,38);
+        const focus=plan.data.series.findIndex(s=>s.name==='Switzerland');
+        const selected=frame(plan,w,f.h,{story:true,still:true,dense:true,focus});
+        const names=selected.items.filter(t=>t.type==='text').map(t=>t.label);
+        assert.ok(names.includes('Switzerland')&&names.includes('South Korea'),'selection retains the headline subject at '+w);
+      }
       if(id==='births') assert.equal(f.items.filter(t=>t.role==='observation').length,432);
     }
   }

@@ -57,6 +57,7 @@ export function rank(f){
   const x=i=>mix(left,right,(at(years,i)-years[0])/(years.at(-1)-years[0]));
   const last=Math.max(data.series.length,...data.series.flatMap(s=>s.values));
   const dense=last>14;
+  const compare=f.plan.project.options.compareName;
   if(!dense) room(f,last*(size+9));
   const y=v=>mix(f.top,f.bottom,(v-1)/(last-1));
   f.noBaseline=true;
@@ -97,13 +98,15 @@ export function rank(f){
     }
     f.dot(x(now),y(value),faint?2:4,colour,faint?.6:1,{record:[i],role:'rank'});
     f.target(x(now),y(value),i,s.name,value);
-    if(!faint||value===1||value===last||value%5===0){
+    if(!faint||s.name===compare||value===1||value===last||value%5===0){
       rows.push({ideal:y(value),height:size+3,colour,name:s.name,i});
     }
   }
   rows.sort((a,b)=>a.ideal-b.ideal);
   while(rows.length*(size+7)>f.bottom-f.top+16&&rows.length>1){
-    rows.splice(rows.findLastIndex(r=>r.i!==focus),1);
+    const remove=rows.findLastIndex(r=>r.i!==focus&&r.name!==compare);
+    if(remove<0) break;
+    rows.splice(remove,1);
   }
   distribute(rows,f.top-8,f.bottom+8,4);
   for(const row of rows){
