@@ -52,7 +52,9 @@ Choose **Export** → **Save film** to turn a single chart or a whole story into
 Press **Play** to watch the years go by. Drag the slider or use the arrow keys to pick a year.
 The chart estimates positions between years as it plays. Pause to see the figures from your table.
 
-**Climb** draws a ridge for each series.
+**Climb** draws every series from the same visible zero. Compare their heights
+at any year. The [chart guide](docs/value-order.md) explains what to compare
+in each kind of chart.
 **Zero** puts a dot for each value on one scale. **Stream** shows how the parts of a total change.
 **Lights** divides the total into 1,000 dots. **Flow** connects sources to destinations with bands.
 

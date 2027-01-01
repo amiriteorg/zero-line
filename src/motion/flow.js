@@ -1,12 +1,12 @@
 import {at,mix,sum} from './data.js';
 import {color,distribute,wrap} from './scene.js';
 
-function nodes(names,totals,f,space){
+function nodes(names,totals,f,space,scale){
   const size=f.phone?(f.state.inset?13:11):14;
   const rows=names.map((name,i)=>({name,i,lines:wrap(name,space,size)}));
-  const gap=f.phone?7:12;
-  const scale=(f.bottom-f.top-gap*(rows.length-1))/(sum(totals)||1);
-  let y=f.top;
+  const spare=f.bottom-f.top-sum(totals)*scale;
+  const gap=spare/Math.max(1,rows.length-1);
+  let y=f.top+(rows.length===1?spare/2:0);
   for(const node of rows){
     node.lo=y;
     node.extent=totals[node.i]*scale;
@@ -38,8 +38,12 @@ export function flow(f){
   const x0=f.left+space+12,x1=f.right-space-12;
   const cap=f.top;
   f.top+=phone?61:44;
-  const left=nodes(data.series.map(s=>s.name),leftTotals,f,space);
-  const right=nodes(data.destinations,rightTotals,f,space);
+  // Leave identical space for the values on both sides. Only gaps vary.
+  const height=f.bottom-f.top;
+  const gaps=Math.max(leftTotals.length,rightTotals.length)-1;
+  const scale=(height-Math.min(height*.4,gaps*(phone?7:12)))/(total||1);
+  const left=nodes(data.series.map(s=>s.name),leftTotals,f,space,scale);
+  const right=nodes(data.destinations,rightTotals,f,space,scale);
   const Y=y=>mix(bottom,y,grow);
   const span=x1-x0;
   const active=({from,to},i)=>selected==null||from===selected||count+to===selected||i+count+rightTotals.length===selected;
