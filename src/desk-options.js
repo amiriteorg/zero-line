@@ -58,8 +58,10 @@ export function deskOptions(panel,{table,options:o},update,choice,field,lines,an
       }
     }
   }
-  if(['bars','vertical'].includes(o.kind)){
+  if(['bars','vertical','ring','pie','grouped','stacked'].includes(o.kind)){
     choice('barOrder','Order',[['auto','Automatic'],['input','As entered'],['ascending','Smallest first'],['descending','Largest first']]);
+  }
+  if(['bars','vertical'].includes(o.kind)){
     if(!annual){
       field('groupBelow','Group amounts smaller than',true);
       if(o.groupBelow>0) field('remainder','Group name');

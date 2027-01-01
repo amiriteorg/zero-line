@@ -1,3 +1,4 @@
+import {categoryOrder} from './order.js';
 import {contrast} from './audit.js';
 import {palette} from './layout.js';
 import {orderedLabels} from './calendar.js';
@@ -52,6 +53,7 @@ export function bars(ctx){
   });
   if(o.kind==='bars'&&!axis.time&&!orderedLabels(rows.map(r=>r[0]))) data.sort((a,b)=>(b.values[0]??-Infinity)-(a.values[0]??-Infinity));
   const omitted=o.first20&&o.kind==='bars'?data.splice(20).length:0;
+  if(single||stack||pairs) categoryOrder(data,o.barOrder);
   const totals=data.flatMap(({values})=>grouped?values:[
     values.reduce((a,v)=>a+Math.max(v,0),0),values.reduce((a,v)=>a+Math.min(v,0),0)
   ]);
