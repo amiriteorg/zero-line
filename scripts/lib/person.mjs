@@ -77,8 +77,13 @@ export async function openPage(b, { width = 1400, height = 1000, url, panels, pr
     if (!r || !r.width) throw new Error(`nothing to click on the page matches ${what}`);
     return r;
   };
-  /** This window in front of the others. */
-  p.front = () => p.send('Page.bringToFront');
+  /** This window in front of the others, as soon as it stands still. Behind another one it doesn't draw, so a
+   *  panel that was sliding away goes on when the page comes back, and lies over the buttons until then. */
+  p.front = async () => {
+    await p.send('Page.bringToFront');
+    await p.eval(`new Promise((go) => requestAnimationFrame(() => requestAnimationFrame(go)))`);
+    await p.waitFor(`document.getAnimations().every((a) => a.playState !== 'running')`);
+  };
   p.click = async (what) => { const r = await p.rect(what); await p.point([r.left + r.width / 2, r.top + r.height / 2]); };
   p.key = async (key) => { for (const type of ['keyDown', 'keyUp']) await p.send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode:({Backspace:8,Tab:9,ArrowLeft:37,ArrowUp:38,ArrowRight:39,ArrowDown:40})[key], ...(key === 'Enter' ? { text: '\r', windowsVirtualKeyCode: 13 } : {}) }); await sleep(80); };
   /** Type over what a field holds, and leave it. */

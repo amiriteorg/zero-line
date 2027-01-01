@@ -183,7 +183,7 @@ test('phone header keeps project controls in one menu',async()=>{
   assert.ok(await p.eval("document.querySelector('header').offsetHeight<70&&!document.querySelector('#save-project').offsetWidth"));
   const restored=await openPage(browser,{width:390,height:844});
   assert.equal(await restored.eval("document.querySelector('#preview').offsetWidth"),320);
-  await p.front(); // a page behind another one gets a click late or never
+  await p.front();
   await p.click('#menu');
   assert.ok(await p.eval("document.querySelector('#save-project').offsetWidth>0"));
 });
