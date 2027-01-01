@@ -88,7 +88,7 @@ for sid, points in storms.items():
     peak = max((w or 0) for _,_,_,w in points)
     if peak < 34:
         continue
-    path = " ".join(f"{round(x*10)}/{round(y*10)}/{v or 0}" for j,(date,x,y,v) in enumerate(points)
+    path = " ".join(f"{round(((x+180)%360-180)*10)}/{round(y*10)}/{v or 0}" for j,(date,x,y,v) in enumerate(points)
                     if j in (0,len(points)-1) or date[11:13] in ("00","06","12","18") or v == peak)
     tracks.append([sid, points[0][0][:4], peak, path])
 print(len(storms),len(tracks),sum(len(t[-1].split()) for t in tracks))
