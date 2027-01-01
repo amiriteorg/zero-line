@@ -55,7 +55,8 @@ try{
         const travel=section.offsetHeight-section.querySelector('.stage').offsetHeight;
         scrollTo(0,section.offsetTop-document.querySelector('nav').offsetHeight+travel*${pos});
       })()`);
-      await sleep(180);
+      // Read progress after the scroll handler and its scheduled canvas paint.
+      await p.eval('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
       coords.push(await p.eval(`(()=>{
         const section=document.getElementById('${id}');
         const box=section.querySelector('canvas').getBoundingClientRect();
@@ -63,7 +64,8 @@ try{
       })()`));
     }
     check(coords.every(([top,bottom])=>Math.abs(top-coords[0][0])<2&&top>=53&&bottom<=800)&&
-      coords[2][2]===1000&&coords[4][2]===0&&coords[1][2]>480&&coords[1][2]<520,
+      coords[0][2]===0&&coords[2][2]===1000&&coords[4][2]===0&&
+      [coords[1],coords[3]].every(([, ,value])=>value>480&&value<520),
       id+' stays on screen in both directions',JSON.stringify(coords));
   }
   if(chrome){
