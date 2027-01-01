@@ -14,7 +14,7 @@ nav{height:var(--rail);padding:0 var(--pad);gap:24px;border-bottom:1px solid var
 #editor,.use{color:var(--blue);font-weight:630;white-space:nowrap}
 #theme{color:var(--quiet)}
 section{border-bottom:1px solid var(--hair)}
-.live .story.mounted{padding-bottom:72svh}
+.live .story.mounted::after{content:'';display:block;height:72svh}
 .stage{display:grid;grid-template-columns:37% minmax(0,1fr);column-gap:5%;grid-template-rows:1fr auto;align-content:center;align-items:center;max-width:1750px;margin:auto;padding:clamp(30px,6svh,76px) var(--pad);min-height:calc(100svh - var(--rail))}
 .live .story.mounted .stage{position:sticky;top:var(--rail)}
 .heading{font:500 13px "Geist Mono",monospace;gap:14px;color:var(--blue);margin-bottom:26px}
@@ -57,11 +57,11 @@ small{color:var(--quiet);font-size:13px}
  .story .words{min-height:188px}
 }
 @media(max-width:370px){nav{gap:11px}.brand:before{display:none}.brand span{font-size:13px}.bottom{gap:6px}.story .words{min-height:209px}}
-@media(max-height:700px) and (max-width:850px){.live .story.mounted .stage{position:relative;top:auto}.live .story.mounted{padding-bottom:0}}
+@media(max-height:700px) and (max-width:850px){.live .story.mounted .stage{position:relative;top:auto}.live .story.mounted::after{display:none}}
 @media print{
  nav,.live .mounted .stage{display:none}
  .live .mounted .static{display:block;break-inside:avoid}
- .live .story.mounted{padding-bottom:0}
+ .live .story.mounted::after{display:none}
  .static{break-after:page;padding:0;max-width:560px}
  .static svg{max-height:68vh}
  h2{font-size:32px}
