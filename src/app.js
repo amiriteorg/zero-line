@@ -315,6 +315,7 @@ $('#embed').ontoggle=()=>{
 };
 $('#snippet').onfocus=e=>e.target.select();
 function render() {
+  $('#paste-start').textContent=project.example?'Paste a table.':'Replace data';
   $('#example').value=project.example||'';
   grid(project,remember,render);
   $('#as-lines').hidden=!across(project.table)||scalePolicy(project.table).units;

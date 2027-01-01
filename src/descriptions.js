@@ -1,3 +1,4 @@
+import {records} from './atlas/data.js';
 import {radialNote} from './motion/parts.js';
 import {regression} from './motion/scatter-guides.js';
 import {ordinary} from './motion/series.js';
@@ -32,6 +33,13 @@ export function draft(project){
     if(data){
       const fit=regression(data.series.map(s=>s.points.at(-1)).filter(Boolean));
       if(fit) return fallback()+' Fitted line '+(data.years.at(-1)||'')+' '+fit.equation+'.';
+    }
+  }
+  if(o.kind==='globe'||o.kind==='locator'){
+    const data=records(table,o);
+    if(data?.links){
+      const routes=data.series.map(s=>s.name+' to '+s.end+' ('+s.values[0]+')');
+      return routes.join('. ')+'. Country names mark an interior point in the largest part of each country.';
     }
   }
   if(policy.wide){

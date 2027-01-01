@@ -1,7 +1,10 @@
+import {facing,hidden} from './framing.js';
+import {clock} from './data.js';
+import {room} from '../motion/layout.js';
 import {weave} from './threads.js';
 import {camera,vector,wrap,destination,sun,horizon} from './sphere.js';
 import {land,polygon} from './land.js';
-import {width} from '../motion/scene.js';
+import {width,wrap as lines} from '../motion/scene.js';
 import {short} from '../motion/axes.js';
 
 const rad=Math.PI/180;
@@ -9,7 +12,8 @@ const range=n=>Array.from({length:n+1},(_,i)=>i);
 const ramp=['#48a2c6','#4ab5af','#ead37a','#f08d51','#e84b48'];
 
 function projection(f){
-  const {home}=f.plan.atlas;
+  const {fit}=f.plan.atlas;
+  const home=facing(f.plan.atlas,f.time);
   const o=f.plan.project.options;
   const globe=f.data.kind==='globe';
   const centre=f.state.rotation||[home[0]+(globe?(1-f.grow)*70:0),home[1]];
@@ -18,8 +22,10 @@ function projection(f){
   const r=Math.max(2,Math.min(f.right-f.left,f.bottom-f.top)/2-5);
   const pixel=([a,b])=>[x+a*r,y+b*r];
   const zoom=Math.max(1,Math.min(36,+o.zoom||1));
-  const period=o.fitRoutes?Math.min((f.right-f.left)*13,(f.bottom-f.top)*16):Math.min(f.right-f.left,(f.bottom-f.top)*2)*zoom;
-  const cos=zoom===1?1:Math.max(.2,Math.cos(centre[1]*rad));
+  const cos=!fit&&zoom===1?1:Math.max(.2,Math.cos(centre[1]*rad));
+  const w=f.right-f.left,h=f.bottom-f.top;
+  const period=fit?360*Math.min(Math.max(40,w-86)/Math.max(.4,fit.span),Math.max(40,h-80)*cos/Math.max(.4,fit.height)):
+    o.fitRoutes?Math.min(w*13,h*16):Math.min(w,h*2)*zoom;
   const flat=([lon,lat])=>[x+wrap(lon-centre[0])*period/360,y+(centre[1]-lat)*period/(360*cos)];
   const box=[Math.max(f.left,x-period/2),Math.max(f.top,flat([0,90])[1]),
     Math.min(f.right,x+period/2),Math.min(f.bottom,flat([0,-90])[1])];
@@ -115,7 +121,8 @@ function base(f,m){
   }
   f.dot(...inset(m.centre),3,f.c.blue);
   const px=m.period/(40030.23*m.cos);
-  const km=[5000,2000,1000,500,200,100,50,20,10].find(v=>v*px<Math.min(135,w*1.6))||10;
+  const km=[5000,2000,1000,500,200,100,50,20,10,5,2,1].find(v=>v*px<Math.min(135,w*1.6))||1;
+  if(m.period>36*(f.right-f.left)) f.text('Approximate coast',f.left,top+40,11,f.c.quiet);
   f.line(f.left,top+9,f.left+km*px,top+9,f.c.ink,2,1,{role:'scale'});
   f.text(km+' km at centre',f.left,top+24,11,f.c.quiet);
 }
@@ -135,6 +142,15 @@ function labels(f,places){
   }
 }
 
+function routeIndex(f){
+  const list=f.data.series.map(s=>s.name+' → '+s.end);
+  const rows=lines(list.join('   ·   '),f.right-f.left,13);
+  const h=rows.length*18+33;
+  room(f,h+240);
+  f.bottom-=h;
+  rows.forEach((s,i)=>f.text(s,f.left,f.bottom+43+i*18,13,f.c.quiet,'start',{role:'journey'}));
+}
+
 export function atlas(f){
   f.noBaseline=true;
   const {data,c,plan}=f;
@@ -143,7 +159,14 @@ export function atlas(f){
   if(data.kind==='locator') f.bottom-=54;
   if(f.state.story&&!f.state.inset) f.top=4;
   if(data.tracks||signed) f.top+=20;
+  const index=data.kind==='globe'&&data.links;
+  if(index) routeIndex(f);
   const m=projection(f);
+  if(index){
+    const n=data.series.filter(s=>hidden(s,m.view)).length;
+    const label=n+' of '+data.series.length+(data.series.length===1?' route is':' routes are')+' on the other side';
+    f.text(n?label:'All routes in view',m.x,f.bottom+19,13,c.ink,'middle',{role:'visibility'});
+  }
   f.rotation=m.centre;
   base(f,m);
   if(data.threads) return weave(f,m);
@@ -178,12 +201,16 @@ export function atlas(f){
     const v=s.values[0],ratio=Math.abs(v)/peak;
     const colour=v<0?negative:f.night?'#78d9ff':c.blue;
     if(data.tracks){
-      if(!s.previous) continue;
-      const a=s.previous.coords;
-      const ink=ramp[Math.floor(ratio*4)];
-      trace(f,m,[a,s.coords],ink,2.4,'track');
-      const p=m.project(s.coords);
-      if(m.inside(p)) f.target(...m.screen(p),i,s.name,v);
+      const {low,high}=plan.atlas;
+      const ink=ramp[Math.floor((v-low)*4/(high-low||1))];
+      if(s.previous) trace(f,m,[s.previous.coords,s.coords],ink,3.8,'track');
+      const stamp=clock(s.stamp);
+      if(!s.previous) mark(s.coords,'Start · '+stamp,i,4,ink,v);
+      else if(s.step===Math.floor(f.time)) mark(s.coords,(s.step===f.end?'End · ':'')+stamp,i,6,ink,v);
+      else{
+        const p=m.project(s.coords);
+        if(m.inside(p)) f.target(...m.screen(p),i,s.name,v);
+      }
     }else if(s.to){
       const arc=m.globe||f.grow===1?s.arc:s.arc.slice(0,1+Math.floor(f.grow*(s.arc.length-1)));
       trace(f,m,arc,colour,1+5*ratio,'route',.88,o.straight?0:Math.min(15,m.r*.06));

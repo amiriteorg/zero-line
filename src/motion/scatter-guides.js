@@ -42,5 +42,6 @@ export function guides(f,x,y){
     const size=Math.min((f.right-f.left)*.29,(f.bottom-f.top)*.46,172);
     f.text(f.when,(f.left+f.right)/2,(f.top+f.bottom)/2,size,c.ink,'middle',
       {opacity:.085,weight:650,role:'watermark'});
+    f.items.unshift(f.items.pop());
   }
 }

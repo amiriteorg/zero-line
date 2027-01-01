@@ -142,7 +142,7 @@ export function player(area,plan,night=true,previous){
       if(id==='year'){
         el.max=end;
         el.value=state.time;
-        el.setAttribute('aria-valuetext',current.when+(current.between?' interpolated':''));
+        el.setAttribute('aria-valuetext',(current.when??'View '+(Math.round(state.time)+1))+(current.between?' interpolated':''));
       }else if(id.startsWith('mode')) el.setAttribute('aria-pressed',String(+id.at(-1)===Math.round(state.mode)));
     }
   }
@@ -170,7 +170,7 @@ export function player(area,plan,night=true,previous){
     if(state.playing){
       state.phase+=dt*.32;
       if(end){
-        state.time=Math.min(end,state.time+dt*Math.max(1,end/11));
+        state.time=Math.min(end,state.time+dt*(plan.atlas?.stops ? .38 :Math.max(1,end/11)));
         if(state.time===end) state.playing=false;
       }
     }
@@ -185,11 +185,13 @@ export function player(area,plan,night=true,previous){
     else if(id==='year'||id==='seek'){
       settling=null;
       state.playing=false;
+      if(plan.atlas?.stops) state.rotation=undefined;
       state.time=clamp(value,0,end);
     }else if(id==='play'){
       settling=null;
       if(state.playing) settle();
       else state.playing=true;
+      if(state.playing&&plan.atlas?.stops) state.rotation=undefined;
       if(state.playing&&state.time===end) state.time=0;
       last=performance.now();
     }else if(id==='previous'||id==='next'){
@@ -231,6 +233,7 @@ export function player(area,plan,night=true,previous){
   }
   const globe=plan.data.kind==='globe'&&spin(canvas,plan.atlas.home,(rotation,turning)=>{
     if(turning) info.hide();
+    if(plan.atlas?.stops) state.playing=false;
     Object.assign(state,{rotation,turning,grow:1});
     draw();
   });

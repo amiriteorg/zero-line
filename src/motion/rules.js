@@ -11,7 +11,7 @@ function bounds(t){
 // protects transparent exports, where a solid background would show.
 export function clearRules(f){
   if(!f.items.some(t=>rules.has(t.role))) return;
-  const labels=f.items.filter(t=>t.type==='text').map(bounds).sort((a,b)=>a.top-b.top);
+  const labels=f.items.filter(t=>t.type==='text'&&t.role!=='watermark').map(bounds).sort((a,b)=>a.top-b.top);
   // Skip labels above each short grid segment on long lists of bars.
   const height=labels.reduce((max,b)=>Math.max(max,b.bottom-b.top),0);
   const result=[];

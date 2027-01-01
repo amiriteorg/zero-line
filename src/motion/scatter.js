@@ -90,6 +90,7 @@ export function scatter(f){
     return;
   }
   const labels=[];
+  const rules=plan.scale.ticks.map(y);
   if(grow<.6) return;
   for(const p of largest.sort((a,b)=>priority(b)-priority(a))){
     if(log&&!priority(p)) continue;
@@ -111,14 +112,17 @@ export function scatter(f){
         }
       }
     }
-    let chosen;
+    let chosen,backup;
     for(const [u,v] of spots){
       if(u<left||u+w>f.right||v<f.top||v+h>f.bottom) continue;
       if(points.some(q=>q.x+q.r>u-2&&q.x-q.r<u+w+2&&q.y+q.r>v-2&&q.y-q.r<v+h+2)) continue;
       if(labels.some(q=>q.x+q.w>u-4&&q.x<u+w+4&&q.y+q.h>v-3&&q.y<v+h+3)) continue;
+      backup??=[u,v];
+      if(rules.some(y=>y>v-4&&y<v+h+4)) continue;
       chosen=[u,v];
       break;
     }
+    chosen??=backup;
     if(!chosen&&!priority(p)) continue;
     const [tx,ty]=chosen||[clamp(p.x-w/2,left,f.right-w),clamp(p.y-p.r-h-5,f.top,f.bottom-h)];
     const u=clamp(p.x,tx,tx+w);

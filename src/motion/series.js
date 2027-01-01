@@ -18,7 +18,10 @@ export function coordinates(table,fields){
   const xy=fields.filter(c=>c!==time);
   if(xy.length<2) return;
   const years=time?[...new Set(rows.map(r=>+r[time.i]))].sort((a,b)=>a-b):[null];
-  if(time&&years.at(-1)-years[0]+1>years.length){
+  // Three or more equally spaced observations establish a reporting
+  // interval. In irregular annual series, preserve each missing year.
+  const regular=years.length>=3&&years.every((y,i)=>y===years[0]+i*(years[1]-years[0]));
+  if(time&&!regular&&years.at(-1)-years[0]+1>years.length){
     const first=years[0],count=years.at(-1)-first+1;
     years.splice(0,years.length,...Array.from({length:count},(_,i)=>first+i));
   }
