@@ -1,3 +1,4 @@
+import {journey} from './travel.js';
 import {prepare,frame} from '../motion/frame.js';
 import {paint} from '../motion/canvas.js';
 import {passage,selectedTime,timeAt,yearText} from './transition.js';
@@ -53,16 +54,17 @@ function chapter(pages,project,night){
   if(project.source) element(credit,'div','','Source: '+project.source);
   const years=plan.data.years;
   const time=selectedTime(plan);
-  const state={story:true,night,time,mode:project.moment?.mode||0,still:true};
+  const state={story:true,dense:true,night,time,mode:project.moment?.mode||0,still:true};
   let w,h,scale,last,stamp;
-  function draw(position=time,opacity=1){
-    const key=position+' '+opacity;
+  const picture=position=>frame(plan,w,h,{...state,time:position});
+  function draw(position=time,opacity=1,flight=null,progress=0){
+    const key=flight?flight.id+' '+progress:position+' '+opacity;
     if(last===key) return stamp;
     last=key;
-    const scene=frame(plan,w,h,{...state,time:position});
+    const scene=flight?flight.at(progress):picture(position);
     stamp=yearText(years,position,scene.items.some(t=>t.role==='value'));
     // Keep only one set of words visible while the marks dissolve.
-    const words=clamp(2*opacity-1);
+    const words=flight?Math.abs(1-2*progress):clamp(2*opacity-1);
     intro.style.opacity=credit.style.opacity=String(words);
     if(opacity<1){
       for(const t of scene.items) if(t.type==='text') t.opacity=words/opacity;
@@ -100,7 +102,7 @@ function chapter(pages,project,night){
     last=null;
     draw();
   }
-  return {section,leaf,intro,draw,size,plan,time,year:years[time],project};
+  return {section,leaf,intro,draw,size,picture,plan,time,year:years[time],project};
 }
 
 // Offsets are measured in the scroll container, including any extra space
@@ -157,21 +159,24 @@ export function mount(root,charts){
     const path=paths[i+1];
     // Fade unlike pictures in place. Once a line chart appears, trace its
     // history. Matching charts use the entire drag to travel between years.
-    const blend=path?.fade?clamp((distance-.2)/.6):0;
-    const progress=path?.travel?distance:clamp((distance-.5)*2);
+    const flight=path?.flight;
+    const tracing=flight&&path.from!==path.to;
+    const blend=flight?clamp((distance-.05)/(tracing?.65:.9)):path?.fade?clamp((distance-.2)/.6):0;
+    const progress=path?.travel?distance:flight?clamp((distance-.7)/.3):clamp((distance-.5)*2);
     const moving=path&&(path.travel||path.from!==path.to);
     const position=moving?timeAt(path,progress):null;
     const snapped=position!=null&&Math.abs(position-Math.round(position))<.02?Math.round(position):position;
     for(const [j,card] of cards.entries()){
-      const opacity=path?.fade?(j===i?1-blend:j===i+1?blend:0):Number(j===index);
+      const opacity=path?.fade&&!flight?(j===i?1-blend:j===i+1?blend:0):Number(j===index);
       card.section.inert=j!==index;
       card.leaf.style.visibility=opacity?'visible':'hidden';
       if(!opacity) continue;
       const shift=j===i?distance*height:(distance-1)*height;
       card.leaf.style.transform='translateY('+shift+'px)';
       const playing=moving&&(path.travel||j===i+1);
-      const label=card.draw(playing?snapped:card.time,opacity);
-      if(path?.fade?j===(blend<.5?i:i+1):j===index) get('.year').textContent=label;
+      const crossing=flight&&blend>0&&blend<1;
+      const label=crossing?card.draw(card.time,1,flight,blend):card.draw(playing?snapped:card.time,opacity);
+      if(flight||!path?.fade||j===(blend<.5?i:i+1)) get('.year').textContent=crossing?'':label;
     }
   }
   function resize(force=false){
@@ -186,7 +191,7 @@ export function mount(root,charts){
     for(const card of cards) card.intro.style.minHeight='';
     for(let i=0;i<cards.length;){
       let j=i+1;
-      while(paths[j]?.travel) j++;
+      while(paths[j]?.travel||paths[j]?.fade) j++;
       const group=cards.slice(i,j);
       if(group.length>1){
         const depth=Math.max(...group.map(card=>card.intro.getBoundingClientRect().height));
@@ -203,11 +208,42 @@ export function mount(root,charts){
       card.start=card.section.offsetTop;
       card.extra=Math.max(0,card.section.offsetHeight-height);
     }
+    for(const [j,path] of paths.entries()){
+      path.flight=null;
+      if(stills||!path.fade||cards[j-1].extra>1||cards[j].extra>1) continue;
+      const at=journey(cards[j-1].picture(cards[j-1].time),cards[j].picture(path.from));
+      if(at) path.flight={at,id:'flight'+j};
+    }
     pages.scrollTop=old.start+old.extra*fraction;
     render();
     root.dataset.ready='true';
   }
-  const go=index=>pages.scrollTo({top:cards[clamp(index,0,last)].start,behavior:stills?'instant':'smooth'});
+  let animation=0;
+  function cancel(){
+    cancelAnimationFrame(animation);
+    animation=0;
+    pages.style.scrollSnapType='';
+  }
+  function go(index){
+    cancel();
+    const target=clamp(index,0,last);
+    const top=cards[target].start;
+    if(stills||Math.abs(target-current)!==1||!paths[Math.max(target,current)].flight){
+      pages.scrollTo({top,behavior:stills?'instant':'smooth'});
+      return;
+    }
+    const start=performance.now();
+    const origin=pages.scrollTop;
+    pages.style.scrollSnapType='none';
+    function advance(now){
+      const t=clamp((now-start)/820);
+      pages.scrollTop=origin+(top-origin)*t;
+      if(t<1) animation=requestAnimationFrame(advance);
+      else cancel();
+    }
+    animation=requestAnimationFrame(advance);
+  }
+  pages.onpointerdown=pages.onwheel=cancel;
   next.onclick=()=>go(current===last?0:current+1);
   back.onclick=()=>go(current-1);
   get('.data').onclick=()=>showData(dialog,charts[current]);
@@ -241,6 +277,7 @@ export function mount(root,charts){
   document.fonts.ready.then(change);
   return ()=>{
     disposed=true;
+    cancel();
     cancelAnimationFrame(pending);
     observer.disconnect();
     motion.removeEventListener('change',change);

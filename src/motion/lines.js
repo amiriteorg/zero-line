@@ -55,9 +55,9 @@ function paths(f,i,x,y,base,small=false){
   if(amount==null) while(last>=0&&s.values[last]==null) last--;
   if(last<0) return;
   const px=x(amount==null?last:now),py=y(amount??s.values[last]);
-  if(grow>.1) f.dot(px,py,lit?4.7:2.4,stroke);
+  if(grow>.1) f.dot(px,py,lit?4.7:2.4,stroke,1,{role:'endpoint',record:[i]});
   if(amount!=null) f.target(px,py,i,s.name,amount);
-  return {i,name:s.name,value:f.format(amount,s.unit,s.digits),ideal:py,px,stroke,lit};
+  return {i,name:s.name,value:f.format(amount,s.unit,s.digits,false,s.format??null),ideal:py,px,stroke,lit};
 }
 
 export function lines(f){
@@ -74,7 +74,8 @@ export function lines(f){
   const labels=data.series.map((s,i)=>{
     const lit=f.focus===i;
     const size=lit?phone?14:18:phone?(f.state.inset?13:12):14;
-    const names=wrap(s.name,space-14,size);
+    const showYear=lit&&plan.project.options.markYears&&f.time===f.end&&f.end;
+    const names=wrap(showYear?String(data.years.at(-1)):s.name,space-14,size);
     return {size,names,height:names.length*(size+3)+(lit?21:0)};
   });
   room(f,Math.max(145,labels.reduce((h,r)=>h+r.height+gap,0)));

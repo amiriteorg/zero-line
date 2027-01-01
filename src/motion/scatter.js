@@ -46,7 +46,7 @@ export function scatter(f){
       else trail.length=0;
     }
     if(trail.length) f.shape([...trail,[px,py]],i===f.focus?c.blue:c.quiet,1.3,.55);
-    points.push({x:px,y:py,r,name:s.name,value,i});
+    points.push({x:px,y:py,r,name:s.name,value,v,i});
     f.target(px,py,i,s.name,value);
   }
   if(plan.project.options.trend&&points.length>=2){
@@ -56,19 +56,46 @@ export function scatter(f){
   }
   const largest=points.slice().sort((a,b)=>b.r-a.r);
   const focus=f.state.focus??(plan.project.options.highlight?f.focus:largest[0]?.i);
-  for(const p of largest.slice().sort((a,b)=>Number(a.i===focus)-Number(b.i===focus))){
-    const lit=p.i===focus;
+  const options=plan.project.options;
+  function priority(p){
+    if(p.i===focus) return 2;
+    if(options.compareName&&(p.name===options.compareName||p.name===options.highlight)) return 1;
+    return 0;
+  }
+  const aPoint=points.find(p=>p.name===options.highlight);
+  const bPoint=points.find(p=>p.name===options.compareName);
+  const compare=aPoint&&bPoint&&aPoint!==bPoint&&bPoint.v>0;
+  if(compare&&grow===1&&!f.between){
+    const ratio=f.format(aPoint.v/bPoint.v,'',1,true)+'×';
+    if(width(b.name,size)+width(ratio,size,true)+16<right-f.left){
+      f.text(ratio,right,f.top-25,size+1,c.blue,'end',{mono:true,weight:600,role:'ratio'});
+    }
+  }
+  for(const p of largest.slice().sort((a,b)=>priority(a)-priority(b))){
+    const lit=priority(p)>0;
     f.dot(p.x,p.y,p.r,lit?c.blue:c.quiet,lit?1:f.state.focus==null?.69:.29,{role:'bubble',record:[p.i]});
   }
   const labels=[];
   if(grow<.6) return;
-  for(const p of largest.sort((a,b)=>Number(b.i===focus)-Number(a.i===focus))){
+  for(const p of largest.sort((a,b)=>priority(b)-priority(a))){
     if(labels.length>=(phone?6:11)) break;
-    const lit=p.i===focus;
+    const lit=priority(p)>0;
+    const value=compare?f.format(p.v,data.unit,b.digits):p.value;
     const names=wrap(p.name,(right-left)*.85,size);
-    const w=Math.max(...names.map(name=>width(name,size)),lit?width(p.value,11,true):0);
+    const w=Math.max(...names.map(name=>width(name,size)),lit?width(value,11,true):0);
     const h=(lit?37:18)+(names.length-1)*(size+4);
     const spots=[[p.x+p.r+5,p.y-h/2],[p.x-w-p.r-5,p.y-h/2],[p.x-w/2,p.y-p.r-h-3],[p.x-w/2,p.y+p.r+3]];
+    // Close to an axis the named points often have neighbours on all
+    // four sides. Try diagonal and more distant slots with a leader.
+    if(lit){
+      for(let d=p.r+6;d<120;d+=8){
+        for(const x of [p.x+d,p.x-w-d,p.x-w/2]){
+          for(const y of [p.y-h-d,p.y+d,p.y-h/2]){
+            spots.push([clamp(x,left,f.right-w),clamp(y,f.top,f.bottom-h)]);
+          }
+        }
+      }
+    }
     let chosen;
     for(const [u,v] of spots){
       if(u<left||u+w>f.right||v<f.top||v+h>f.bottom) continue;
@@ -77,10 +104,17 @@ export function scatter(f){
       chosen=[u,v];
       break;
     }
-    if(!chosen&&!lit) continue;
+    if(!chosen&&!priority(p)) continue;
     const [tx,ty]=chosen||[clamp(p.x-w/2,left,f.right-w),clamp(p.y-p.r-h-5,f.top,f.bottom-h)];
+    const u=clamp(p.x,tx,tx+w);
+    const v=clamp(p.y,ty,ty+h);
+    const distance=Math.hypot(u-p.x,v-p.y);
+    if(distance>p.r+7){
+      const t=(p.r+1)/distance;
+      f.line(mix(p.x,u,t),mix(p.y,v,t),u,v,c.blue,1,.85,{role:'point-leader'});
+    }
     labels.push({x:tx,y:ty,w,h});
     names.forEach((name,i)=>f.text(name,tx,ty+9+i*(size+4),size,lit?c.ink:c.quiet,'start',{halo:4,weight:lit?620:480,role:'name'}));
-    if(lit) f.text(p.value,tx,ty+h-9,11,c.blue,'start',{mono:true,halo:4,role:'value'});
+    if(lit) f.text(value,tx,ty+h-9,11,c.blue,'start',{mono:true,halo:4,role:'value'});
   }
 }

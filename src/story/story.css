@@ -12,7 +12,7 @@
 .story button:disabled{opacity:.42;cursor:default}
 
 .story :focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-.story .pages{flex:1;overflow:auto;overflow-x:hidden;position:relative;overscroll-behavior:contain;scroll-snap-type:y mandatory;overflow-anchor:none;scrollbar-width:none;touch-action:pan-y pinch-zoom}
+.story .pages{flex:1;overflow:auto;overflow-x:hidden;position:relative;overscroll-behavior:contain;scroll-snap-type:y proximity;overflow-anchor:none;scrollbar-width:none;touch-action:pan-y pinch-zoom}
 .story .pages::-webkit-scrollbar{display:none}
 .story .chapter{position:relative;min-height:100%;scroll-snap-align:start;scroll-snap-stop:always}
 .story .leaf{max-width:1120px;margin:auto;overflow-wrap:anywhere}

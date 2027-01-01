@@ -1,3 +1,4 @@
+import {galleryProject} from './gallery/project.js';
 import {filmEditor} from './film/editor.js';
 import {storyEditor} from './story/editor.js';
 import {studio} from './studio.js';
@@ -56,7 +57,9 @@ let project, history = [], width = innerWidth<600?320:600;
 function snapshot(){
   return {...project,view:full?{width,dark,studio:true}:{width,dark}};
 }
+let browsing=false;
 function remember() {
+  browsing=false;
   future.length=0;
   $("#undo").disabled=false;
   history.push(JSON.stringify(project));
@@ -93,7 +96,7 @@ function keepChoice(kind,recommended){
   if(['scatter','table'].includes(recommended)&&!['scatter','table'].includes(kind)) return false;
   if(recommended==='lines'&&project.table.rows.length>60&&['bars','vertical','columns'].includes(kind)) return false;
   const options={...project.options,kind};
-  const plan=prepare({...project,options,features:borders(options)});
+  const plan=prepare({...project,options,features:borders(options,project.table)});
   if(!plan||plan.map&&!plan.map.shapes.some(s=>s.index>=0)) return false;
   Object.assign(project.options,{kind,manual:true});
   return true;
@@ -172,7 +175,7 @@ filmEditor({project:()=>project,save,desk});
 const story=storyEditor({
   desk,save,
   project:()=>project,
-  plan:()=>active?.plan??prepare({...project,features:borders(project.options)}),
+  plan:()=>active?.plan??prepare({...project,features:borders(project.options,project.table)}),
   commit(change){
     remember();
     const next=change(project);
@@ -186,7 +189,7 @@ const story=storyEditor({
 });
 function picture(transparent=false){
   if(active) return vector(active.still(),MOTION_FONTS,transparent);
-  return draw(project,width,dark,{features:borders(project.options),transparent});
+  return draw(project,width,dark,{features:borders(project.options,project.table),transparent});
 }
 function renderPreview(){
   audit(project,update);
@@ -194,9 +197,9 @@ function renderPreview(){
   active?.destroy();
   active=null;
   const moving=live(project.options);
-  const plan=moving&&prepare({...project,features:borders(project.options)});
+  const plan=moving&&prepare({...project,features:borders(project.options,project.table)});
   const map=project.options.kind==='map';
-  const empty=moving&&!plan||map&&(moving?!plan?.map?.shapes.some(s=>s.index>=0):!match(borders(project.options),project.table.rows,project.options).values.size);
+  const empty=moving&&!plan||map&&(moving?!plan?.map?.shapes.some(s=>s.index>=0):!match(borders(project.options,project.table),project.table.rows,project.options).values.size);
   for(const id of ['svg','png','pdf','html']) $('#'+id).disabled=empty;
   $('#embed').hidden=empty;
   const table=!moving&&project.options.kind==='table';
@@ -217,12 +220,13 @@ function renderPreview(){
   $('#redo').disabled=!future.length;
   desk.refresh(project,empty);
   story.refresh();
-  keep(snapshot());
+  if(!browsing) keep(snapshot());
 }
 function update(key,value){
   remember();
   const o=project.options;
-  o[key]=value;
+  if(['target','groupBelow'].includes(key)&&!Number.isFinite(value)) delete o[key];
+  else o[key]=value;
   if(key==='language') o.numbers=notation(value);
   if(key==='kind') o.manual=true;
   if(key==='focus') delete o.highlight;
@@ -267,7 +271,7 @@ function renderChart(){
 $('#kind').onchange=e=>update('kind',e.target.value);
 $('#svg').onclick=()=>save('chart.svg',picture(),'image/svg+xml');
 function publish(){
-  return publication(project,borders(project.options));
+  return publication(project,borders(project.options,project.table));
 }
 function snippet(){
   $('#snippet').value=$('#embed').hidden?'':publish().embed;
@@ -391,7 +395,7 @@ function swap(asLines){
   remember();
   project.table = transpose(project.table);
   if(asLines) project.options.kind="lines";
-  const dependent=['focus','stackFocus','metric','lower','upper','sortBy','heat','sparkFrom','sparkTo','colors','matches','anchor','note','notes','noteSeries','from','to','band','shade'];
+  const dependent=['formats','headers','formatField','groupBelow','whiskerLow','whiskerHigh','barGuide','barOrder','mapLabels','hiddenSeries','focus','stackFocus','metric','lower','upper','sortBy','heat','sparkFrom','sparkTo','colors','matches','anchor','note','notes','noteSeries','from','to','band','shade'];
   const hadNote=project.options.note||project.options.band;
   for(const key of dependent) delete project.options[key];
   if(hadNote) message('Rows and columns swapped. Notes and marked dates were removed. Undo restores them.');
@@ -455,7 +459,25 @@ function openProject(p,restoring=false){
 }
 document.body.classList.add('studio');
 const saved=recover();
-if(saved) openProject(saved,true);
+const [,slug,step,mode,focus]=location.hash.match(/^#example=([a-z]+),([01]),(night|paper)(?:&focus=(\d+))?$/)||[];
+const entry=GALLERY.find(item=>item.id===slug);
+if(entry?.steps[step]){
+  if(saved){
+    history.push(JSON.stringify(saved));
+    $('#undo').disabled=false;
+  }
+  browsing=true;
+  dark=mode==='night';
+  const exampleProject=galleryProject(entry,dark,+step);
+  if(slug==='life'&&exampleProject.table.rows[focus]){
+    const name=exampleProject.table.rows[focus][0];
+    exampleProject.options.highlight=name;
+    for(const other of exampleProject.story.steps) if(other) other.options.highlight=name;
+  }
+  openProject(exampleProject);
+  $('#storage-status').textContent='Gallery example. Your first edit saves it in this browser.';
+  window.history.replaceState(null,'',location.pathname+location.search);
+}else if(saved) openProject(saved,true);
 else{
   setSize(0);
   example('wind-and-solar-by-year.csv');

@@ -1,0 +1,68 @@
+plain
+monthly lines Monthly observations follow a continuous time scale.
+words arrows Compare the two percentages for each full survey answer.
+below lines Follow the difference across years, including negative values.
+people bars National populations are separate amounts.
+tiny bars Keep four named readings individually visible.
+many lines Follow the regions across a shared set of years.
+quarters lines Quarter dates describe a continuous series.
+monthnames lines Each year has its own line through the months.
+slashes lines Calendar dates give visits a time axis.
+daily lines A line keeps all 1500 daily prices in order.
+one bars One vote count has a meaningful zero.
+money bars Three prices in kroner are separate expenses.
+dollars bars Dollar signs identify the currency of independent costs.
+dots bars Compare the three towns after reading the thousands separators.
+nothing refuse Every measurement is empty.
+evil lines The headings are literal text for series over years.
+party arrows Each party has an earlier and later share.
+change bars Changes in percentages for different towns cannot be summed.
+gaps lines The missing values interrupt the annual series.
+danish lines Danish month names with years denote calendar dates.
+swiss bars Cantonal budgets are separate amounts with grouped digits.
+nbsp bars Compare city populations with spaces between thousands.
+science bars Scientific notation still describes three named masses.
+twice bars Keep a separate bar for each row even when surnames repeat.
+sameheads lines Each count column has its own series over years.
+title lines The caption sits outside the yearly bicycle series.
+hours lines Intraday readings share a time axis.
+wide arrows The endpoints compare each country across five years.
+long200 bars Named cities have individual populations to compare.
+arabic bars The names in different scripts describe categories.
+usmoney lines Quarterly costs and revenue use one currency.
+scatter scatter Income and life expectancy need distinct axes.
+manyyears arrows Compare the first and last year for each country.
+weeks lines Weekly sales use the actual week intervals.
+zerofirst vertical The ordered identifiers keep their leading zeroes.
+mixunit bars Converted weights compare three fruits without implying a running balance.
+pct lines A fraction recorded each year forms a time series.
+nohead lines The first row contains a year and measurement.
+ambig lines The date interpretation can change while visits stay chronological.
+oneword refuse One word supplies neither headings nor observations.
+evil2 bars Treat formula-like names as category text.
+weather small Rainfall and temperature need independent scales.
+popgdp lines Follow each annual series with its own comparable observations.
+pctcount small Counts and percentages require separate panels.
+placecomma arrows Each quoted place name identifies a pair of years.
+surnames arrows Quoted surnames identify two observations per person.
+rowunits small Row headings specify incompatible measurement units.
+parens arrows Parenthesized leaders belong to the party names.
+onlyyears lines Compare annual vehicle counts over time.
+metres arrows Race distances in names describe the same event across years.
+cities scatter Compare rent with population on separate axes.
+ages arrows Each age and sex group has an earlier and later value.
+turnover scatter Staff counts and turnover use separate scales.
+months vertical Month names without years keep their order as columns.
+neg lines Positive and negative profits follow a calendar sequence.
+
+special
+salaries distribution The 140 worker identifiers label individual observations of pay.
+league rank Each season records league positions with first place at the top.
+budget waterfall Changes reconcile the opening and closing balances.
+profit waterfall Profit is the sum of the preceding amounts.
+ages pyramid Each age band pairs two population groups.
+cities places The named Danish cities have known locations and one amount.
+europe places Visitor counts belong to identifiable European cities.
+coords places Coordinates locate each station even when neighbouring circles touch.
+neg vertical Keep the signed monthly results in calendar order.
+grades vertical Grade codes are ordered labels with significant leading zeroes.

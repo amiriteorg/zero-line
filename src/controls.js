@@ -1,3 +1,5 @@
+import {deskOptions,formats} from './desk-options.js';
+import {titles} from './motion/special.js';
 import {kinds,choices,isMotion,moving,seriesTable,year} from './motion/data.js';
 import {tableOptions} from './table-options.js';
 import {range} from './intervals.js';
@@ -43,7 +45,7 @@ export function controls(project,update){
   const compatible=choices(table);
   group.replaceChildren();
   for(const name of compatible){
-    group.append(new Option(name[0].toUpperCase()+name.slice(1),name));
+    group.append(new Option(titles[name]||name[0].toUpperCase()+name.slice(1),name));
   }
   group.hidden=!compatible.length&&!isMotion(o.kind);
   document.querySelector('#publication-theme').hidden=isMotion(o.kind);
@@ -162,11 +164,13 @@ export function controls(project,update){
     toggle('mapNames','Show names where they fit');
     if(moving(o)&&o.mapNames==null) document.querySelector('#mapNames').checked=true;
   }
+  deskOptions(panel,project,update,choice,field,lines,animatedSeries);
   panel=document.querySelector('#localisation');
   panel.replaceChildren();
   choice('language','Language',languages);
   panel=document.querySelector('#formatting');
   panel.replaceChildren();
+  formats(panel,project,update);
   choice('numbers','Numbers written as',[['en','1,234.5'],['da','1.234,5'],['space','1 234,5']]);
   if(!['table','stacked'].includes(o.kind)&&!mixed&&table.columns.some((c,i)=>i&&numericField(c)&&!c.currency&&!c.unit)) toggle('percent','Show percentages');
   panel=document.querySelector('#annotation-fields');

@@ -1,6 +1,13 @@
+import {specialData,localEurope} from './motion/special.js';
 import {match,nameOf} from './map.js';
 const builtIn=BORDERS;
-export const borders=o=>o.kind!=='map'?undefined:o.region==='custom'?o.geo:builtIn[o.region||'europe'];
+export function borders(o,table){
+  if(o.kind==='places'){
+    const points=table&&specialData(table,'places');
+    return points&&localEurope(points.series)?builtIn.europe:builtIn.world;
+  }
+  if(o.kind==='map') return o.region==='custom'?o.geo:builtIn[o.region||'europe'];
+}
 
 function distance(a,b){
   const prev=Array.from({length:b.length+1},(_,i)=>i);

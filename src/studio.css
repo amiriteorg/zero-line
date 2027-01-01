@@ -177,3 +177,11 @@ body.studio{
   #film-stills{margin-top:10px;padding-top:10px}
   #film p{margin-block:8px}
 }
+
+.studio #gallery{color:var(--accent);font-size:14px;letter-spacing:0;font-weight:550;margin-left:20px;text-decoration:none}
+.studio #gallery:hover{text-decoration:underline}
+@media(max-width:620px){
+  .studio #studio-bar strong{display:block;line-height:1.04}
+  .studio #studio-bar strong:before{display:none}
+  .studio #gallery{display:block;margin:3px 0 0;font-size:12px}
+}

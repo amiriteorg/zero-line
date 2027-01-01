@@ -2,7 +2,7 @@
 
 Paste a table, and get a chart, a table or a map for your article. It's free, it's open source, and it runs in your browser.
 
-**[Open Zero Line](https://amiriteorg.github.io/zero-line/)** · [A wind story and nine charts](https://amiriteorg.github.io/zero-line/gallery.html)
+**[Open Zero Line](https://amiriteorg.github.io/zero-line/)** · [Explore nine examples](https://amiriteorg.github.io/zero-line/gallery.html)
 
 ![Climb in the editor, showing wind and solar reaching 71% of Danish electricity in 2025](docs/climb.png)
 
@@ -13,13 +13,40 @@ Paste a table, and get a chart, a table or a map for your article. It's free, it
 
 ## What's new
 
+Open the **Gallery** to follow all 38 current OECD members through the
+life expectancy rankings, see how Japan is ageing or follow the largest
+earthquakes from a Pacific map into a distribution. Tap a line to follow
+a country, or focus the chart and use the left and right arrow keys.
+**Use this chart** opens the data and the current step in the editor.
+Your previous chart stays in browser storage until you make an edit.
+
+![Life expectancy rankings in the gallery](docs/life.png)
+
+Five more chart types are available when the data fit.
+
+- **Distribution** stacks one dot per observation and marks the median.
+- **Rank over time** follows named series across three or more complete years.
+- **Waterfall** adds signed changes. If a number matches the running total,
+  check the import report to confirm whether to add it or show it as a subtotal.
+- **Population pyramid** mirrors Men and Women by age band. Include Year to play through time.
+- **Map of places** draws circles by area. Give a city and amount, adding Latitude and Longitude for places outside the [town list](src/motion/towns.js). A short line points to the exact location when two circles need more room. See the [map sources](maps/README.md).
+
+![Japan’s age distribution in the phone gallery at night](docs/age.png)
+
+After pasting, open **Check before drawing** to see the range, mean, median
+and missing values. Find them again in **Data** → **Check the numbers**. Use **Settings** to choose series and set field formats.
+For bars and columns you can sort, group small categories and pick lower
+and upper bounds. Bar charts also support a target or average. Group
+headings appear in the searchable reader table. On a map, select a region
+under **Label with value** and use the direction buttons to move its label.
+
 Use **Story** to lead readers through a series of charts. They can scroll forward and back to see what changed each year.
 Choose **Export** → **Save film** to turn a single chart or a whole story into a silent video for a phone or a wider screen.
 
 Press **Play** to watch the years go by. Drag the slider or use the arrow keys to pick a year.
 The chart estimates positions between years as it plays. Pause to see the figures from your table.
 
-Five new charts show change in different ways. **Climb** draws a ridge for each series.
+**Climb** draws a ridge for each series.
 **Zero** puts a dot for each value on one scale. **Stream** shows how the parts of a total change.
 **Lights** divides the total into 1,000 dots. **Flow** connects sources to destinations with bands.
 
@@ -32,7 +59,8 @@ The [feature list](parity.md) compares version 0.1 with the tasks in Datawrapper
 Zero Line has no pie charts, live data or shared folders.
 
 An AI wrote it: Codex, with [Craft Anything](https://github.com/storytold/craft-anything). Another AI, Claude, planned and checked it. [Amirite](https://github.com/amiriteorg) decides what
-goes in. The numbers in the examples are [Ember's](https://ember-energy.org/data/yearly-electricity-data/) (CC BY 4.0).
+goes in. The editor’s electricity examples use [Ember](https://ember-energy.org/data/yearly-electricity-data/) (CC BY 4.0).
+See the [gallery sources and headline checks](examples/data/README.md) for all datasets.
 
 ## Build it yourself
 
@@ -86,8 +114,9 @@ headline to edit it again. The first step sets the story’s theme.
 swipe, press the left or right arrow key, or use the buttons below the chart.
 Between two steps with the same chart and table, scroll forward or back
 to move through the years. The dots follow straight lines between observations.
-“Interpolated” marks a value calculated between two years. A change of table
-or chart type fades from one chart to the next.
+“Interpolated” marks a value calculated between two years. When the chart type changes,
+marks with the same name and role travel together. Unmatched marks fade.
+Reduced motion switches directly between the steps.
 
 **View data** opens the current chart’s description and values. With reduced
 motion on, the reader shows the finished charts in order. Story files run
@@ -162,9 +191,12 @@ reversed limits interrupt the shading. Zero Line draws limits you provide.
 Use it on another project in the same browser. Project files carry their
 active settings. **Footnote** puts a separate method note above the source.
 
-Open `examples/gallery.html` to read how wind overtook coal in Denmark and see nine charts. Run
-`node scripts/gallery.mjs` to rebuild it from the supplied data and check
-the headlines, layout and phone view in an offline browser.
+Open `dist/gallery.html` beside the editor. Rebuild the gallery with
+`node scripts/gallery.mjs`, then run `npm run build` to copy it to `dist`.
+Run `node --test tests/collection.test.js` for the data checks and
+`node scripts/proof/gallery.mjs` for the offline browser checks.
+The earlier wind story and nine electricity exports remain in
+[the Ember collection](examples/ember.html).
 
 **Interactive HTML** produces a file readers can open offline. **Embed in an article**
 gives the HTML for a column on a site that permits inline scripts and styles.

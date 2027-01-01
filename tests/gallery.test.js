@@ -3,7 +3,7 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 
 test('gallery contains nine standalone exports with checked headlines',()=>{
-  const text=readFileSync('examples/gallery.html','utf8');
+  const text=readFileSync('examples/ember.html','utf8');
   const charts=[...text.matchAll(/<script type="application\/json">(.+?)<\/script>/g)].map(m=>JSON.parse(m[1]));
   assert.equal(charts.length,9);
   assert.ok(text.includes('<iframe')&&text.includes('When coal dwarfed wind')&&text.includes('Now even solar beats coal'),'The wind story opens inside the gallery');

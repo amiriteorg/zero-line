@@ -47,6 +47,14 @@ export function readerTable(project,dark){
   }):rows;
   const heading=fields.map(i=>`<th scope="col" aria-sort="${sorted&&sortBy===i?order:'none'}"><button data-sort="${i}">${esc(columns[i].name)}</button></th>`).join('');
   const trendHeading=trend.length>1?'<th scope="col">'+esc(columns[trend[0]].name)+'–'+esc(columns[trend.at(-1)].name)+'</th>':'';
+  const groups=[];
+  for(const i of fields){
+    const name=project.options.headers?.[i]||'';
+    if(name&&groups.at(-1)?.name===name) groups.at(-1).span++;
+    else groups.push({name,span:1});
+  }
+  if(trendHeading) groups.push({name:'',span:1});
+  const grouped=groups.some(g=>g.name)?'<tr>'+groups.map(g=>'<th scope="colgroup" colspan="'+g.span+'">'+esc(g.name)+'</th>').join('')+'</tr>':'';
   const body=display.map(row=>{
     const cells=fields.map(i=>{
       const v=row[i];
@@ -67,13 +75,14 @@ export function readerTable(project,dark){
       return `<td data-col="${i}" data-value="${esc(v)}" ${style}>${content}</td>`;
     });
     if(trend.length>1) cells.push('<td>'+spark(row,trend,columns,color,cell,domain,history&&trend[0]>=4)+'</td>');
-    return '<tr>'+cells.join('')+'</tr>';
+    const highlight=String(row[0])===project.options.highlight;
+    return (highlight?'<tr class="highlight">':'<tr>')+cells.join('')+'</tr>';
   });
   return `<div class="reader" style="${project.options.theme?.serif?'font-family:Times New Roman,serif;':''}--accent:${color}" lang="${language(project)}"><h2>${esc(project.title)}</h2><p>${esc(project.subtitle)}</p>
     <div class="row"><input type="search" aria-label="${copy.search}" placeholder="${copy.search}">
     <label><input type="checkbox" class="all"> ${copy.all}</label></div>
     <div role="status"></div><div class="scroll" tabindex="0" aria-label="Data">
-    <table><thead><tr>${heading}${trendHeading}</tr></thead><tbody>${body.join('')}</tbody></table></div>
+    <table><thead>${grouped}<tr>${heading}${trendHeading}</tr></thead><tbody>${body.join('')}</tbody></table></div>
     <div class="row"><button class="prev">${copy.prev}</button><button class="next">${copy.next}</button></div>
     ${project.footnote?'<p class="footnote">'+esc(project.footnote)+'</p>':''}
     ${project.source?'<p>'+copy.source+': '+esc(project.source)+'</p>':''}</div>`;
@@ -87,6 +96,7 @@ export function searchable(area,project,dark){
   body.innerHTML=readerTable(project,dark);
   details.className='search-table';
   details.append(summary,body);
+  if(project.options.headers) details.open=true;
   area.append(details);
   listenTable(body);
   details.ontoggle=()=>{

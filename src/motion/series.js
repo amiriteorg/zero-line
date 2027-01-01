@@ -1,3 +1,4 @@
+import {orderedLabels} from './years.js';
 import {scalePolicy,unit} from '../suggest.js';
 import {measures,rowFormats} from '../numbers.js';
 import {horizontal} from '../time.js';
@@ -42,7 +43,7 @@ function rowsAsSeries(table,fields,metric){
   const name=j=>axis.dates?table.rawRows?.[j]?.[0]||axis.label(j):String(rows[j][0]);
   const series=rows.map((r,j)=>({name:name(j),values:[r[column.i]],row:j,parts:fields.map(c=>r[c.i])}));
   if(axis.time) series.sort((a,b)=>axis.at(a.row)-axis.at(b.row));
-  return {years:[null],series,measure:column,chronological:axis.time};
+  return {years:[null],series,measure:column,chronological:axis.time||orderedLabels(table)};
 }
 
 function lines(table,fields){

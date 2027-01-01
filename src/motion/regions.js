@@ -1,6 +1,6 @@
 import {project,match,breaks,nameOf} from '../map.js';
 import {widestSpan} from '../places.js';
-import {at,mix} from './data.js';
+import {at,mix,clamp} from './data.js';
 import {width} from './scene.js';
 import {room} from './layout.js';
 
@@ -21,6 +21,15 @@ function crop(ring,axis,edge,sign){
   return out;
 }
 
+// Split rings at 20° E before shifting the meridian, so no segment
+// connects opposite edges of a Pacific-centred view.
+function pacific(rings){
+  return rings.flatMap(ring=>[
+    crop(ring,0,20,-1).map(([x,y])=>[x+160,y]),
+    crop(ring,0,20,1).map(([x,y])=>[x-200,y])
+  ]).filter(r=>r.length>=3);
+}
+
 export function geographic(plan){
   const {features=[],options}=plan.project;
   const {series}=plan.data;
@@ -32,11 +41,24 @@ export function geographic(plan){
     const polygons=g.type==='Polygon'?g.coordinates:g.coordinates.flat();
     const [name,index]=values.get(feature)||[nameOf(feature),-1];
     const rings=polygons.map(r=>europe?crop(crop(r,1,34,1),1,72,-1):r).filter(r=>r.length>=3);
-    return {name,index,rings:rings.map(r=>r.map(p=>project(p,europe)))};
+    const coast=options.pacific?pacific(rings):rings;
+    return {name,index,rings:coast.map(r=>r.map(p=>project(p,europe)))};
   });
   // Clip at the projected position of 45° E in central Europe. Cutting
   // along the curved meridian itself would draw a false diagonal coast.
   const bounds=europe?[-.33,-.327,project([45,50],true)[0],.317]:[-Math.PI*.8,-1.25,Math.PI*.8,1.25];
+  let local=false;
+  if(options.fit&&!options.pacific){
+    const points=series.map(s=>project(s.coords,europe));
+    const x=points.map(p=>p[0]),y=points.map(p=>p[1]);
+    const dx=Math.max(...x)-Math.min(...x),dy=Math.max(...y)-Math.min(...y);
+    const span=Math.max(dx,dy,.004);
+    local=span<.12;
+    if(europe||span<2.5){
+      const pad=span*.15;
+      bounds.splice(0,4,Math.min(...x)-pad,Math.min(...y)-pad,Math.max(...x)+pad,Math.max(...y)+pad);
+    }
+  }
   if(!europe&&!world){
     bounds.splice(0,4,Infinity,Infinity,-Infinity,-Infinity);
     for(const shape of projected) for(const ring of shape.rings) for(const [x,y] of ring){
@@ -52,16 +74,18 @@ export function geographic(plan){
     const rings=region.rings.map(ring=>crop(crop(crop(crop(ring,0,l,1),0,r,-1),1,t,1),1,b,-1)).filter(r=>r.length>=3);
     if(rings.length) shapes.push({...region,rings});
   }
-  return {bounds,shapes,europe,limits:breaks(options,series.flatMap(s=>s.values))};
+  const locate=([lon,lat])=>project([options.pacific?lon+(lon<=20?160:-200):lon,lat],europe);
+  return {bounds,shapes,europe,local,locate,limits:breaks(options,series.flatMap(s=>s.values))};
 }
 
-function pixels(model,left,top,w,h){
+export function pixels(model,left,top,w,h){
   const key=[left,top,w,h].join();
   if(model.key===key) return model.pixels;
   const [l,t,r,b]=model.bounds;
   const scale=Math.min(w/(r-l),h/(b-t));
   const dx=left+(w-(r-l)*scale)/2;
   const dy=top+(h-(b-t)*scale)/2;
+  model.point=([x,y])=>[dx+(x-l)*scale,dy+(y-t)*scale];
   model.key=key;
   model.pixels=model.shapes.map(shape=>{
     const rings=shape.rings.map(r=>r.map(([x,y])=>[dx+(x-l)*scale,dy+(y-t)*scale]));
@@ -107,12 +131,30 @@ export function regions(f){
     const fill=valid?colors[limits.filter(t=>v>=t).length]:c.hair;
     const lit=f.state.focus==null||index===selected;
     f.items.push({type:'region',rings,fill,opacity:lit?1:.42,stroke:index===selected?c.ink:c.page,
-      size:index===selected?1.9:.7,role:'region',record:[index],name,grow,base:f.bottom});
+      size:index===selected?1.9:.7,role:'region',record:[index],name,grow,base:f.bottom,
+      head:valid?{x:region.x,y:region.y,r:Math.min(9,Math.max(3,region.span*.3))}:null});
     if(valid) f.target(region.x??0,region.y??0,index,name,v,{rings});
   }
-  if(grow<.85||plan.project.options.mapNames===false) return;
+  if(grow<.85) return;
+  const labels=plan.project.options.mapLabels||[];
+  const pinned=new Set();
+  for(const item of labels){
+    const place=shapes.find(s=>s.name===item.name&&s.span);
+    if(!place||!Number.isFinite(current[place.index])) continue;
+    const label=item.name+'  '+f.format(current[place.index]);
+    const size=phone?11:13;
+    const half=width(label,size)/2+4;
+    const px=clamp(place.x+item.x*(right-left)/100,f.pad+half,right-half);
+    const py=clamp(place.y+item.y*(bottom-top)/100,top+10,bottom-12);
+    f.line(place.x,place.y,px,py,c.ink,1);
+    f.dot(place.x,place.y,2,c.ink);
+    f.text(label,px,py,size,c.ink,'middle',{halo:5,role:'pin',weight:620});
+    taken.push({x:px,y:py,half});
+    pinned.add(place.index);
+  }
+  if(plan.project.options.mapNames===false) return;
   for(const {index,name,x,y,span} of shapes){
-    if(!span||!Number.isFinite(current[index])) continue;
+    if(pinned.has(index)||!span||!Number.isFinite(current[index])) continue;
     const size=phone&&!f.state.inset?11:13;
     const half=width(name,size)/2+4;
     const py=mix(f.bottom,y,grow);

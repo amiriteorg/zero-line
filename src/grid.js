@@ -1,8 +1,40 @@
+import {missingTowns,specialData} from './motion/special.js';
+import {distributionReview} from './desk-options.js';
 import {calculationForm} from './calculations.js';
 import {remove} from './removal.js';
 import {measure} from './layout.js';
 import {rowFormats} from './numbers.js';
-import {escapeHTML as esc,correctCell,validate} from './data.js';
+import {escapeHTML as esc,correctCell,parseTable,validate} from './data.js';
+
+export function reviewPaste(input){
+  const review=document.createElement('details');
+  review.id='pending-'+input.id;
+  review.hidden=true;
+  const heading=document.createElement('summary');
+  heading.textContent='Check before drawing';
+  const fields=document.createElement('div');
+  review.append(heading,fields);
+  input.nextElementSibling.after(review);
+  // Don't reparse a large spreadsheet on each keystroke. A change to
+  // the input invalidates the last review until the writer opens it again.
+  input.addEventListener('input',()=>{
+    review.open=false;
+    review.hidden=!input.value.length;
+    fields.replaceChildren();
+  });
+  review.ontoggle=()=>{
+    if(!review.open) return;
+    let table;
+    try{
+      table=parseTable(input.value);
+    }catch(error){
+      fields.textContent=error.message;
+      return;
+    }
+    distributionReview(table,fields);
+    if(!fields.children.length) fields.textContent='No numeric columns to summarize.';
+  };
+}
 
 function gridCell(table,r,c,series){
   const column=table.columns[c];
@@ -23,6 +55,10 @@ function gridCell(table,r,c,series){
 
 export function grid(project,remember,render){
   const t=project.table;
+  const fields=document.querySelector('#summary-fields');
+  distributionReview(t,fields);
+  fields.parentNode.hidden=!fields.children.length;
+  if(!document.querySelector('#paste-data').value) document.querySelector('#pending-paste-data').hidden=true;
   calculationForm(project,remember,()=>{
     project.table=validate(t);
     render();
@@ -104,6 +140,26 @@ export function grid(project,remember,render){
     };
     report.append(column.name+' uses dots for '+(thousands?'thousands. ':'decimals. '),change);
   });
+  const missing=missingTowns(t);
+  if(missing.length) report.append(' For a map, add latitude and longitude for '+missing.slice(0,6).join(', ')+(missing.length>6?' and '+(missing.length-6)+' more':'')+'. ');
+  const o=project.options;
+  if(o.kind==='waterfall'){
+    const chart=specialData(t,o.kind,o);
+    for(const {i,name,add} of chart?.checks??[]){
+      report.append(name+' equals the running total. '+(add?'Added as a change. ':'Shown as a total. '));
+      const change=document.createElement('button');
+      change.textContent=(add?'Use as total':'Add as change')+' · '+name;
+      change.onclick=()=>{
+        remember();
+        const choices=new Set(o.addChanges);
+        if(add) choices.delete(i);
+        else choices.add(i);
+        o.addChanges=[...choices];
+        render();
+      };
+      report.append(change);
+    }
+  }
   const swap=document.querySelector('#headings');
   swap.hidden=!!project.corrections.length||!!t.restored;
   swap.textContent=t.hasHeadings===false?'Use first row as headings':'Use first row as data';

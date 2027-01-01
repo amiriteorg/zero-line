@@ -1,3 +1,4 @@
+import {journey} from '../story/travel.js';
 import {prepare,frame} from '../motion/frame.js';
 import {clamp} from '../motion/data.js';
 import {headline} from '../motion/format.js';
@@ -82,7 +83,9 @@ function compose(step,n){
   const progress=end>move?clamp((n-move)/(end-move)):1;
   const time=timeAt(path,progress);
   const phase=state.continuous?n/fps*.32:0;
-  const current=frame(plan,w,h,{...state,time,phase});
+  const reveal=state.continuous&&plan.data.years.length===1&&['distribution','waterfall','places','pyramid'].includes(plan.data.kind);
+  const grow=reveal?1-(1-clamp(n/(2*fps)))**3:1;
+  const current=frame(plan,w,h,{...state,time,phase,grow});
   if(current.h>h||current.pages>1) throw Error('Choose a taller frame or fewer rows.');
   current.title=plan.project.title;
   const {inset}=state;
@@ -105,7 +108,7 @@ export function sequence(charts,width,height){
   const frames=schedule(steps);
   for(const [i,step] of steps.entries()){
     const inset=caption(step.plan,w,h,night,i,steps.length);
-    const state={story:true,still:true,night,inset,continuous:steps.length===1,mode:step.plan.project.moment?.mode||0};
+    const state={story:true,still:true,night,inset,dense:steps.length>1,continuous:steps.length===1,mode:step.plan.project.moment?.mode||0};
     Object.assign(step,{w,h,state});
   }
   // Changing the sentence must not rescale a line halfway through its run.
@@ -133,6 +136,9 @@ export function sequence(charts,width,height){
     const previous=steps[i-1];
     if(path.fade&&n<move){
       const blend=(n-start)/(move-start);
+      // Leave three frames at either end for the change of caption.
+      if(next.flight===undefined) next.flight=journey(compose(previous,start-1),compose(next,move))||null;
+      if(next.flight) return next.flight((n-start-3)/24);
       const old=compose(previous,start-1);
       const incoming=compose(next,n);
       incoming.items.splice(0,incoming.items.length,...dim(old.items,1-blend),...dim(incoming.items,blend));

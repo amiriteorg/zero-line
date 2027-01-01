@@ -54,8 +54,25 @@ function checkChart(p){
   const options=['lines','area','small','bars','stacked','columns','clusters','vertical','grouped','dots','arrows','scatter','table','map'];
   const row=i=>Number.isSafeInteger(i)&&i>=0&&i<p.table.rows.length;
   const column=i=>Number.isSafeInteger(i)&&i>=0&&i<p.table.columns.length;
-  const flags=['mapNames','descending','manual','percent','shade','join','trend','transparent','night','live'];
+  const records=(entries,valid)=>!entries||typeof entries==='object'&&Object.entries(entries).every(([i,v])=>column(+i)&&valid(v));
+  const style=s=>s&&(s.digits==null||Number.isInteger(s.digits)&&s.digits>=0&&s.digits<=7)&&
+    (s.unit==null||string(s.unit)&&s.unit.length<=14)&&(s.round==null||Number.isFinite(s.round)&&s.round>0);
+  if(!records(o.headers,string)||!records(o.formats,style)||
+    o.addChanges&&(!Array.isArray(o.addChanges)||!o.addChanges.every(row))||
+    o.hiddenSeries&&(!Array.isArray(o.hiddenSeries)||!o.hiddenSeries.every(string))||
+    o.mapLabels&&(!Array.isArray(o.mapLabels)||!o.mapLabels.every(l=>l&&string(l.name)&&Number.isFinite(l.x)&&Number.isFinite(l.y)))||
+    o.barOrder&&!['auto','ascending','descending','input'].includes(o.barOrder)||
+    o.barGuide&&!['off','target','mean'].includes(o.barGuide)||
+    o.remainder!=null&&!string(o.remainder)||['target','groupBelow'].some(k=>o[k]!=null&&!Number.isFinite(o[k]))){
+    throw Error('Invalid field or comparison settings.');
+  }
+  const flags=['median','pairedCloud','pacific','mapNames','descending','manual','percent','shade','join','trend','transparent','night','live'];
   if(o.decimals!==undefined&&(!Number.isInteger(o.decimals)||o.decimals<0||o.decimals>7)||
+     o.markYears!==undefined&&(!Array.isArray(o.markYears)||o.markYears.length>2||!o.markYears.every(Number.isSafeInteger))||
+     o.binWidth!==undefined&&(!Number.isFinite(o.binWidth)||o.binWidth<=0)||
+     o.highlightFrom!==undefined&&!Number.isFinite(o.highlightFrom)||
+     o.topGap!==undefined&&(!Number.isSafeInteger(o.topGap)||o.topGap<2||o.topGap>5)||
+     o.compareName!==undefined&&!string(o.compareName)||
      o.highlight!==undefined&&!string(o.highlight)) throw Error('Invalid display settings.');
   if(o.theme&&(typeof o.theme.serif!=='boolean'||!/^#[a-f0-9]{6}$/i.test(o.theme.accent))) throw Error('Invalid theme.');
   if([o.language,p.table.language].some(code=>code!==undefined&&!languages.some(([key])=>code===key))||
@@ -64,7 +81,7 @@ function checkChart(p){
      o.sortBy!==undefined&&o.sortBy!==-1&&!column(o.sortBy)||
      flags.some(key=>o[key]!==undefined&&typeof o[key]!=='boolean')||
      ['anchor','from','to'].some(key=>o[key]!==undefined&&!row(o[key]))||
-     ['focus','stackFocus','metric','noteSeries','lower','upper','heat','sparkFrom','sparkTo'].some(key=>o[key]!==undefined&&!column(o[key]))||
+     ['focus','stackFocus','metric','noteSeries','lower','upper','formatField','whiskerLow','whiskerHigh','heat','sparkFrom','sparkTo'].some(key=>o[key]!==undefined&&!column(o[key]))||
      o.numbers!==undefined&&!['en','da','space'].includes(o.numbers)||
      !options.includes(o.kind)&&!isMotion(o.kind)||o.region&&!['europe','world','custom'].includes(o.region)||
      o.region==='custom'&&!Array.isArray(o.geo)||

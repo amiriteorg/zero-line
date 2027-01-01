@@ -1,3 +1,4 @@
+import {rounded} from './display.js';
 import {percentage,unit} from './unit-names.js';
 import {rowUnits,yearsAcross} from './suggest.js';
 
@@ -67,11 +68,12 @@ export function formatter(project){
     const fallback=percent?'%':'';
     const inferred=column&&unit(column)||fallback;
     const symbol=column?.currency||column?.unit||(suffix?.trim()??inferred);
-    return amount(n,digits,symbol);
+    const style=project.options.formats?.[index];
+    return amount(rounded(n,style),style?.digits??digits,style?.unit||symbol);
   }
   function cell(row,index,suffix){
     const series=byRow?.get(row);
-    if(!series||!index) return value(row[index],index,suffix);
+    if(!series||!index||project.options.formats?.[index]) return value(row[index],index,suffix);
     return amount(row[index],series.digits,series.unit);
   }
   const tick=(n,i,suffix)=>value(n,i,suffix,precision(n));

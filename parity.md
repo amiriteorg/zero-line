@@ -10,32 +10,33 @@ the supported case. **Partly** means a limitation affects the task.
 tracking and dual axes. **Does not apply** covers index material, advice,
 accounts, plans and team administration. These counts describe the index. They do not measure a percentage of either product.
 
-- **can** 123
-- **partly** 89
-- **cannot** 237
+- **can** 146
+- **partly** 99
+- **cannot** 204
 - **does not apply** 189
 
 ## Next ten gaps for a weekly article
 
 Rank reflects how often a task recurs and how easily a mistake can change what a reader sees.
 
-1. Choose any subset of series without removing input columns. Give one comparison a clear focus.
-2. Set units, decimal precision and rounding separately for each field.
-3. Group small categories into a labelled remainder while preserving their sum.
-4. Sort bars and columns explicitly, including the original order.
-5. Add uncertainty whiskers to bars and columns.
-6. Label selected map regions with both name and value and move crowded labels by hand.
-7. Highlight individual bars or table rows by category.
-8. Add a reference line to a bar chart to show a target or average.
-9. Set two levels of headings for tables that compare periods or regions.
-10. Show a distribution summary before plotting to catch unusual values.
+1. Set the text and number fields shown when a reader inspects a mark.
+2. Let the writer choose which scatter points always show their names.
+3. Put section headings between groups of bars.
+4. Normalize vertical stacks to 100 percent.
+5. Display dates using a chosen pattern.
+6. Hide excluded regions from the map.
+7. Combine nearby place symbols and show each member on inspection.
+8. Set column widths in a reader table.
+9. Disable sorting for specific table columns.
+10. Add miniature columns inside a table.
 
 ## Previous ten
 
-The editor now supports removing rows and columns, grouped columns, differences
-and shares, saved themes, multiple line notes, footnotes, confidence bands,
-table heat shading and trend lines, initial table order and direct map names.
-The inventory below describes the supported cases and remaining limits.
+Writers can now choose series and focus, set field formats, group small categories,
+order bars and columns, add uncertainty whiskers, move regional labels with
+values, highlight categories, compare bars with a target or mean, group table
+headings and inspect a distribution before plotting. See `tests/desk.test.js`
+and `scripts/proof/desk.mjs` for the supported cases.
 
 ## Inventory
 
@@ -110,57 +111,57 @@ The inventory below describes the supported cases and remaining limits.
 | 67 | Edit | does not apply | Navigation or illustration |
 | 68 | Stacked bar chart | can | Normalised horizontal stacks (`scripts/proof/job3.mjs`) |
 | 69 | Grouped bar chart | can | Paired bars per category (`scripts/proof/job3.mjs`) |
-| 70 | Split bar chart | cannot | No mirrored layout |
-| 71 | Split bars as population pyramid | cannot | No mirrored layout |
-| 72 | Bullet bar chart | cannot | No target and range bands |
+| 70 | Split bar chart | partly | Mirrored age bands only |
+| 71 | Split bars as population pyramid | can | Mirror age bands by sex and follow them through time (`tests/kinds.test.js`) |
+| 72 | Bullet bar chart | partly | Target line without range bands |
 | 73 | How to create a bar chart | can | Ranked horizontal bars (`scripts/proof/job3.mjs`) |
 | 74 | How to create a grouped bar chart | can | Paired bars per category (`scripts/proof/job3.mjs`) |
-| 75 | How to create a bullet bar chart | cannot | No target and range bands |
+| 75 | How to create a bullet bar chart | partly | Target line without range bands |
 | 76 | How to create a stacked bar chart | can | Normalised horizontal stacks (`scripts/proof/job3.mjs`) |
-| 77 | How to create a split bar chart | cannot | No mirrored layout |
-| 78 | Population pyramid | cannot | No mirrored layout |
-| 79 | How to create a population pyramid | cannot | No mirrored layout |
+| 77 | How to create a split bar chart | partly | Mirrored age bands only |
+| 78 | Population pyramid | can | Mirror age bands by sex and follow them through time (`tests/kinds.test.js`) |
+| 79 | How to create a population pyramid | can | Mirror age bands by sex and follow them through time (`tests/kinds.test.js`) |
 | 80 | Styling | does not apply | Subsection heading |
-| 81 | Confidence intervals | cannot | No uncertainty intervals |
-| 82 | How to show confidence intervals in Datawrapper bar charts | cannot | No uncertainty intervals |
+| 81 | Confidence intervals | can | Draw whiskers from lower and upper columns (`tests/desk.test.js`) |
+| 82 | How to show confidence intervals in Datawrapper bar charts | can | Draw whiskers from lower and upper columns (`tests/desk.test.js`) |
 | 83 | Grouping bars | partly | Paired values only, no section headers |
 | 84 | How to group bars in a bar chart | partly | Paired values only, no section headers |
-| 85 | Overlays | cannot | No bar overlays |
-| 86 | How to add overlays to bar charts and column charts | cannot | No bar overlays |
+| 85 | Overlays | partly | Whiskers on both kinds and one guide on bars |
+| 86 | How to add overlays to bar charts and column charts | partly | Whiskers on both kinds and one guide on bars |
 | 87 | ## choropleth-symbol-maps | does not apply | Section heading |
 | 88 | Section introduction | does not apply | Introduction to the section |
 | 89 | Choropleth map | can | Regional values mapped to fills (`scripts/proof/job7.mjs`) |
 | 90 | Show more examples | does not apply | Navigation or illustration |
 | 91 | Edit | does not apply | Navigation or illustration |
-| 92 | Symbol map | cannot | No point or arrow layer |
-| 93 | Symbol map with arrows | cannot | No point or arrow layer |
+| 92 | Symbol map | can | Scale place circles by area from coordinates or a town list (`tests/kinds.test.js`) |
+| 93 | Symbol map with arrows | cannot | Place circles only, no arrows |
 | 94 | Choropleth maps | can | Regional values mapped to fills (`scripts/proof/job7.mjs`) |
 | 95 | How to create a choropleth map | can | Regional values mapped to fills (`scripts/proof/job7.mjs`) |
 | 96 | Dos and don’ts for choropleth maps | partly | Area-preserving projection and missing-data hatch |
 | 97 | Blog When to use them and how to design them better | does not apply | Editorial advice or personal accounts |
-| 98 | Symbols on choropleth maps | cannot | No point or arrow layer |
-| 99 | How to show symbols on choropleth maps | cannot | No point or arrow layer |
+| 98 | Symbols on choropleth maps | cannot | Place circles on an unshaded map only |
+| 99 | How to show symbols on choropleth maps | cannot | Place circles on an unshaded map only |
 | 100 | Pattern overlay | partly | Hatching only for missing values |
 | 101 | How to add a pattern overlay to choropleth maps | partly | Hatching only for missing values |
 | 102 | Live-updating choropleth map | cannot | No live map feeds |
 | 103 | How to create a live-updating choropleth map | cannot | No live map feeds |
-| 104 | Symbol maps | cannot | No point or arrow layer |
-| 105 | How to create a symbol map | cannot | No point or arrow layer |
-| 106 | Arrow map | cannot | No point or arrow layer |
-| 107 | How to create an arrow map | cannot | No point or arrow layer |
+| 104 | Symbol maps | can | Scale place circles by area from coordinates or a town list (`tests/kinds.test.js`) |
+| 105 | How to create a symbol map | can | Scale place circles by area from coordinates or a town list (`tests/kinds.test.js`) |
+| 106 | Arrow map | cannot | Place circles only, no arrows |
+| 107 | How to create an arrow map | cannot | Place circles only, no arrows |
 | 108 | Grouping nearby symbols | cannot | No clustering or cluster tooltips |
 | 109 | How to group nearby symbols | cannot | No clustering or cluster tooltips |
 | 110 | Tooltips for grouped symbols | cannot | No clustering or cluster tooltips |
 | 111 | How to create tooltips for grouped symbols | cannot | No clustering or cluster tooltips |
 | 112 | Live-updating symbol map | cannot | No live map feeds |
 | 113 | How to create a live-updating symbol map | cannot | No live map feeds |
-| 114 | Negative values | cannot | No point or arrow layer |
-| 115 | How to show negative values in symbol maps | cannot | No point or arrow layer |
+| 114 | Negative values | cannot | Circle area requires nonnegative amounts |
+| 115 | How to show negative values in symbol maps | cannot | Circle area requires nonnegative amounts |
 | 116 | Styling | does not apply | Subsection heading |
 | 117 | Map labels | can | Label regions automatically where names fit (`scripts/proof/job7.mjs`) |
 | 118 | How to add map labels | can | Label regions automatically where names fit (`scripts/proof/job7.mjs`) |
-| 119 | Label and value | partly | Name and value on inspection only |
-| 120 | How to display both label and value on choropleth maps | partly | Direct names, values on inspection (`scripts/proof/job7.mjs`) |
+| 119 | Label and value | can | Move selected region names with their values (`tests/desk.test.js`) |
+| 120 | How to display both label and value on choropleth maps | can | Move selected region names with their values (`tests/desk.test.js`) |
 | 121 | Interpolations | partly | Quantiles and thresholds only |
 | 122 | Blog Quantiles, natural, custom – which option is the best for your map? | does not apply | Editorial advice or personal accounts |
 | 123 | Stepped color scales | can | Custom breaks update fills and key (`scripts/proof/job7.mjs`) |
@@ -178,7 +179,7 @@ The inventory below describes the supported cases and remaining limits.
 | 135 | How to hide regions on a map | cannot | No region visibility setting |
 | 136 | How to use your own language/spellings for region names | partly | Resolve input aliases only |
 | 137 | Geocoding | cannot | No geocoding service |
-| 138 | How to make sure symbols appear in the correct location when you upload place names/addresses | cannot | No geocoding service |
+| 138 | How to make sure symbols appear in the correct location when you upload place names/addresses | partly | Small offline list of cities, no addresses |
 | 139 | Connecting to Google Sheets | cannot | No remote spreadsheet connection |
 | 140 | How to connect your choropleth map to Google Sheets | cannot | No remote spreadsheet connection |
 | 141 | ZIP codes | cannot | No postal boundary lookup |
@@ -251,12 +252,12 @@ The inventory below describes the supported cases and remaining limits.
 | 208 | Dos and don’ts for stacked column charts | partly | Zero baseline, no editorial review |
 | 209 | Blog What to consider when creating stacked column charts | does not apply | Editorial advice or personal accounts |
 | 210 | Styling | does not apply | Subsection heading |
-| 211 | Confidence intervals | cannot | No uncertainty intervals |
-| 212 | How to show confidence intervals in Datawrapper column charts | cannot | No uncertainty intervals |
+| 211 | Confidence intervals | can | Draw whiskers from lower and upper columns (`tests/desk.test.js`) |
+| 212 | How to show confidence intervals in Datawrapper column charts | can | Draw whiskers from lower and upper columns (`tests/desk.test.js`) |
 | 213 | No y-axis truncation | can | Bars and stacks start at zero (`scripts/proof/job3.mjs`) |
 | 214 | Why our column and bar charts start at zero (or below) | can | Bars and stacks start at zero (`scripts/proof/job3.mjs`) |
-| 215 | Overlays | cannot | No bar overlays |
-| 216 | How to add overlays to bar charts and column charts | cannot | No bar overlays |
+| 215 | Overlays | partly | Whiskers on both kinds and one guide on bars |
+| 216 | How to add overlays to bar charts and column charts | partly | Whiskers on both kinds and one guide on bars |
 | 217 | ## displaying-data | does not apply | Section heading |
 | 218 | Section introduction | does not apply | Introduction to the section |
 | 219 | Modifying your data | can | Correct cells and retain the original (`scripts/proof/job1.mjs`) |
@@ -268,8 +269,8 @@ The inventory below describes the supported cases and remaining limits.
 | 225 | How (and why) to transpose a dataset | can | Swap rows and columns (`scripts/proof/job1.mjs`) |
 | 226 | Calculating in added columns | can | Add a difference or share column that updates after correction (`scripts/proof/job1.mjs`) |
 | 227 | How to calculate in added columns | can | Add a difference or share column that updates after correction (`scripts/proof/job1.mjs`) |
-| 228 | Histogram (min, max, median, mean) | cannot | No distribution summary |
-| 229 | How to read a histogram, min, max, median & mean | cannot | No distribution summary |
+| 228 | Histogram (min, max, median, mean) | can | Plot individual observations and inspect extremes, mean and median (`tests/desk.test.js`) |
+| 229 | How to read a histogram, min, max, median & mean | can | Plot individual observations and inspect extremes, mean and median (`tests/desk.test.js`) |
 | 230 | Formatting & displaying your data | does not apply | Subsection heading |
 | 231 | Output locale | can | Set output language and punctuation (`tests/choices.test.js`) |
 | 232 | How to set the output locale | can | Set output language and punctuation (`tests/choices.test.js`) |
@@ -305,16 +306,16 @@ The inventory below describes the supported cases and remaining limits.
 | 262 | Edit | does not apply | Navigation or illustration |
 | 263 | Dual-axis chart combining lines and columns | cannot | One scale by design |
 | 264 | Dual-axis chart combining line and stacked columns | cannot | One scale by design |
-| 265 | Waterfall chart | cannot | No cumulative bridge layout |
-| 266 | Waterfall chart with subtotal | cannot | No cumulative bridge layout |
+| 265 | Waterfall chart | can | Show additions and subtractions and check a closing balance (`tests/kinds.test.js`) |
+| 266 | Waterfall chart with subtotal | can | Detect running totals at any step and confirm ambiguous rows at import (`tests/kinds.test.js`) |
 | 267 | Dual-axis charts | cannot | One scale by design |
 | 268 | Dual-axis chart | cannot | One scale by design |
 | 269 | How to create a dual-axis chart | cannot | One scale by design |
 | 270 | Dos and don’ts for dual-axis charts | cannot | One scale by design |
 | 271 | Blog When to use them (and when not!) and how to design them better | does not apply | Editorial advice or personal accounts |
-| 272 | Waterfall charts | cannot | No cumulative bridge layout |
-| 273 | How to create a waterfall chart | cannot | No cumulative bridge layout |
-| 274 | Dos and don’ts for waterfall charts | cannot | No cumulative bridge layout |
+| 272 | Waterfall charts | can | Show additions and subtractions and check a closing balance (`tests/kinds.test.js`) |
+| 273 | How to create a waterfall chart | can | Show additions and subtractions and check a closing balance (`tests/kinds.test.js`) |
+| 274 | Dos and don’ts for waterfall charts | partly | Validate a closing total, no editorial guidance |
 | 275 | Blog When to use them and how to design them better | does not apply | Editorial advice or personal accounts |
 | 276 | ## embedding-charts | does not apply | Section heading |
 | 277 | Section introduction | does not apply | Introduction to the section |
@@ -376,7 +377,7 @@ The inventory below describes the supported cases and remaining limits.
 | 333 | Edit | does not apply | Navigation or illustration |
 | 334 | Area chart | can | Area fills under series (`scripts/proof/job2.mjs`) |
 | 335 | Multiple lines chart | can | Eight lines and shared-scale panels (`scripts/proof/job2.mjs`) |
-| 336 | Line chart as bump chart | cannot | No rank calculation or inverted rank axis |
+| 336 | Line chart as bump chart | can | Compute descending ranks with shared places for ties (`tests/kinds.test.js`) |
 | 337 | Line chart as slope chart | partly | Two dates possible, no paired endpoint labels |
 | 338 | Line chart with confidence interval | can | Shade supplied bounds with breaks at missing limits (`scripts/proof/job2.mjs`) |
 | 339 | How to create a line chart | can | Eight lines and shared-scale panels (`scripts/proof/job2.mjs`) |
@@ -391,8 +392,8 @@ The inventory below describes the supported cases and remaining limits.
 | 348 | Blog When to use them and how to make them more useful to your readers | does not apply | Editorial advice or personal accounts |
 | 349 | Slope chart | partly | Two dates possible, no paired endpoint labels |
 | 350 | How to create a slope chart | partly | Two dates possible, no paired endpoint labels |
-| 351 | Bump chart | cannot | No rank calculation or inverted rank axis |
-| 352 | How to create a bump chart | cannot | No rank calculation or inverted rank axis |
+| 351 | Bump chart | can | Compute descending ranks with shared places for ties (`tests/kinds.test.js`) |
+| 352 | How to create a bump chart | can | Compute descending ranks with shared places for ties (`tests/kinds.test.js`) |
 | 353 | Styling | does not apply | Subsection heading |
 | 354 | Confidence intervals | can | Shade supplied bounds with breaks at missing limits (`scripts/proof/job2.mjs`) |
 | 355 | How to show confidence intervals in Datawrapper line charts | can | Shade supplied bounds with breaks at missing limits (`scripts/proof/job2.mjs`) |
@@ -615,8 +616,8 @@ The inventory below describes the supported cases and remaining limits.
 | 572 | Heatmap | can | Select a numeric field for shading and a range for trend lines (`scripts/proof/job6.mjs`) |
 | 573 | How to create a heatmap | can | Select a numeric field for shading and a range for trend lines (`scripts/proof/job6.mjs`) |
 | 574 | Styling | does not apply | Subsection heading |
-| 575 | Double-row headers | cannot | Single header row |
-| 576 | How to create a double-row-header | cannot | Single header row |
+| 575 | Double-row headers | can | Group consecutive column headings in a reader table (`tests/desk.test.js`) |
+| 576 | How to create a double-row-header | can | Group consecutive column headings in a reader table (`tests/desk.test.js`) |
 | 577 | Column widths | partly | Automatic widths only |
 | 578 | How to control column widths in tables | partly | Automatic widths only |
 | 579 | Disabling sorting | cannot | No per-column sort switch |
@@ -627,8 +628,8 @@ The inventory below describes the supported cases and remaining limits.
 | 584 | How to insert flag icons | cannot | No flag assets |
 | 585 | Markdown | cannot | Plain text only |
 | 586 | How to format your text with Markdown | cannot | Plain text only |
-| 587 | Coloring by categories | cannot | Numeric shading only |
-| 588 | How to color tables by categories (conditional formatting) | cannot | Numeric shading only |
+| 587 | Coloring by categories | partly | One highlighted category in the first field |
+| 588 | How to color tables by categories (conditional formatting) | partly | One highlighted category in the first field |
 | 589 | Sorting order | can | Publish an initial ascending or descending order (`scripts/proof/job6.mjs`) |
 | 590 | How to customize the sort order of tables | can | Publish an initial ascending or descending order (`scripts/proof/job6.mjs`) |
 | 591 | ## workspaces-teams | does not apply | Section heading |

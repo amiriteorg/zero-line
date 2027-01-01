@@ -1,3 +1,4 @@
+import {reviewPaste} from './grid.js';
 import {printPlot} from './print-tools.js';
 import {prepare,frame} from './motion/frame.js';
 import {paint} from './motion/canvas.js';
@@ -43,7 +44,7 @@ function suggestions(project){
   const plans=[];
   for(const kind of kinds){
     const settings={...options,kind};
-    const plan=prepare({...project,options:settings,features:borders(settings)});
+    const plan=prepare({...project,options:settings,features:borders(settings,table)});
     if(!plan) continue;
     plans.push(plan);
     if(plans.length===3) break;
@@ -241,6 +242,8 @@ export function studio({scene,plan,project,update,importData,addNote,removeCapti
   $('#example').addEventListener('change',()=>{
     if(!wide.matches) close();
   });
+  reviewPaste($('#paste-data'));
+  reviewPaste($('#clipboard'));
   $('#paste-start').onclick=e=>{
     if(show($('#quick-paste'),e.currentTarget)) $('#clipboard').focus();
   };
@@ -249,7 +252,7 @@ export function studio({scene,plan,project,update,importData,addNote,removeCapti
     if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)) $('#use-clipboard').click();
   };
   document.addEventListener('paste',e=>{
-    if(e.target!==$('#clipboard')&&e.target.closest('input,textarea,select,[contenteditable]')) return;
+    if(e.target.closest('input,textarea,select,[contenteditable]')) return;
     const text=e.clipboardData?.getData('text/plain');
     if(!text) return;
     e.preventDefault();
@@ -321,7 +324,7 @@ export function studio({scene,plan,project,update,importData,addNote,removeCapti
     for(const item of report.childNodes){
       if(item.nodeName==='BUTTON'){
         line.append(button(item.textContent,()=>item.click()));
-      }else if(/converted to | uses |No headings detected/.test(item.textContent)){
+      }else if(/For a map, add|equals the running total|converted to | uses |No headings detected/.test(item.textContent)){
         line.append(item.textContent);
       }
     }
@@ -332,6 +335,8 @@ export function studio({scene,plan,project,update,importData,addNote,removeCapti
   function suggest(p){
     close();
     $('#clipboard').value='';
+    $('#pending-clipboard').open=false;
+    $('#pending-clipboard').hidden=true;
     const choices=document.createElement('div');
     choices.id='choices';
     cards.replaceChildren(importReview(p),choices);

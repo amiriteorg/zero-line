@@ -36,7 +36,8 @@ export function stream(f){
   const mode=f.state.mode??0;
   if(!f.state.still) switcher(f,mode);
   const height=bottom-f.top;
-  const limit=phone?Math.min(112,f.w*.29):Math.min(225,f.w*.26);
+  const inside=f.state.story&&data.series.length===2&&data.series.every(s=>width(s.name,16)<(f.right-f.left)*.4);
+  const limit=inside?0:phone?Math.min(112,f.w*.29):Math.min(225,f.w*.26);
   f.right-=limit;
   const x=i=>yearX(f,i);
   const y=v=>bottom-v*height*grow;
@@ -91,6 +92,16 @@ export function stream(f){
     if(y(lo)-y(hi)<1) continue;
     const label=mode>.5&&mode<1.5?f.format(value/at(data.totals,time)*100,'%',1):f.format(value);
     const size=phone?(f.state.inset?13:12):14;
+    if(inside){
+      const labelX=f.left+10;
+      const band=slices[0][k];
+      const labelY=y((band.lo+band.hi)/2);
+      f.text(name,labelX,labelY-9,size+2,c.ink,'start',{halo:6,weight:600});
+      if(!f.between) f.text(f.format(slices[0][k].value),labelX,labelY+11,size,c.ink,'start',{halo:5,mono:true});
+      const here=x(time);
+      if(!f.between&&here>f.left+165) f.text(label,here-9,y((lo+hi)/2),size+1,c.ink,'end',{halo:5,mono:true});
+      continue;
+    }
     const lines=wrap(name,limit-16,size);
     const separate=phone||width(name,size)+width(label,13,true)>limit-32;
     const depth=lines.length*(size+3)+(separate?17:0);

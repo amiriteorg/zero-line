@@ -11,6 +11,7 @@ export function header(plan,w,h,state){
   const {data,project}=plan;
   const f=scene(w,h,state.night!==false);
   const {c,text}=f;
+  if(state.colours) Object.assign(c,state.colours);
   const phone=w<620;
   const pad=state.inset?.pad??(phone?20:Math.round(Math.min(w*.041,66)));
   const side=!state.inset&&plan.map?.europe&&w>=940?Math.round(w*.31):0;

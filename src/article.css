@@ -18,3 +18,6 @@
 .zero-line .reader h2{font-size:1.3125rem}
 .zero-line .reader p{font-size:.875rem}
 .zero-line .reader [role=status]{font-size:.8125rem}
+
+.reader .highlight th,.reader .highlight td{font-weight:750;box-shadow:inset 0 -2px var(--accent)}
+.reader th[scope="colgroup"]{text-align:center;border-bottom:1px solid currentColor}
