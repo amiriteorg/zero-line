@@ -138,6 +138,34 @@ export function parts(f){
   }
 }
 
+// The winter peak is much further from zero than the summer minimum.
+// Fit the full record once in Cartesian space, keeping one radial scale
+// and allowing each month label to sit just beyond its local envelope.
+function iceExtent(data,max,w,h){
+  const n=data.count;
+  const peaks=[];
+  for(let i=0;i<n;i++) peaks[i]=.19+.81*Math.max(0,...data.series.map(s=>s.values[i]))/(max||1);
+  const points=peaks.map((v,i)=>polar(0,0,v,tau*i/n));
+  const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+  const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);
+  const outer=Math.min((w-56)/(r-l),(h-62)/(b-t));
+  const x=(w-(l+r)*outer)/2,y=(h-(t+b)*outer)/2;
+  const edge=points.map(([u,v])=>[x+outer*u,y+outer*v]);
+  function month(i,label,font){
+    const a=tau*i/12;
+    const half=width(label,font)/2+1;
+    const start=peaks[Math.round(i*n/12)]*outer;
+    for(let d=12;d<=54;d++){
+      const [u,v]=polar(x,y,start+d,a);
+      const tx=Math.max(half,Math.min(w-half,u));
+      const ty=Math.max(font,Math.min(h-font,v));
+      if(!edge.some(([p,q])=>Math.abs(p-tx)<half+2&&Math.abs(q-ty)<font*.65+3)) return [tx,ty];
+    }
+    return polar(x,y,start+18,a);
+  }
+  return {outer,x,y,month};
+}
+
 export function cycle(f){
   f.noBaseline=true;
   const {data,c,phone,plan,grow}=f;
@@ -145,11 +173,12 @@ export function cycle(f){
     f.top=6;
     f.bottom=f.h-6;
   }
-  const font=phone?11:f.state.story?15:13;
-  const x=f.w/2,y=(f.top+f.bottom)/2;
-  const outer=Math.max(10,Math.min(f.right-f.left-54,f.bottom-f.top-34)/2);
+  const font=phone?(f.state.story?12:11):f.state.story?15:13;
   const min=Math.min(0,plan.scale.min);
   const max=data.count>=365?data.series.reduce((peak,s)=>Math.max(peak,...s.values),0):Math.max(0,plan.scale.max);
+  const ice=data.count>=365&&f.state.story&&min===0?iceExtent(data,max,f.w,f.h):null;
+  const x=ice?.x??f.w/2,y=ice?.y??(f.top+f.bottom)/2;
+  const outer=ice?.outer??Math.max(10,Math.min(f.right-f.left-54,f.bottom-f.top-34)/2);
   const radius=v=>outer*(.19+.81*(v-min)/(max-min||1));
   const n=data.count;
   const at=(i,v)=>polar(x,y,radius(v*grow),tau*i/n);
@@ -157,8 +186,10 @@ export function cycle(f){
   for(let i=0;i<12;i++){
     const a=tau*i/12;
     const label=hours?String(i*2).padStart(2,'0'):months[i].slice(0,3);
-    f.line(...polar(x,y,radius(min),a),...polar(x,y,outer,a),c.hair,.7);
-    f.text(label,...polar(x,y,outer+15,a),font,c.quiet,'middle',{role:'month'});
+    const [u,v]=ice?ice.month(i,label,font):polar(x,y,outer+15,a);
+    const edge=ice?Math.hypot(u-x,v-y)-13:outer;
+    f.line(...polar(x,y,radius(min),a),...polar(x,y,edge,a),c.hair,.7);
+    f.text(label,u,v,font,c.quiet,'middle',{role:'month'});
   }
   const selected=plan.project.options.highlight?f.focus:data.series.length-1;
   for(const [i,s] of data.series.entries()){

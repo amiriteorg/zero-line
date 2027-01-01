@@ -1,3 +1,4 @@
+import {width} from '../src/motion/scene.js';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -66,4 +67,22 @@ test('income frames keep rare low estimates in view and return to 25',()=>{
     if(time<64) assert.match(f.items.find(t=>t.role==='value').label,/^\$[\d,]+ · \d+\.\d years$/);
   }
   assert.ok(draw(45).items.some(t=>t.label==='$19,629 · 75.1 years'));
+});
+
+test('ice uses the available height on desktop and fits on phones',()=>{
+  const plan=prepare(moreProject('ice',readFileSync('examples/seven/ice.csv','utf8'),false));
+  for(const [w,h] of [[1440,640],[1250,560],[390,460],[320,520]]){
+    const f=frame(plan,w,h,{story:true,still:true});
+    const marks=f.items.filter(t=>t.role==='cycle').flatMap(t=>t.points);
+    const ys=marks.map(p=>p[1]),xs=marks.map(p=>p[0]);
+    assert.ok(Math.max(...ys)-Math.min(...ys)>=Math.min(h,w)*.86,w+' '+(Math.max(...ys)-Math.min(...ys)));
+    assert.ok(Math.min(...ys)>0&&Math.max(...ys)<h&&Math.min(...xs)>0&&Math.max(...xs)<w);
+    const months=f.items.filter(t=>t.role==='month');
+    assert.equal(months.length,12);
+    for(const t of months){
+      const half=width(t.label,t.size)/2;
+      assert.ok(t.x>=half&&t.x<=w-half&&t.y>=t.size/2&&t.y<=h-t.size/2,t.label);
+      assert.ok(!marks.some(([x,y])=>Math.abs(x-t.x)<half+2&&Math.abs(y-t.y)<t.size*.6+2),t.label);
+    }
+  }
 });
