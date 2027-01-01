@@ -21,7 +21,7 @@ export function header(plan,w,h,state){
   const grow=state.grow??1;
   const index=Math.floor(time);
   const between=!Number.isInteger(time);
-  const when=data.years[index];
+  const when=data.tracks&&data.years[index]!=null?String(data.years[index]):data.years[index];
   const {format,words,tick}=formatting(project,data);
   const title=state.story?'':words(project.title||data.kind);
   let y=state.inset?.top??(state.story?0:phone?24:Math.round(h*.052));
@@ -46,7 +46,7 @@ export function header(plan,w,h,state){
     const size=Math.min(68,w*.051);
     text(when,w-pad,h*.052+titleSize*.6,size,c.ink,'end',{mono:true,weight:400,role:'year'});
   }
-  const source=state.story?'':[project.footnote,project.source?'Source: '+project.source:''].filter(Boolean).join('   ·   ');
+  const source=state.story?'':[project.footnote,plan.atlas?'Natural Earth · public domain · GeoNames CC BY 4.0':'',project.source?'Source: '+project.source:''].filter(Boolean).join('   ·   ');
   const footerYear=!state.story&&phone&&when&&state.still;
   const credit=wrap(source,room-(footerYear?68:0),12);
   if(footerYear) text(when,w-pad,h-20,18,c.ink,'end',{mono:true,role:'year'});

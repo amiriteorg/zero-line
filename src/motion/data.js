@@ -3,7 +3,9 @@
 import {year,seriesTable} from './years.js';
 import {unit} from '../unit-names.js';
 import {special,specialData} from './special.js';
+import {maps,records} from '../atlas/data.js';
 export const kinds={
+  ...maps,
   ...special,
   climb:'Two or more years, with a nonnegative series for each name.',
   zero:'Two or more years and a measurement per name. Gaps leave a dot out.',
@@ -18,7 +20,7 @@ export const mix=(a,b,t)=>a+(b-a)*t;
 export const sum=values=>values.reduce((a,b)=>a+b,0);
 export {year,seriesTable,categoryAxis} from './years.js';
 export const moving=options=>options.live===true||isMotion(options.kind)||
-  !!(options.hiddenSeries?.length||options.mapLabels?.length||options.barOrder||options.groupBelow||
+  !!(options.omit||options.hiddenSeries?.length||options.mapLabels?.length||options.barOrder||options.groupBelow||
     options.whiskerLow||options.whiskerHigh||options.barGuide||options.formats&&options.kind!=='table');
 const numeric=c=>c.type==='number'||c.type==='percent';
 
@@ -68,6 +70,7 @@ function flowTable({rows,columns}){
 export function motionData({table,options}){
   const {kind}=options;
   if(!isMotion(kind)) return;
+  if(Object.hasOwn(maps,kind)) return records(table,options);
   if(kind==='zero'&&options.median){
     const data=specialData(table,'distribution');
     return data&&{...data,kind,unit:unit(data.measure)};

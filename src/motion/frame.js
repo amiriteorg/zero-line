@@ -21,7 +21,9 @@ import {stream} from './stream.js';
 import {lights,transfers} from './lights.js';
 import {flow} from './flow.js';
 
-const charts={distribution,rank,waterfall,pyramid,places,climb,zero,stream,lights,flow,lines,area:lines,small,bars:ranks,grouped:ranks,arrows:ranks,dots:ranks,
+import {atlas} from '../atlas/draw.js';
+import {itinerary} from '../atlas/data.js';
+const charts={globe:atlas,locator:atlas,distribution,rank,waterfall,pyramid,places,climb,zero,stream,lights,flow,lines,area:lines,small,bars:ranks,grouped:ranks,arrows:ranks,dots:ranks,
   columns,clusters:columns,vertical:columns,stacked:columns,scatter,table,map:regions};
 const fuels=['Coal','Gas','Other fossil','Nuclear','Hydro','Other renewables','Bioenergy','Solar','Wind'];
 export function prepare(project){
@@ -49,6 +51,7 @@ export function prepare(project){
   const lead=changes||delta?indices.slice().sort((a,b)=>magnitude(b)-magnitude(a))[0]:order.at(-1);
   const focus=chosen>=0?chosen:data.kind==='rank'?order[0]:lead;
   const plan={project,data,energy,order,scale,focus,max:scale.max||1};
+  if(['globe','locator'].includes(data.kind)) plan.atlas=itinerary(plan);
   if(data.kind==='places'){
     const region=localEurope(data.series)?'europe':'world';
     plan.land=geographic({...plan,project:{...project,options:{region,fit:true,pacific:project.options.pacific}}});

@@ -22,6 +22,7 @@ export function publicChart(project,features){
   // Publish only the displayed table. Discard originals, omitted rows and undo history.
   const {title,subtitle,source,options,table}=project;
   const {geo,...settings}=options;
+  if(['locator','globe'].includes(options.kind)&&geo) settings.geo=geo;
   return {title,subtitle,source,footnote:project.footnote,options:{...settings,language:language(project)},table:{columns:table.columns,rows:table.rows,rowMeasures:table.rowMeasures,numbers:convention(project),
     rawRows:table.columns[0].type==='date'?table.rawRows.map(row=>[row[0]]):undefined},features};
 }

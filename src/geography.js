@@ -2,6 +2,7 @@ import {specialData,localEurope} from './motion/special.js';
 import {match,nameOf} from './map.js';
 const builtIn=BORDERS;
 export function borders(o,table){
+  if(o.kind==='globe'||o.kind==='locator') return {fine:builtIn.fine,coarse:builtIn.world};
   if(o.kind==='places'){
     const points=table&&specialData(table,'places');
     return points&&localEurope(points.series)?builtIn.europe:builtIn.world;
@@ -28,6 +29,10 @@ export function mapControls(panel,project,update,choice,field){
   const areas=[['europe','Europe'],['world','World']];
   if(o.geo) areas.push(['custom','My borders']);
   choice('region','Map',areas);
+  areasFile(panel,update);
+  colours(panel,project,update,choice,field,features);
+}
+export function areasFile(panel,update){
   const label=document.createElement('label');
   label.innerHTML='Open GeoJSON<input type="file" id="geo" accept=".json,.geojson">';
   const input=label.lastChild;
@@ -46,6 +51,9 @@ export function mapControls(panel,project,update,choice,field){
       label.append(' Choose a GeoJSON collection of named polygons.');
     }
   };
+}
+function colours(panel,project,update,choice,field,features){
+  const o=project.options;
   choice('method','Colour limits',[['round','Round numbers'],['equal','Equal groups'],['custom','My limits']]);
   if(o.method==='custom') field('limits','Four increasing limits, separated by commas');
   const {values,missing}=match(features,project.table.rows,o);

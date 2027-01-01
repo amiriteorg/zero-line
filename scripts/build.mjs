@@ -1,3 +1,4 @@
+import {atlas} from './atlas.mjs';
 import {collection} from './collection.mjs';
 import {fonts} from './fonts.mjs';
 import { build } from 'esbuild';
@@ -22,7 +23,7 @@ const motion={
   MOTION_CSS:JSON.stringify(article+motionStyle),
   MOTION_READER:JSON.stringify(motionReader.outputFiles[0].text)
 };
-const result = await build({entryPoints:['src/app.js'],bundle:true,write:false,format:'iife',minify:true,target:'es2022',define:{...motion,GALLERY:JSON.stringify(collection),READER:JSON.stringify(script),READER_CSS:JSON.stringify(readerCSS),BORDERS:JSON.stringify({europe,world}),EXAMPLES:JSON.stringify(examples)}});
+const result = await build({entryPoints:['src/app.js'],bundle:true,write:false,format:'iife',minify:true,target:'es2022',define:{...motion,GALLERY:JSON.stringify(collection),READER:JSON.stringify(script),READER_CSS:JSON.stringify(readerCSS),BORDERS:JSON.stringify({europe,world,fine:atlas()}),EXAMPLES:JSON.stringify(examples)}});
 const css=style+article+motionStyle+storyStyle+fonts+await readFile('src/studio.css','utf8');
 const body = await readFile('src/shell.html','utf8');
 await mkdir('dist',{recursive:true});

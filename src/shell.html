@@ -15,7 +15,7 @@
 <details open><summary>Paste or open a table</summary>
 <textarea id="paste-data" aria-label="Paste data" placeholder="Paste cells here or drop a CSV file"></textarea>
 <div class="row"><button id="import-data" class="primary">Use this data</button>
-<label class="file">Open CSV / TSV<input id="data-file" type="file" accept=".csv,.tsv,.txt"></label></div></details>
+<label class="file">Open CSV / TSV / GPX<input id="data-file" type="file" accept=".csv,.tsv,.txt,.gpx"></label></div></details>
 <p id="storage-status" role="status"></p>
 <p id="message" role="status" hidden></p>
 <p id="import-report" role="status"></p><button id="restore-excluded" hidden>Bring back title and note</button>
@@ -97,7 +97,7 @@
 <div class="tool" id="quick-paste" hidden>
 <label for="clipboard">Paste a table.</label>
 <textarea id="clipboard" rows="5" spellcheck="false" placeholder="Paste cells from a spreadsheet or drop a CSV file"></textarea>
-<div class="row"><button data-run="data-file">Open CSV</button><button class="primary" id="use-clipboard">Draw charts</button></div>
+<div class="row"><button data-run="data-file">Open CSV or GPX</button><button class="primary" id="use-clipboard">Draw charts</button></div>
 </div>
 <div class="tool" id="previews" hidden role="group" aria-label="Suggested charts"></div>
 <div class="tool" id="edit-mark" hidden></div>

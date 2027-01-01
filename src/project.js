@@ -66,7 +66,12 @@ function checkChart(p){
     o.remainder!=null&&!string(o.remainder)||['target','groupBelow'].some(k=>o[k]!=null&&!Number.isFinite(o[k]))){
     throw Error('Invalid field or comparison settings.');
   }
-  const flags=['median','pairedCloud','pacific','mapNames','descending','manual','percent','shade','join','trend','transparent','night','live'];
+  if(['centre','omit','sunDate'].some(k=>o[k]!=null&&!string(o[k]))||
+     o.zoom!=null&&(!Number.isFinite(o.zoom)||o.zoom<1||o.zoom>36)||
+     o.radiusKm!=null&&(!Number.isFinite(o.radiusKm)||o.radiusKm<0||o.radiusKm>10000)){
+    throw Error('Invalid map settings.');
+  }
+  const flags=['straight','shadeCountries','median','pairedCloud','pacific','mapNames','descending','manual','percent','shade','join','trend','transparent','night','live'];
   if(o.decimals!==undefined&&(!Number.isInteger(o.decimals)||o.decimals<0||o.decimals>7)||
      o.markYears!==undefined&&(!Array.isArray(o.markYears)||o.markYears.length>2||!o.markYears.every(Number.isSafeInteger))||
      o.binWidth!==undefined&&(!Number.isFinite(o.binWidth)||o.binWidth<=0)||

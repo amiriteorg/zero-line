@@ -1,3 +1,4 @@
+import {spin} from '../atlas/spin.js';
 import {clamp,mix} from './data.js';
 import {frame} from './frame.js';
 import {spring,selectPoint} from './scene.js';
@@ -222,7 +223,13 @@ export function player(area,plan,night=true,previous){
     state.row=hit?.row;
     if(changed||hit?.index!==state.focus||current.time!==state.time) select(hit?.index);
   }
+  const globe=plan.data.kind==='globe'&&spin(canvas,plan.atlas.home,(rotation,turning)=>{
+    Object.assign(state,{rotation,turning,grow:1});
+    draw();
+  });
+  if(globe) canvas.setAttribute('aria-label',description+'. Arrow keys turn. Space stops. Home resets. Shift and arrows explore places.');
   function observePointer(e){
+    if(globe?.active) return;
     if(e.target.tagName==='CANVAS') point(e);
   }
   area.addEventListener('pointermove',observePointer);
@@ -235,6 +242,7 @@ export function player(area,plan,night=true,previous){
   };
   area.addEventListener('pointerleave',leave);
   canvas.onkeydown=e=>{
+    if(globe&&globe.key(e)) return;
     const key=e.key;
     if(key===' '||key==='Enter') action('play');
     else if(key==='ArrowLeft'||key==='ArrowRight'){
@@ -303,6 +311,7 @@ export function player(area,plan,night=true,previous){
       return frame(plan,w,h,{...state,time:Math.round(state.time),grow:1,playing:false,still:true});
     },
     destroy(){
+      if(globe) globe.destroy();
       disposed=true;
       cancelAnimationFrame(request);
       cancelAnimationFrame(pendingSize);

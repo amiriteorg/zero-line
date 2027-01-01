@@ -1,3 +1,4 @@
+import {readGPX} from './atlas/gpx.js';
 import {galleryProject} from './gallery/project.js';
 import {filmEditor} from './film/editor.js';
 import {storyEditor} from './story/editor.js';
@@ -227,6 +228,7 @@ function update(key,value){
   const o=project.options;
   if(['target','groupBelow'].includes(key)&&!Number.isFinite(value)) delete o[key];
   else o[key]=value;
+  if(key==='radiusKm') o.radiusKm=Math.max(0,Math.min(10000,value));
   if(key==='language') o.numbers=notation(value);
   if(key==='kind') o.manual=true;
   if(key==='focus') delete o.highlight;
@@ -359,6 +361,15 @@ async function readFile(file) {
   if (!file) return;
   if (file.size > 5e6) {
     refused("Choose a text table smaller than 5 MB.");
+    return;
+  }
+  if(/\.gpx$/i.test(file.name)){
+    try{
+      newProject(readGPX(await file.text()),file.name);
+      project.options.kind='locator';
+      project.subtitle='Time is seconds from the first point, or point order if times were missing.';
+      render();
+    }catch(error){refused(error.message)}
     return;
   }
   importData(await file.text());

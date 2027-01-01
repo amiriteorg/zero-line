@@ -11,7 +11,8 @@ import {escapeHTML as esc} from './data.js';
 
 import {horizontal} from './time.js';
 import {convention,measures} from './numbers.js';
-import {mapControls} from './geography.js';
+import {towns} from './motion/towns.js';
+import {mapControls,areasFile} from './geography.js';
 export function controls(project,update){
   const {options:o,table}=project;
   let panel=document.querySelector('#chart-options');
@@ -159,6 +160,26 @@ export function controls(project,update){
     }
   }
   if(o.kind==='scatter') toggle('trend','Show trend line');
+  if(o.kind==='map') field('omit','Hide regions, separated by commas');
+  if(['globe','locator'].includes(o.kind)){
+    field('centre','Centre · town or longitude, latitude');
+    const list=document.createElement('datalist');
+    list.id='town-list';
+    for(const name of towns.keys()) list.append(new Option(name));
+    panel.append(list);
+    document.querySelector('#centre').setAttribute('list',list.id);
+    if(o.kind==='globe'){
+      field('sunDate','Night side · UTC date and time');
+      document.querySelector('#sunDate').type='datetime-local';
+    }else choice('zoom','Zoom',[[1,'World'],[2,'2×'],[5,'5×'],[12,'12×'],[24,'24×'],[36,'36× · coastline limit']]);
+    field('radiusKm','Radius in km · up to 10,000',true);
+    field('omit','Hide places, separated by commas');
+    toggle('straight','Keep routes on the great circle');
+    toggle('shadeCountries','Shade by Country or first column');
+    toggle('mapNames','Show names where they fit');
+    document.querySelector('#mapNames').checked=o.mapNames!==false;
+    areasFile(panel,update);
+  }
   if(o.kind==='map'){
     mapControls(panel,project,update,choice,field);
     toggle('mapNames','Show names where they fit');

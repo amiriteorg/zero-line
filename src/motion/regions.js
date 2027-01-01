@@ -31,7 +31,9 @@ function pacific(rings){
 }
 
 export function geographic(plan){
-  const {features=[],options}=plan.project;
+  const {options}=plan.project;
+  const hidden=String(options.omit||'').toLowerCase().split(',').map(s=>s.trim()).filter(Boolean);
+  const features=(plan.project.features||[]).filter(f=>!hidden.includes(nameOf(f).toLowerCase())&&!hidden.includes(f.properties.NAME?.toLowerCase()));
   const {series}=plan.data;
   const europe=!options.region||options.region==='europe';
   const world=options.region==='world';
@@ -59,9 +61,9 @@ export function geographic(plan){
       bounds.splice(0,4,Math.min(...x)-pad,Math.min(...y)-pad,Math.max(...x)+pad,Math.max(...y)+pad);
     }
   }
-  if(!europe&&!world){
+  if(hidden.length||!europe&&!world){
     bounds.splice(0,4,Infinity,Infinity,-Infinity,-Infinity);
-    for(const shape of projected) for(const ring of shape.rings) for(const [x,y] of ring){
+    for(const shape of projected.filter(s=>!hidden.length||!values.size||s.index>=0)) for(const ring of shape.rings) for(const [x,y] of ring){
       bounds[0]=Math.min(bounds[0],x);
       bounds[1]=Math.min(bounds[1],y);
       bounds[2]=Math.max(bounds[2],x);
@@ -71,6 +73,7 @@ export function geographic(plan){
   const [l,t,r,b]=bounds;
   const shapes=[];
   for(const region of projected){
+    if(hidden.length&&values.size&&region.index<0) continue;
     const rings=region.rings.map(ring=>crop(crop(crop(crop(ring,0,l,1),0,r,-1),1,t,1),1,b,-1)).filter(r=>r.length>=3);
     if(rings.length) shapes.push({...region,rings});
   }
