@@ -21,6 +21,15 @@ function crop(ring,axis,edge,sign){
   return out;
 }
 
+// Split rings at 20° E before shifting the meridian, so no segment
+// connects opposite edges of a Pacific-centred view.
+function pacific(rings){
+  return rings.flatMap(ring=>[
+    crop(ring,0,20,-1).map(([x,y])=>[x+160,y]),
+    crop(ring,0,20,1).map(([x,y])=>[x-200,y])
+  ]).filter(r=>r.length>=3);
+}
+
 export function geographic(plan){
   const {features=[],options}=plan.project;
   const {series}=plan.data;
@@ -32,13 +41,14 @@ export function geographic(plan){
     const polygons=g.type==='Polygon'?g.coordinates:g.coordinates.flat();
     const [name,index]=values.get(feature)||[nameOf(feature),-1];
     const rings=polygons.map(r=>europe?crop(crop(r,1,34,1),1,72,-1):r).filter(r=>r.length>=3);
-    return {name,index,rings:rings.map(r=>r.map(p=>project(p,europe)))};
+    const coast=options.pacific?pacific(rings):rings;
+    return {name,index,rings:coast.map(r=>r.map(p=>project(p,europe)))};
   });
   // Clip at the projected position of 45° E in central Europe. Cutting
   // along the curved meridian itself would draw a false diagonal coast.
   const bounds=europe?[-.33,-.327,project([45,50],true)[0],.317]:[-Math.PI*.8,-1.25,Math.PI*.8,1.25];
   let local=false;
-  if(options.fit){
+  if(options.fit&&!options.pacific){
     const points=series.map(s=>project(s.coords,europe));
     const x=points.map(p=>p[0]),y=points.map(p=>p[1]);
     const dx=Math.max(...x)-Math.min(...x),dy=Math.max(...y)-Math.min(...y);
@@ -64,7 +74,8 @@ export function geographic(plan){
     const rings=region.rings.map(ring=>crop(crop(crop(crop(ring,0,l,1),0,r,-1),1,t,1),1,b,-1)).filter(r=>r.length>=3);
     if(rings.length) shapes.push({...region,rings});
   }
-  return {bounds,shapes,europe,local,limits:breaks(options,series.flatMap(s=>s.values))};
+  const locate=([lon,lat])=>project([options.pacific?lon+(lon<=20?160:-200):lon,lat],europe);
+  return {bounds,shapes,europe,local,locate,limits:breaks(options,series.flatMap(s=>s.values))};
 }
 
 export function pixels(model,left,top,w,h){

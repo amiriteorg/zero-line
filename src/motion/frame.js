@@ -49,7 +49,7 @@ export function prepare(project){
   const plan={project,data,energy,order,scale,focus,max:scale.max||1};
   if(data.kind==='places'){
     const region=localEurope(data.series)?'europe':'world';
-    plan.land=geographic({...plan,project:{...project,options:{region,fit:true}}});
+    plan.land=geographic({...plan,project:{...project,options:{region,fit:true,pacific:project.options.pacific}}});
   }
   if(data.kind==='map') plan.map=geographic(plan);
   if(data.kind==='lights') plan.lights=transfers(data);

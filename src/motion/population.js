@@ -1,4 +1,3 @@
-import {project} from '../map.js';
 import {at,clamp} from './data.js';
 import {room} from './layout.js';
 import {pixels} from './regions.js';
@@ -78,7 +77,7 @@ export function places(f){
   const {data,c,plan,left,right,time,focus,grow}=f;
   const model=plan.land;
   const dense=data.series.length>20;
-  const radius=dense?Math.min(7,f.w*.011):Math.min(32,f.w*.046);
+  const radius=dense?Math.min(7,f.w*.011):Math.min(30,f.w*.046,(f.bottom-f.top)*.065);
   f.noBaseline=true;
   room(f,220);
   const top=f.top+(model.local?77:56);
@@ -91,7 +90,7 @@ export function places(f){
   const placed=[];
   for(const dot of dots){
     const {s,i,v}=dot;
-    dot.origin=model.point(project(s.coords,model.europe));
+    dot.origin=model.point(model.locate(s.coords));
     dot.radius=radius*Math.sqrt(v/data.peak);
     const [x,y]=dense?dot.origin:separate(dot,placed,box);
     Object.assign(dot,{x,y});

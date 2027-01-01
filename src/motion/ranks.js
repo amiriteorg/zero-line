@@ -1,3 +1,4 @@
+import {pairedCloud} from './cloud.js';
 import {whisker} from '../display.js';
 import {at,clamp,mix} from './data.js';
 import {width,wrap} from './scene.js';
@@ -41,6 +42,7 @@ function rows(f){
 
 export function ranks(f){
   const {data,phone,c,plan,grow}=f;
+  if(data.kind==='dots'&&plan.project.options.pairedCloud&&f.end===1) return pairedCloud(f);
   const pair=data.kind==='grouped';
   const change=['arrows','dots'].includes(data.kind);
   const list=rows(f);

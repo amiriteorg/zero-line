@@ -62,7 +62,8 @@ export function scatter(f){
   }
   const labels=[];
   if(grow<.6) return;
-  for(const p of largest.sort((a,b)=>Number(b.i===focus)-Number(a.i===focus))){
+  const priority=p=>p.i===focus?2:Number(p.name===plan.project.options.compareName);
+  for(const p of largest.sort((a,b)=>priority(b)-priority(a))){
     if(labels.length>=(phone?6:11)) break;
     const lit=p.i===focus;
     const names=wrap(p.name,(right-left)*.85,size);
@@ -77,7 +78,7 @@ export function scatter(f){
       chosen=[u,v];
       break;
     }
-    if(!chosen&&!lit) continue;
+    if(!chosen&&!priority(p)) continue;
     const [tx,ty]=chosen||[clamp(p.x-w/2,left,f.right-w),clamp(p.y-p.r-h-5,f.top,f.bottom-h)];
     labels.push({x:tx,y:ty,w,h});
     names.forEach((name,i)=>f.text(name,tx,ty+9+i*(size+4),size,lit?c.ink:c.quiet,'start',{halo:4,weight:lit?620:480,role:'name'}));

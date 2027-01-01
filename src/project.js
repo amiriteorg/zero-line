@@ -66,8 +66,9 @@ function checkChart(p){
     o.remainder!=null&&!string(o.remainder)||['target','groupBelow'].some(k=>o[k]!=null&&!Number.isFinite(o[k]))){
     throw Error('Invalid field or comparison settings.');
   }
-  const flags=['mapNames','descending','manual','percent','shade','join','trend','transparent','night','live'];
+  const flags=['median','pairedCloud','pacific','mapNames','descending','manual','percent','shade','join','trend','transparent','night','live'];
   if(o.decimals!==undefined&&(!Number.isInteger(o.decimals)||o.decimals<0||o.decimals>7)||
+     o.compareName!==undefined&&!string(o.compareName)||
      o.highlight!==undefined&&!string(o.highlight)) throw Error('Invalid display settings.');
   if(o.theme&&(typeof o.theme.serif!=='boolean'||!/^#[a-f0-9]{6}$/i.test(o.theme.accent))) throw Error('Invalid theme.');
   if([o.language,p.table.language].some(code=>code!==undefined&&!languages.some(([key])=>code===key))||

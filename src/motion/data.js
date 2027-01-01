@@ -68,6 +68,10 @@ function flowTable({rows,columns}){
 export function motionData({table,options}){
   const {kind}=options;
   if(!isMotion(kind)) return;
+  if(kind==='zero'&&options.median){
+    const data=specialData(table,'distribution');
+    return data&&{...data,kind,unit:unit(data.measure)};
+  }
   if(Object.hasOwn(special,kind)){
     const data=specialData(table,kind,options);
     if(!data) return;

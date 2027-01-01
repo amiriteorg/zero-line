@@ -20,8 +20,10 @@ export function distribution(f){
   }
   const pitch=(right-left)/count;
   const peak=Math.max(...bins.map(b=>b.length));
-  const step=Math.min(pitch,(bottom-f.top-80)/peak,f.phone?44:62);
-  const ceiling=Math.max(f.top,bottom-peak*step-90);
+  const height=bottom-f.top-80;
+  const across=Math.max(1,Math.round(Math.sqrt(peak*pitch*.84/height)));
+  const step=Math.min(pitch*.86/across,height/Math.ceil(peak/across),f.phone?44:62);
+  const ceiling=Math.max(f.top,bottom-Math.ceil(peak/across)*step-90);
   const spare=ceiling-f.top;
   const r=step*.44;
   const medianX=hi===lo?(left+right)/2:mix(left,right,(median-lo)/(hi-lo));
@@ -32,9 +34,9 @@ export function distribution(f){
   f.text(label,x,y,size,c.blue,'start',{role:'median',weight:600});
   f.line(medianX,y+size*1.9,medianX,bottom,c.blue,1,.6);
   for(const [k,bin] of bins.entries()){
-    const x=left+(k+.5)*pitch;
     for(const [j,i] of bin.entries()){
-      const y=bottom-step*(j+.55)*grow;
+      const x=left+(k+.5)*pitch+(j%across-(across-1)/2)*step;
+      const y=bottom-step*(Math.floor(j/across)+.55)*grow;
       const focus=i===f.focus;
       f.dot(x,y,r*grow,focus?c.blue:c.ink,focus?1:.77,{role:'sample',record:[i]});
       f.target(x,y,i,data.series[i].name,values[i]);
@@ -54,12 +56,14 @@ export function rank(f){
   const years=data.years;
   const x=i=>mix(left,right,(at(years,i)-years[0])/(years.at(-1)-years[0]));
   const last=Math.max(data.series.length,...data.series.flatMap(s=>s.values));
-  room(f,last*(size+9));
+  const dense=last>14;
+  if(!dense) room(f,last*(size+9));
   const y=v=>mix(f.top,f.bottom,(v-1)/(last-1));
   f.noBaseline=true;
   const rows=[];
   const now=time*grow;
   for(let i=1;i<=last;i++){
+    if(dense&&i!==1&&i%5!==0) continue;
     f.text(i,left-12,y(i),12,c.quiet,'end',{mono:true});
     f.line(left,y(i),right,y(i),c.hair);
   }
@@ -75,17 +79,37 @@ export function rank(f){
     }
     const value=at(s.values,now);
     if(!Number.isInteger(now)) points.push([x(now),y(value)]);
-    f.shape(curve(points),colour,i===focus?3:1.75);
-    for(const [a,b] of points.slice(0,-1)) f.dot(a,b,2.6,colour);
-    f.dot(x(now),y(value),4,colour,1,{record:[i],role:'rank'});
+    const faint=dense&&i!==focus;
+    const path=curve(points);
+    f.shape(path,colour,i===focus?3:faint?1:1.75,faint?.5:1);
+    for(const [j,[a,b]] of points.slice(0,-1).entries()){
+      if(!faint) f.dot(a,b,2.6,colour);
+      // Split each curve into short hit regions so the whole line can be selected.
+      const [u,v]=points[j+1];
+      let previous=[a,b];
+      for(let step=1;step<=8;step++){
+        const t=step/8;
+        const px=mix(a,u,1.5*t-1.5*t*t+t*t*t);
+        const py=mix(b,v,t*t*(3-2*t));
+        f.target(px,py,i,s.name,s.values[j],{time:j,segment:previous});
+        previous=[px,py];
+      }
+    }
+    f.dot(x(now),y(value),faint?2:4,colour,faint?.6:1,{record:[i],role:'rank'});
     f.target(x(now),y(value),i,s.name,value);
-    rows.push({ideal:y(value),height:size+3,colour,name:s.name});
+    if(!faint||value===1||value===last||value%5===0){
+      rows.push({ideal:y(value),height:size+3,colour,name:s.name,i});
+    }
   }
   rows.sort((a,b)=>a.ideal-b.ideal);
+  while(rows.length*(size+7)>f.bottom-f.top+16&&rows.length>1){
+    rows.splice(rows.findLastIndex(r=>r.i!==focus),1);
+  }
   distribute(rows,f.top-8,f.bottom+8,4);
   for(const row of rows){
     f.line(x(now)+4,row.ideal,right+8,row.y,row.colour,1,.45);
     f.text(short(row.name,label,size),right+12,row.y,size,row.colour);
+    f.target(right+12,row.y,row.i,row.name,'',{span:label,half:7});
   }
   ticks(f,data.years,x,String);
 }

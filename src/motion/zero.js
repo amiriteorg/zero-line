@@ -58,6 +58,16 @@ export function zero(f){
     const lit=f.focus===p.i;
     f.shape([[from,p.y],[p.x,p.y-r],[p.x,p.y+r]],null,0,lit?.65:.21,lit?c.blue:c.ink,{fade:[p.x,p.y,from,p.y]});
   }
+  if(plan.project.options.median){
+    const sorted=points.map(p=>p.v).sort((a,b)=>a-b);
+    const mid=Math.floor(sorted.length/2);
+    const median=(sorted[mid]+sorted[sorted.length-1-mid])/2;
+    const px=x(median);
+    f.line(px,top+28,px,bottom,c.blue,1.5);
+    const words='Median  '+f.tick(median);
+    const half=width(words,18)/2;
+    f.text(words,clamp(px,f.left+half,f.right-half),top+9,18,c.blue,'middle',{role:'median',weight:600});
+  }
   const chosen=points.find(p=>p.i===f.focus)||points[0];
   for(const p of points){
     f.dot(p.x,p.y,r,chosen===p?c.blue:c.ink,chosen===p?1:f.state.focus==null?.76:.36,{role:'country',record:[p.i,p.v]});
@@ -68,7 +78,7 @@ export function zero(f){
     }
     f.target(p.x,p.y,p.i,p.s.name,p.v);
   }
-  if(chosen&&grow>.3){
+  if(chosen&&grow>.3&&!plan.project.options.median){
     const {x,y,v,s}=chosen;
     const size=phone?16:18;
     const label=f.format(v);
