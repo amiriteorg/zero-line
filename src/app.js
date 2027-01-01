@@ -201,7 +201,7 @@ function renderPreview(){
   const moving=live(project.options);
   const plan=moving&&prepare({...project,features:borders(project.options,project.table)});
   $('#scatter-gaps')?.remove();
-  if(plan?.data.kind==='scatter'&&plan.data.years.length>1){
+  if(plan&&plan.data.kind==='scatter'&&plan.data.years.length>1){
     const note=document.createElement('span');
     note.id='scatter-gaps';
     note.textContent=' Dots disappear in missing years. Trails stop at the gap.';
