@@ -1,3 +1,4 @@
+import {clearRules} from './rules.js';
 import {localEurope} from './special.js';
 import {display} from '../display.js';
 import {places,pyramid} from './population.js';
@@ -60,6 +61,7 @@ export function frame(plan,w,h,state={}){
   const f=header(plan,w,h,state);
   charts[plan.data.kind](f);
   timeline(f);
+  clearRules(f);
   // During a story transition, a partial bar cannot be read against
   // the finished scale. Fade the labels only while the marks are at rest.
   if(state.story){

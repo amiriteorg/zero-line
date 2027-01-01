@@ -49,7 +49,7 @@ export function zero(f){
     stack(points,r);
   }
   r*=grow;
-  for(const v of plan.scale.ticks) f.line(x(v),top,x(v),bottom,c.hair);
+  for(const v of plan.scale.ticks) f.line(x(v),top,x(v),bottom,c.hair,1,1,{role:'grid'});
   for(const p of points){
     p.y=bottom-p.level*grow;
     const past=at(p.s.values,Math.max(0,time-4));
@@ -63,7 +63,7 @@ export function zero(f){
     const mid=Math.floor(sorted.length/2);
     const median=(sorted[mid]+sorted[sorted.length-1-mid])/2;
     const px=x(median);
-    f.line(px,top+28,px,bottom,c.blue,1.5);
+    f.line(px,top+28,px,bottom,c.blue,1.5,1,{role:'median-line'});
     const words='Median  '+f.tick(median);
     const half=width(words,18)/2;
     f.text(words,clamp(px,f.left+half,f.right-half),top+9,18,c.blue,'middle',{role:'median',weight:600});

@@ -88,7 +88,9 @@ export function ranks(f){
     }else rule(f.top,floor);
   }
   if(Number.isFinite(guide)){
-    const label=(average==null?'Target':'Average')+'  '+f.tick(Number(guide.toPrecision(6)));
+    const fixed=plan.project.options.decimals!=null||data.format?.digits!=null||data.digits>0;
+    const amount=fixed?f.format(guide):f.tick(Number(guide.toPrecision(6)));
+    const label=(average==null?'Target':'Average')+'  '+amount;
     const half=width(label,13)/2;
     const px=x(guide);
     f.line(px,f.top-8,px,floor,c.Solar,1.8,1,{role:'guide'});
@@ -139,7 +141,7 @@ export function ranks(f){
     }
     const interval=data.series[i].interval;
     if(interval) whisker(f,i,y,interval.map(v=>mix(zero,x(v),grow)),true,Math.min(thick*.45,6));
-    const tip=!interval&&!change&&!pair&&v>=0;
+    const tip=!Number.isFinite(guide)&&!interval&&!change&&!pair&&v>=0;
     const falling=change&&first>to;
     const valueX=falling?to-9:tip?to+9:f.right;
     f.text(labelFor(i,v),valueX,y,size,selected?c.blue:c.quiet,tip?'start':'end',{mono:true,role:'value',record:[i],halo:3});

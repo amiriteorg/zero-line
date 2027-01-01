@@ -32,7 +32,7 @@ export function distribution(f){
   const x=clamp(medianX-width(label,size)/2,left,right-width(label,size));
   const y=f.top+Math.min(spare*.48,110)+size/2;
   f.text(label,x,y,size,c.blue,'start',{role:'median',weight:600});
-  f.line(medianX,y+size*1.9,medianX,bottom,c.blue,1,.6);
+  f.line(medianX,y+size*1.9,medianX,bottom,c.blue,1,.6,{role:'median-line'});
   for(const [k,bin] of bins.entries()){
     for(const [j,i] of bin.entries()){
       const x=left+(k+.5)*pitch+(j%across-(across-1)/2)*step;
@@ -66,7 +66,7 @@ export function rank(f){
   for(let i=1;i<=last;i++){
     if(dense&&i!==1&&i%5!==0) continue;
     f.text(i,left-12,y(i),12,c.quiet,'end',{mono:true});
-    f.line(left,y(i),right,y(i),c.hair);
+    f.line(left,y(i),right,y(i),c.hair,1,1,{role:'grid'});
   }
   const order=data.series.map((s,i)=>i).sort((a,b)=>Number(a===focus)-Number(b===focus));
   for(const i of order){
