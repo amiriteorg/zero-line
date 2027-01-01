@@ -159,7 +159,13 @@ export function controls(project,update){
       panel.append(help);
     }
   }
-  if(o.kind==='scatter') toggle('trend','Show trend line');
+  if(o.kind==='scatter'){
+    field('labelNames','Always label · names separated by commas');
+    toggle('trend','Show fitted line');
+    toggle('equality','Show x = y');
+    field('zone','Target zone · x min, x max, y min, y max');
+    toggle('connect','Join the years in order');
+  }
   if(o.kind==='map') field('omit','Hide regions, separated by commas');
   if(['globe','locator'].includes(o.kind)){
     field('centre','Centre · town or longitude, latitude');

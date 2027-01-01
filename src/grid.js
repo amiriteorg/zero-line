@@ -93,9 +93,10 @@ export function grid(project,remember,render){
     render();
   };
   const kinds=[...new Set(t.excluded.map(e=>e.kind))];
+  const scatterTime=project.options.kind==='scatter'&&t.columns.some(c=>/^year$/i.test(c.name));
   const omitted=t.excluded.length&&!t.restored?'Left out a '+kinds.join(' and a ')+'. ':'';
   const problems=t.errors.map(e=>'Check row '+e.line+', '+t.columns[e.column].name+' ('+e.value+'). Expected '+t.columns[e.column].type+'. This cell stays out of the chart.');
-  document.querySelector('#import-report').textContent=omitted+problems.join(' ');
+  document.querySelector('#import-report').textContent=omitted+problems.join(' ')+(scatterTime?' Dots disappear in missing years. Trails stop at the gap.':'');
   const report=document.querySelector('#import-report');
   const summary=[];
   const repeated=new Map();

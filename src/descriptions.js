@@ -1,3 +1,5 @@
+import {regression} from './motion/scatter-guides.js';
+import {ordinary} from './motion/series.js';
 import {language} from './language.js';
 import {horizontal} from './time.js';
 import {scalePolicy} from './suggest.js';
@@ -23,6 +25,13 @@ export function draft(project){
   const series=measures(project).lines;
   const fallback=()=>project.title+' — '+rows.length+' '+(rows.length===1?singular:plural)+'.';
   const policy=scalePolicy(table);
+  if(o.kind==='scatter'&&o.trend){
+    const data=ordinary(project);
+    if(data){
+      const fit=regression(data.series.map(s=>s.points.at(-1)).filter(Boolean));
+      if(fit) return fallback()+' Fitted line '+(data.years.at(-1)||'')+' '+fit.equation+'.';
+    }
+  }
   if(policy.wide){
     const fields=columns.map((_,i)=>i).slice(1).sort((a,b)=>columns[a].name-columns[b].name);
     const summaries=rows.slice(0,3).map(row=>{

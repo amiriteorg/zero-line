@@ -1,3 +1,4 @@
+import {guides} from './scatter-guides.js';
 import {mix,clamp} from './data.js';
 import {width,wrap} from './scene.js';
 import {grid,numericLabels,position,short} from './axes.js';
@@ -5,15 +6,6 @@ import {grid,numericLabels,position,short} from './axes.js';
 function point(s,time){
   const a=s.points[Math.floor(time)],b=s.points[Math.ceil(time)];
   if(a&&b) return a.map((v,i)=>mix(v,b[i],time%1));
-}
-
-function fit(points){
-  const n=points.length;
-  const x=points.reduce((s,p)=>s+p.x,0)/n;
-  const y=points.reduce((s,p)=>s+p.y,0)/n;
-  const xx=points.reduce((s,p)=>s+(p.x-x)**2,0);
-  const xy=points.reduce((s,p)=>s+(p.x-x)*(p.y-y),0);
-  return t=>y+(t-x)*xy/(xx||1);
 }
 
 export function scatter(f){
@@ -31,6 +23,9 @@ export function scatter(f){
   f.text(short(b.name,f.right-f.left,size),f.left,f.top-25,size,c.quiet);
   f.text(short(a.name,f.right-f.left,size),f.right,f.bottom+43,size,c.quiet,'end');
   numericLabels({...f,data:{unit:a.name.includes('%')?'%':''}},data.xScale,left+radius,right);
+  const options=plan.project.options;
+  const pinned=new Set(String(options.labelNames||'').split(',').map(s=>s.trim()).filter(Boolean));
+  guides(f,x,y);
   const points=[];
   for(const [i,s] of data.series.entries()){
     const now=point(s,time);
@@ -40,24 +35,22 @@ export function scatter(f){
     const px=x(u),py=plot(v);
     const value=f.format(u,a.name.includes('%')?'%':'',a.digits)+' · '+f.format(v,data.unit,b.digits);
     const trail=[];
-    for(let j=Math.max(0,Math.floor(time)-4);j<time;j++){
-      const p=s.points[j];
-      if(p) trail.push([x(p[0]),plot(p[1])]);
-      else trail.length=0;
+    const marked=i===f.focus||pinned.has(s.name);
+    if(options.connect||marked){
+      for(let j=options.connect?0:Math.max(0,Math.floor(time)-4);j<time;j++){
+        const p=s.points[j];
+        if(p) trail.push([x(p[0]),plot(p[1])]);
+        else trail.length=0;
+      }
+      if(trail.length) f.shape([...trail,[px,py]],marked?c.blue:c.quiet,1.6,.72,null,{role:'trail'});
     }
-    if(trail.length) f.shape([...trail,[px,py]],i===f.focus?c.blue:c.quiet,1.3,.55);
     points.push({x:px,y:py,r,name:s.name,value,v,i});
-    f.target(px,py,i,s.name,value);
-  }
-  if(plan.project.options.trend&&points.length>=2){
-    const predict=fit(points);
-    const min=Math.min(...points.map(p=>p.x)),max=Math.max(...points.map(p=>p.x));
-    f.line(min,predict(min),max,predict(max),c.quiet,1.5);
+    f.target(px,py,i,s.name,value,{sourceRow:s.rows[Math.floor(time)]});
   }
   const largest=points.slice().sort((a,b)=>b.r-a.r);
   const focus=f.state.focus??(plan.project.options.highlight?f.focus:largest[0]?.i);
-  const options=plan.project.options;
   function priority(p){
+    if(pinned.has(p.name)) return 3;
     if(p.i===focus) return 2;
     if(options.compareName&&(p.name===options.compareName||p.name===options.highlight)) return 1;
     return 0;
@@ -78,7 +71,7 @@ export function scatter(f){
   const labels=[];
   if(grow<.6) return;
   for(const p of largest.sort((a,b)=>priority(b)-priority(a))){
-    if(labels.length>=(phone?6:11)) break;
+    if(!priority(p)&&labels.length>=(phone?6:11)) break;
     const lit=priority(p)>0;
     const value=compare?f.format(p.v,data.unit,b.digits):p.value;
     const names=wrap(p.name,(right-left)*.85,size);
